@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1020" viewBox="0 0 900 1020" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">HuMoCon 如何从视频或骨架回答动作问题</title>
+  <desc id="desc">视频与动作编码器各自学习 512 项码本。预训练用掩码重建、概念判别与速度重建、配对样本的帧级对齐塑造特征。下游先训练各模态的翻译层，再冻结编码器和翻译层，以 LoRA 微调 Llama 3.1。推理时可输入视频或动作及问题，输出文字。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#193440}
+      .title{font-size:29px;font-weight:700}.lead{font-size:17px;fill:#495f68}
+      .head{font-size:21px;font-weight:700}.key{font-size:18px;font-weight:700}
+      .body{font-size:16px}.small{font-size:15px;fill:#41606a}.bold{font-weight:700}
+      .edge,.bus{fill:none;stroke:#526f76;stroke-width:2;stroke-linejoin:round}
+      .edge{marker-end:url(#tip)}.rule{stroke:#c8d5d6}
+    </style>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#526f76"/></marker>
+  </defs>
+  <rect x=".5" y=".5" width="899" height="1019" rx="15" fill="#fff" stroke="#c3d3d6"/>
+  <text class="title" x="26" y="45">HuMoCon 怎样读懂一段动作？</text>
+  <text class="lead" x="27" y="78">先让两种编码器学习动作概念，再让语言模型读懂它们输出的特征。</text>
+
+  <g aria-label="两种输入与各自的编码器和码本">
+    <text class="head" x="26" y="124">编码器预训练</text>
+    <rect x="26" y="144" width="410" height="124" rx="12" fill="#eaf4f1" stroke="#a2c3b9"/>
+    <text class="key" x="45" y="177">视频 · RGB 关键帧</text>
+    <path class="rule" d="M45 190h370"/>
+    <text class="body" x="45" y="217">8 帧 → SigLIP 编码 → 视频码本量化</text>
+    <text class="small" x="45" y="246">输出视频的离散特征序列，码本有 512 项。</text>
+    <rect x="464" y="144" width="410" height="124" rx="12" fill="#edf2f9" stroke="#aabfd3"/>
+    <text class="key" x="483" y="177">动作 · 连续三维骨架</text>
+    <path class="rule" d="M483 190h370"/>
+    <text class="body" x="483" y="217">姿态序列 → Transformer → 动作码本量化</text>
+    <text class="small" x="483" y="246">输出动作的离散特征序列，另有 512 个码项。</text>
+  </g>
+  <path class="bus" d="M231 269v18m438-18v18M139 287h621"/>
+  <path class="edge" d="M139 287v22"/><path class="edge" d="M450 287v22"/><path class="edge" d="M760 287v22"/>
+
+  <g aria-label="编码器预训练中的四项学习目标">
+    <rect x="26" y="314" width="228" height="249" rx="11" fill="#f3f8f5" stroke="#bbcec2"/>
+    <text class="key" x="44" y="348">掩码重建</text>
+    <path class="rule" d="M44 363h190"/>
+    <text class="body" x="44" y="393">遮住 75% 离散特征。</text>
+    <text class="body" x="44" y="423">各自的解码器用剩余信息</text>
+    <text class="body" x="44" y="450">还原视频或动作序列。</text>
+    <text class="small" x="44" y="528">监督来自原始输入。</text>
+
+    <rect x="270" y="314" width="359" height="249" rx="11" fill="#faf5e9" stroke="#d3c5a7"/>
+    <text class="key" x="289" y="348">概念判别与速度重建</text>
+    <path class="rule" d="M289 363h319"/>
+    <text class="body" x="289" y="393">一个码项经超网络生成状态判别器。</text>
+    <text class="body" x="289" y="420">用量化器分配的码监督匹配分数。</text>
+    <path class="edge" d="M301 432v19"/>
+    <text class="body" x="289" y="482">当前状态 ＋ 匹配分数对状态的梯度</text>
+    <text class="body" x="289" y="510">→ 速度解码器 → 光流或动作帧差</text>
+    <text class="small" x="289" y="540">检验概念能否描述短时变化。</text>
+
+    <rect x="645" y="314" width="229" height="249" rx="11" fill="#f1f2f9" stroke="#bcc1d6"/>
+    <text class="key" x="663" y="348">帧级特征对齐</text>
+    <path class="rule" d="M663 363h192"/>
+    <text class="body" x="663" y="393">两路分别投影到共享空间。</text>
+    <text class="body" x="663" y="423">以视频关键帧为锚，比较</text>
+    <text class="body" x="663" y="450">同一动作序列中的姿态，</text>
+    <text class="body" x="663" y="477">对齐相应时刻的特征。</text>
+    <text class="small" x="663" y="528">仅对有同步配对的数据启用。</text>
+  </g>
+  <path class="bus" d="M139 564v17m311-17v17m310-17v17M139 581h621"/>
+  <path class="edge" d="M450 581v16"/>
+  <rect x="26" y="602" width="848" height="56" rx="10" fill="#eff4f4" stroke="#bdced0"/>
+  <text class="key" x="45" y="636">保留两路编码器</text>
+  <text class="body" x="211" y="636">码本中的“概念”是学习得到的向量，训练时由量化器自动分配。</text>
+
+  <g aria-label="从编码器到语言模型的两步训练">
+    <text class="head" x="26" y="708">怎样接入语言模型</text>
+    <path class="edge" d="M335 659v49h-54v24"/>
+    <rect x="26" y="738" width="408" height="128" rx="11" fill="#f9f5ed" stroke="#d5c6ae"/>
+    <text class="key" x="45" y="772">先学模态翻译层</text>
+    <text class="body" x="45" y="805">用配有文字的样本，把每种编码特征映射到</text>
+    <text class="body" x="45" y="835">语言模型空间。只更新对应的翻译层。</text>
+    <path class="edge" d="M435 803h23"/>
+    <rect x="464" y="738" width="410" height="128" rx="11" fill="#f1f0f7" stroke="#c5bed5"/>
+    <text class="key" x="483" y="772">再用指令问答训练</text>
+    <text class="body" x="483" y="805">固定编码器和翻译层。Llama 3.1-8B</text>
+    <text class="body" x="483" y="835">用秩 8 的 LoRA 学习按问题生成回答。</text>
+  </g>
+  <path class="edge" d="M675 867v23"/>
+  <rect x="26" y="897" width="848" height="76" rx="12" fill="#eaf4f1" stroke="#a2c3b9"/>
+  <text class="key" x="45" y="929">推理时</text>
+  <text class="body" x="141" y="929">视频或动作 → 相应编码器与翻译层 → 连同文字问题送入 LLM → 文字答案</text>
+  <text class="small" x="141" y="955">例如，给定动作序列，问“哪条腿主要支撑身体？”</text>
+  <text class="small" x="27" y="1001">依据正文图 1–3、§3–4 及补充实现细节重绘。掩码解码、速度监督与帧级对齐用于预训练。</text>
+</svg>

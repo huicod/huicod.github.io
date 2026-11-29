@@ -1501,6 +1501,19 @@
       "parts"
     ]
   },
+  "humocon-paper-notes": {
+    "topics": [
+      "understanding",
+      "video",
+      "representation",
+      "multimodal"
+    ],
+    "methods": [
+      "tokens",
+      "language"
+    ],
+    "controls": []
+  },
   "hyperlora-paper-notes": {
     "topics": [
       "generation",
