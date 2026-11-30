@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1076" viewBox="0 0 920 1076" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">GestureFM 如何把流式语音变成连续的身体动作？</title>
+  <desc id="desc">训练时，动作 VAE 将六秒训练片段中裁出的 176 帧压成 44 个 16 维连续向量。流模型在归一化的潜空间里，以音频为条件学习由噪声指向动作的速度。上线后，每窗独立采样，用已收到的两秒语音生成一秒动作。相邻块重叠四分之一秒，线性混合后可用七帧局部平滑减轻接缝。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#19353c}
+      .title{font-size:30px;font-weight:700}.head{font-size:22px;font-weight:700}.label{font-size:19px;font-weight:700}
+      .body{font-size:17px}.small{font-size:15px;fill:#45606b}.caption{font-size:15px}.mid{text-anchor:middle}
+      .card{stroke-width:1.2}.motion{fill:#eaf4ef;stroke:#9bbfae}.audio{fill:#eaf2fb;stroke:#9dbbd4}
+      .flow{fill:#f1edfa;stroke:#b9a7d1}.post{fill:#faf2e6;stroke:#d2b790}
+      .wire,.aux,.bus{fill:none;stroke:#526c74;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .wire,.aux{marker-end:url(#arrow)}.aux{stroke-dasharray:5 5}
+    </style>
+    <marker id="arrow" markerWidth="5" markerHeight="5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#526c74"/></marker>
+  </defs>
+  <rect x=".5" y=".5" width="919" height="1075" rx="15" fill="#fff" stroke="#c6d3d7"/>
+  <text class="title" x="28" y="49">GestureFM 如何把流式语音变成连续的身体动作？</text>
+  <text class="body" x="29" y="82">动作编码器提供训练目标；部署时，每个窗口只用已收到的语音与新采样的噪声。</text>
+
+  <text class="head" x="28" y="133">训练 · 先压缩动作，再学习语音条件下的速度场</text>
+  <g aria-label="六秒训练片段的动作分支">
+    <rect class="card motion" x="28" y="154" width="421" height="99" rx="10"/>
+    <text class="label" x="46" y="185">身体动作 · 6 秒训练片段</text>
+    <text class="body" x="46" y="216">裁为 176 帧，每帧 165 维姿态旋转 + 3 维平移</text>
+    <text class="small" x="46" y="239">双向 VAE 编码器沿时间下采样 4 倍</text>
+    <path class="wire" d="M239 254V273"/>
+    <rect class="card motion" x="28" y="276" width="421" height="96" rx="10"/>
+    <text class="label" x="46" y="307">动作潜变量 · 44 个向量 × 16 维</text>
+    <text class="body" x="46" y="337">训练流模型时冻结编码器，按训练集逐通道标准化</text>
+    <text class="small" x="46" y="359">标准化后的真实动作是生成路径的终点</text>
+  </g>
+  <g aria-label="配对音频分支">
+    <rect class="card audio" x="471" y="154" width="421" height="99" rx="10"/>
+    <text class="label" x="489" y="185">配对语音 · 6 秒、16 kHz 波形</text>
+    <text class="body" x="489" y="216">提取 80 维 Log-Mel 声谱</text>
+    <text class="small" x="489" y="239">轻量卷积编码器沿时间提取声音特征</text>
+    <path class="wire" d="M682 254V273"/>
+    <rect class="card audio" x="471" y="276" width="421" height="96" rx="10"/>
+    <text class="label" x="489" y="307">语音条件 · 44 个向量 × 256 维</text>
+    <text class="body" x="489" y="337">自适应池化得到音频序列，供动作查询</text>
+    <text class="small" x="489" y="359">每个流模型块都通过交叉注意力读取语音</text>
+  </g>
+  <path class="aux" d="M238 373V399"/><path class="wire" d="M682 373V399"/>
+  <g aria-label="训练速度场">
+    <rect class="card flow" x="28" y="402" width="864" height="99" rx="10"/>
+    <text class="label" x="46" y="434">条件流匹配 Transformer · 6 层，约 590 万参数</text>
+    <text class="body" x="46" y="464">在高斯噪声与真实动作之间随机取一点，让网络预测从噪声指向真实动作的速度。</text>
+    <text class="small" x="46" y="488">输入插值状态、流时间与音频。动作序列用因果自注意力，语音特征通过交叉注意力进入。</text>
+  </g>
+
+  <path d="M28 528H892" stroke="#c4d2d4"/>
+  <text class="head" x="28" y="568">部署 · 每个音频窗口独立生成 1 秒动作</text>
+  <g aria-label="在线采样的两个输入">
+    <rect class="card audio" x="28" y="589" width="421" height="70" rx="10"/>
+    <text class="label" x="46" y="618">2 秒已到达的语音</text>
+    <text class="small" x="46" y="644">截取当前及过去的声音，用同一音频编码器提取条件</text>
+    <rect class="card flow" x="471" y="589" width="421" height="70" rx="10"/>
+    <text class="label" x="489" y="618">该窗口的高斯噪声</text>
+    <text class="small" x="489" y="644">每窗重新采样，基础模型没有上一块潜变量输入</text>
+  </g>
+  <path class="wire" d="M238 660V684"/><path class="bus" d="M682 660V671H309"/><path class="wire" d="M309 671V684"/>
+  <g aria-label="积分及还原动作">
+    <rect class="card flow" x="28" y="688" width="421" height="95" rx="10"/>
+    <text class="label" x="46" y="719">沿学到的速度场积分</text>
+    <text class="body" x="46" y="747">默认中点法 2 步 · 每步调用速度场 2 次</text>
+    <text class="small" x="46" y="770">作者报告的 22 ms 是首块 ODE 积分耗时</text>
+    <path class="wire" d="M450 737H468"/>
+    <rect class="card motion" x="471" y="688" width="421" height="95" rx="10"/>
+    <text class="label" x="489" y="719">反标准化 → 因果 VAE 解码器</text>
+    <text class="body" x="489" y="747">恢复潜变量尺度，解码姿态旋转与全局平移</text>
+    <text class="small" x="489" y="770">每次得到 30 帧身体动作（30 fps）</text>
+  </g>
+  <path class="wire" d="M682 784V809"/>
+  <g aria-label="相邻块在重叠区域逐帧混合，支持可选的七帧平滑">
+    <rect class="card post" x="28" y="812" width="864" height="192" rx="10"/>
+    <text class="label" x="46" y="843">拼接到同一条时间线</text>
+    <text class="small" x="46" y="869">每隔 0.75 秒生成下一块；两块重叠的 0.25 秒逐帧线性混合。</text>
+    <rect x="63" y="890" width="312" height="29" rx="4" fill="#c4ded5" stroke="#81ab99"/>
+    <text class="caption mid" x="219" y="911">前一块动作 · 1 秒</text>
+    <rect x="297" y="926" width="312" height="29" rx="4" fill="#d6e4f2" stroke="#96b3ca"/>
+    <text class="caption mid" x="453" y="947">后一块动作 · 1 秒</text>
+    <path d="M297 885V960M375 885V960" stroke="#7d7366" stroke-dasharray="3 3"/>
+    <text class="caption" x="628" y="916">重叠区：0.25 秒</text>
+    <text class="small" x="628" y="941">前一块的权重逐渐交给后一块</text>
+    <text class="body" x="46" y="985">可选后处理 · 在接缝附近用 7 帧线性插值平滑，保持总时长与音频时间位置。</text>
+  </g>
+  <text class="small" x="29" y="1047">据作者图 1 与 §3.2–3.7 重绘。虚线表示训练监督；44 × 16 对应上图的 6 秒训练片段。</text>
+</svg>

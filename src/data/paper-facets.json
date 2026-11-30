@@ -1321,6 +1321,20 @@
       "time"
     ]
   },
+  "gesturefm-paper-notes": {
+    "topics": [
+      "gesture",
+      "generation",
+      "representation"
+    ],
+    "methods": [
+      "flow"
+    ],
+    "controls": [
+      "streaming",
+      "time"
+    ]
+  },
   "gesturelsm-paper-notes": {
     "topics": [
       "gesture"
