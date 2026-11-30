@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1038" viewBox="0 0 960 1038" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">MoVie 如何用骨架运动帮助视频逐帧辨认动作？</title>
+  <desc id="desc">视频帧提供外观和场景信息，人体骨架提供按人按帧提取的运动特征。在预训练且冻结的运动词典上投影后得到原语强度。聚合多人强度，用可学习的正交基映射到视觉通道，再与 RGB 特征相加。时序模型读取融合特征与历史信息，输出每帧各动作类别的分数。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#19353c}
+      .title{font-size:29px;font-weight:700}.h{font-size:20px;font-weight:700}.b{font-size:17px}
+      .s{font-size:15px;fill:#415e68}.math{font-family:"Cambria Math","Segoe UI Symbol",sans-serif;font-size:24px}
+      .card{stroke-width:1.3}.skel{fill:#eef6f1;stroke:#97b6a1}.video{fill:#edf4fa;stroke:#96b2ca}
+      .fusion{fill:#f2eef9;stroke:#b7a6cf}.output{fill:#fbf3e8;stroke:#d2b897}.rule{stroke:#cbd8dc;stroke-width:1}
+      .wire,.branch,.history{fill:none;stroke:#516e79;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .wire,.history{marker-end:url(#arrow)}.history{stroke-dasharray:6 5}
+    </style>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="7" refY="4" viewBox="0 0 8 8" orient="auto"><path d="m0 0 8 4-8 4z" fill="#516e79"/></marker>
+  </defs>
+  <rect x=".5" y=".5" width="959" height="1037" rx="16" fill="#fff" stroke="#c6d3d7"/>
+  <text class="title" x="32" y="51">MoVie 如何用骨架运动帮助视频逐帧辨认动作？</text>
+  <text class="b" x="32" y="83">同一段未裁剪的视频，分别从人物怎么动、画面里出现了什么来读取。</text>
+  <g aria-label="输入与特征提取">
+    <rect class="card skel" x="32" y="113" width="430" height="102" rx="11"/>
+    <text class="h" x="51" y="147">人体骨架序列</text>
+    <text class="b" x="51" y="179">输入 T 帧、M 人的二维或三维关节坐标</text>
+    <text class="s" x="51" y="202">可使用已有骨架，或先从 RGB 估计姿态</text>
+    <rect class="card video" x="498" y="113" width="430" height="102" rx="11"/>
+    <text class="h" x="517" y="147">RGB 视频序列</text>
+    <text class="b" x="517" y="179">输入与骨架在时间上对应的图像帧</text>
+    <text class="s" x="517" y="202">保留人物周围的物体、场景和外观</text>
+    <path class="wire" d="M248 216v30"/><path class="wire" d="M715 216v30"/>
+    <rect class="card skel" x="32" y="252" width="430" height="99" rx="11"/>
+    <text class="h" x="51" y="286">骨架时空编码器</text>
+    <text class="b" x="51" y="316">关节间注意力 + 时间卷积</text>
+    <text class="s" x="51" y="339">为每个人的每一帧产生运动特征 F</text>
+    <rect class="card video" x="498" y="252" width="430" height="99" rx="11"/>
+    <text class="h" x="517" y="286">视觉编码器　I3D 或 ViCLIP</text>
+    <text class="b" x="517" y="316">编码每帧的视觉特征 Fᵥ</text>
+    <text class="s" x="517" y="339">一份用于当前窗口，历史特征也可缓存</text>
+  </g>
+  <g aria-label="预训练字典给出运动原语激活">
+    <path class="wire" d="M248 352v32"/>
+    <rect class="card skel" x="32" y="390" width="430" height="158" rx="11"/>
+    <text class="h" x="51" y="424">SMP　投影到运动词典 Dₘ</text>
+    <text class="b" x="51" y="458">跨视角重建预训练得到词典，检测时冻结</text>
+    <text class="b" x="51" y="487">计算每个人、每帧在 K 个基方向的强度</text>
+    <text class="s" x="51" y="521">经轻量 MLP 与多人池化，得到 K × T 的系数</text>
+    <rect class="card video" x="498" y="390" width="430" height="158" rx="11"/>
+    <path class="wire" d="M715 352v32"/>
+    <text class="h" x="517" y="424">用轻量 MLP 调整视觉特征</text>
+    <text class="b" x="517" y="458">保留物体与场景线索，得到 ε(Fᵥ)</text>
+    <text class="b" x="517" y="487">每个时刻有 Cᵥ 个视觉通道</text>
+    <text class="s" x="517" y="521">运动侧的 K 个系数将被映射到这些通道</text>
+  </g>
+  <g aria-label="运动到视觉的正交投影">
+    <path class="wire" d="M248 549v28h100v22"/><path class="wire" d="M715 549v28h-96v22"/>
+    <rect class="card fusion" x="32" y="605" width="896" height="124" rx="11"/>
+    <text class="h" x="51" y="638">MGFR　用运动方向修正视觉特征</text>
+    <text class="math" x="54" y="682">Fₘᵥ = ε(Fᵥ) + λ Qᵀ α̂</text>
+    <line class="rule" x1="337" y1="655" x2="337" y2="710"/>
+    <text class="b" x="359" y="677">Q 的每一行是视觉空间中的一个方向，训练时保持正交。</text>
+    <text class="s" x="359" y="705">本帧原语强度决定沿各方向加入多少，λ 调节总幅度。</text>
+  </g>
+  <g aria-label="时序检测与输出">
+    <path class="wire" d="M390 730v27"/>
+    <rect class="card fusion" x="32" y="763" width="570" height="94" rx="11"/>
+    <text class="h" x="51" y="797">时序建模　当前融合特征 + 缓存的历史视觉特征</text>
+    <text class="b" x="51" y="833">交替用 Transformer 与时间卷积整合长短时线索</text>
+    <rect class="card video" x="664" y="763" width="264" height="94" rx="11"/>
+    <text class="h" x="683" y="797">历史视觉特征 Fₕ</text>
+    <text class="s" x="683" y="833">从此前窗口的视觉特征读取</text>
+    <path class="history" d="M663 812h-54"/>
+    <path class="wire" d="M390 858v26"/>
+    <rect class="card output" x="32" y="890" width="896" height="74" rx="11"/>
+    <text class="h" x="51" y="923">输出　每一帧、每一动作类别的分数</text>
+    <text class="s" x="51" y="948">逐帧多标签分类允许动作同时发生。训练使用检测损失和运动－视觉的一致性损失。</text>
+  </g>
+  <line class="rule" x1="32" x2="928" y1="985" y2="985"/>
+  <text class="s" x="32" y="1013">据原文图 2、§3.1–3.4 与式 1–10 重绘。K 为词典大小，主模型采用 128 个运动基方向。</text>
+</svg>

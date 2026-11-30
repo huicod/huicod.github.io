@@ -2682,6 +2682,16 @@
       "interaction"
     ]
   },
+  "movie-paper-notes": {
+    "topics": [
+      "understanding",
+      "video",
+      "representation",
+      "multimodal"
+    ],
+    "methods": [],
+    "controls": []
+  },
   "mugen-paper-notes": {
     "topics": [
       "generation",
@@ -3898,6 +3908,18 @@
     ],
     "methods": [
       "retrieval"
+    ],
+    "controls": []
+  },
+  "topocap-paper-notes": {
+    "topics": [
+      "video",
+      "character",
+      "representation",
+      "generation"
+    ],
+    "methods": [
+      "flow"
     ],
     "controls": []
   },

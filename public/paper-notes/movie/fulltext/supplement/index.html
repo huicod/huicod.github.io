@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>MoVie: Supplementary Material</title>
+<link href="reader.css" rel="stylesheet"/>
+<script defer="" src="reader.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#paper-body">跳到正文 / Skip to paper</a>
+<header class="reader-header">
+<nav aria-label="Reader navigation" class="reader-nav"><a href="/blog/cvpr2026-movie/">← 返回论文解读</a><a href="supplement.pdf">原文 PDF ↗</a><a href="../">论文正文 / Paper</a></nav>
+<div class="paper-heading">
+<h1>MoVie: Supplementary Material</h1>
+<div class="paper-metadata"><p>Di Yang, Mahmoud Ali, Xuanlong Yu, Xi Shen, Quan Kong, Gianpiero Francesca and François Brémond · CVPR 2026</p><p>4 页补充材料来自 CVF 官方压缩包（内附作者演示视频）。英文正文和表格可以用浏览器翻译，点击图表可打开原图。</p><p><a href="https://openaccess.thecvf.com/content/CVPR2026/html/Yang_MoVie_Broaden_Your_Views_with_Human_Motion_for_Action_Detection_CVPR_2026_paper.html">CVF 出版页</a> · <a href="https://openreview.net/forum?id=UFYrnKng6Y">OpenReview 作者与许可记录</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://openaccess.thecvf.com/content/CVPR2026/supplemental/Yang_MoVie_Broaden_Your_CVPR_2026_supplemental.zip">官方补充包与视频</a></p></div>
+</div>
+</header>
+<div class="reader-layout">
+<aside class="reader-sidebar">
+<details id="paper-toc" open="">
+<summary>目录 · Contents</summary>
+<nav aria-label="Table of contents" class="toc-content"><ol><li class="depth-1"><a href="#section-4">Appendix</a></li><li class="depth-1"><a href="#section-6">A. Implementation Details</a></li><li class="depth-2"><a href="#section-8">A.1. Visual Feature Extractor</a></li><li class="depth-2"><a href="#section-10">A.2. Structured Motion Projection</a></li><li class="depth-2"><a href="#section-22">A.3. Motion-guided Feature Regularization</a></li><li class="depth-2"><a href="#section-26">A.4. Temporal Modeling</a></li><li class="depth-1"><a href="#section-32">B. Additional Results and Analysis</a></li><li class="depth-2"><a href="#section-34">B.1. Adaptation with Different Visual Extractors</a></li><li class="depth-2"><a href="#section-37">B.2. Analysis on Temporal Modeling</a></li><li class="depth-2"><a href="#section-42">B.3. Temporal Window Size</a></li><li class="depth-2"><a href="#section-44">B.4. Comparison of 2D and 3D Skeletons</a></li><li class="depth-2"><a href="#section-53">B.5. Application with Noisy Skeletons</a></li><li class="depth-2"><a href="#section-55">B.6. Motion Representation and Design Choices</a></li><li class="depth-2"><a href="#section-62">B.7. Computational Expense</a></li><li class="depth-2"><a href="#section-65">B.8. Qualitative Results</a></li><li class="depth-1"><a href="#section-69">References</a></li></ol></nav>
+</details>
+</aside>
+<main id="paper-body" tabindex="-1"><div class="page-marker" id="page-1"><a href="supplement.pdf#page=1" rel="noopener" target="_blank">PDF p. 1</a></div>
+
+<p data-page="1">Di Yang¹, Mahmoud Ali², Xuanlong Yu³, Xi Shen³, Quan Kong⁴, Gianpiero Francesca⁵, François Brémond²</p>
+<p data-page="1">1 Suzhou Institute for Advanced Research, University of Science and Technology of China, China 2 Inria Center at Université Côte d'Azur, France</p>
+<p data-page="1">3 Intellindust AI Lab, China 4 Woven by Toyota, Japan 5 Toyota Motor Europe, Belgium</p>
+<h2 data-page="1" id="section-4">Appendix</h2>
+<p data-page="1">In this supplementary material, we provide further details to enrich the experimental analysis presented in the main paper. Section A elaborates on the implementation of our framework. Section B provides additional quantitative comparisons, extended analyses, and qualitative results to demonstrate the effectiveness of MoVie in action detection tasks. The code of this work and experiments will be made publicly available.</p>
+<h2 data-page="1" id="section-6">A. Implementation Details</h2>
+<p data-page="1">This section provides additional implementation details of the key modules used in MoVie, including the visual encoder, the Structured Motion Projection (SMP) module, the Motion-guided Feature Regularization (MGFR) module, and the temporal processing pipeline. More results, computation cost, and analysis are provided in the supplementary material.</p>
+<h3 data-page="1" id="section-8">A.1. Visual Feature Extractor</h3>
+<p data-page="1">We adopt two visual backbones depending on the experiment protocol: (i) pre-trained I3D [1] for comparison with prior state-of-the-art, and (ii) ViCLIP [7], a video foundation model based on a ViT-style spatio-temporal encoder with CLIP text supervision. We keep the visual encoders frozen unless otherwise specified, and extract per-frame visual embeddings Fv ∈ RCv×T .</p>
+<h3 data-page="1" id="section-10">A.2. Structured Motion Projection</h3>
+<p data-page="1">The architecture summary of SMP and MGFR modules for learning Motion-Video representation is shown in Tab. 1. Specifically, given a skeleton sequence, we extract motion features using a spatio-temporal network following UNIK [9]. This produces per-frame, per-person features Fm (abbreviated as F):</p>
+<figure data-page="1" id="formula-1"><a data-image-zoom="" href="assets/formula-1.png"><img alt="Mathematical expression in the original typesetting" loading="lazy" src="assets/formula-1.png" translate="no" width="375"/></a>
+</figure>
+<p data-page="1">SMP projects these features onto a learnable dictionary of motion primitives</p>
+<figure data-page="1" id="formula-2"><a data-image-zoom="" href="assets/formula-2.png"><img alt="Mathematical expression in the original typesetting" loading="lazy" src="assets/formula-2.png" translate="no" width="124"/></a>
+</figure>
+<p data-page="1">where K = 128. The primitive activation map is computed as:</p>
+<figure data-page="1" id="formula-3"><a data-image-zoom="" href="assets/formula-3.png"><img alt="Mathematical expression in the original typesetting" loading="lazy" src="assets/formula-3.png" translate="no" width="129"/></a>
+</figure>
+<p data-page="1">To reduce noise from pose estimation, we pass the raw activations through a lightweight MLP:</p>
+<figure data-page="1" id="formula-4"><a data-image-zoom="" href="assets/formula-4.png"><img alt="Mathematical expression in the original typesetting" loading="lazy" src="assets/formula-4.png" translate="no" width="88"/></a>
+</figure>
+<p data-page="1">and then apply multi-person pooling to obtain a unified perframe structured descriptor:</p>
+<figure data-page="1" id="formula-5"><a data-image-zoom="" href="assets/formula-5.png"><img alt="Mathematical expression in the original typesetting" loading="lazy" src="assets/formula-5.png" translate="no" width="167"/></a>
+</figure>
+<p data-page="1">where Gp is max/mean pooling after a linear projection.</p>
+<h3 data-page="1" id="section-22">A.3. Motion-guided Feature Regularization</h3>
+<p data-page="1">MGFR aligns visual features to structured motion features by projecting Fv onto the orthogonal basis Q ∈ RK×Cv :</p>
+<figure data-page="1" id="formula-6"><a data-image-zoom="" href="assets/formula-6.png"><img alt="Mathematical expression in the original typesetting" loading="lazy" src="assets/formula-6.png" translate="no" width="158"/></a>
+</figure>
+<p data-page="1">Orthogonality is enforced to ensure non-redundant and physically meaningful motion directions. MGFR ensures that motion primitives modulate visual features without collapsing semantic variance.</p>
+<h3 data-page="1" id="section-26">A.4. Temporal Modeling</h3>
+<p data-page="1">We follow MS-TCT [2] for temporal processing. At each iteration, the temporal encoder takes the concatenated features: cat[Fmv,Fh], as input, where Fh is the cached history feature from the previous window. A sliding window of length 300/60/60/100 is used for TSU, Charades, MultiTHUMOS, and PKU-MMD. The output is fed into a classification head for frame-wise predictions.</p>
+<div class="page-marker" id="page-2"><a href="supplement.pdf#page=2" rel="noopener" target="_blank">PDF p. 2</a></div>
+<figure data-page="2" id="table-1"><a data-image-zoom="" href="assets/table-1.png"><img alt="Table 1. Main components used in MoVie." loading="lazy" src="assets/table-1.png" translate="no" width="677"/></a>
+<figcaption>Table 1. Main components used in MoVie.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 1 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 1. Main components used in MoVie.</div></caption><tbody><tr><th scope="col">Stage</th><th scope="col">Operation / Output Shape</th></tr><tr><td>Input</td><td>Skeleton Sequence: Cin × T × M × J</td></tr><tr><td>Motion Extraction</td><td>Spatial MHA + Temporal TCN layers Output: F ∈ RCm×T×M</td></tr><tr><td>SMP (Primitive Projection)</td><td>α = QF, K = 128</td></tr><tr><td>MLP Refinement</td><td>˜α = σ(α)</td></tr><tr><td>Multi-person Pooling</td><td>ˆα ∈ RK×T</td></tr><tr><td>MGFR</td><td>Fmv = Fv + Q⊤ ˆα</td></tr><tr><td>History-aware Temporal Model</td><td>Fmvh = TM(cat[Fmv, Fh])</td></tr><tr><td>Classifier</td><td>FC + Sigmoid</td></tr><tr><td>Output</td><td>Frame-level action labels</td></tr></tbody></table>
+</div></details>
+<figure data-page="2" id="table-2"><a data-image-zoom="" href="assets/table-2.png"><img alt="Table 2. Performance (mAP) on TSU-CS in analyzing the visual feature extractor (i.e., visual encoder) of MoVie." loading="lazy" src="assets/table-2.png" translate="no" width="368"/></a>
+<figcaption>Table 2. Performance (mAP) on TSU-CS in analyzing the visual feature extractor (i.e., visual encoder) of MoVie.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 2 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 2. Performance (mAP) on TSU-CS in analyzing the visual feature extractor (i.e., visual encoder) of MoVie.</div></caption><tbody><tr><th scope="col">Feature Extractor</th><th scope="col">TSU CS (%)</th></tr><tr><td>MoVie w/ CLIP [6]</td><td>48.6</td></tr><tr><td>MoVie w/ X-CLIP [5]</td><td>49.6</td></tr><tr><td>MoVie w/ ViCLIP [7]</td><td>50.1</td></tr></tbody></table>
+</div></details>
+<h2 data-page="2" id="section-32">B. Additional Results and Analysis</h2>
+<p data-page="2">This section presents further quantitative and qualitative MoVie evaluations to analyze the settings targeting action detection tasks.</p>
+<h3 data-page="2" id="section-34">B.1. Adaptation with Different Visual Extractors</h3>
+<p data-page="2">A key advantage of MoVie is its ability to work as a plugand-play motion adapter that can be attached to different visual backbones. To verify this property, we evaluate MoVie with several popular visual encoders, including CLIP [6], X-CLIP [5], and ViCLIP [7]. As shown in Tab. 2, MoVie consistently improves performance across all extractors.</p>
+<p data-page="2">Among them, ViCLIP provides the highest accuracy due to its large-scale video-language pretraining. X-CLIP and CLIP also yield competitive results, which confirms that MoVie does not rely on a specific visual backbone. The improvements indicate that structured motion offers complementary cues that remain effective even when the visual encoder varies in capacity or training data. This flexibility suggests that MoVie can adapt to future stronger vision models without requiring architectural changes.</p>
+<h3 data-page="2" id="section-37">B.2. Analysis on Temporal Modeling</h3>
+<p data-page="2">We first evaluate how different ways of adding history information influence temporal modeling. As shown in Tab. 3, simple feature concatenation provides the best accuracy. Attention-based fusion gives a small gain, but concatenation remains more stable in online inference. We also compare pure TCNs with the ConvTransformer structure. The combined model performs slightly better, which is consis-</p>
+<figure data-page="2" id="figure-1"><a data-image-zoom="" href="assets/figure-1.png"><img alt="Figure 1. Qualitative results for action detection. In contrast to current action detection approaches using a single modality, MoVie takes a broad view that features two modalities (video and motion). MoVie achieves SoTA performance." loading="lazy" src="assets/figure-1.png" translate="no" width="427"/></a>
+<figcaption>Figure 1. Qualitative results for action detection. In contrast to current action detection approaches using a single modality, MoVie takes a broad view that features two modalities (video and motion). MoVie achieves SoTA performance.</figcaption>
+</figure>
+<p data-page="2">tent with earlier findings that TCNs capture short-term motion while Transformers model longer-range dependencies. These improvements are modest but confirm that our temporal module works reliably with different history and architecture choices.</p>
+<h3 data-page="2" id="section-42">B.3. Temporal Window Size</h3>
+<p data-page="2">We study the effect of different sliding-window sizes used during training and online inference. Results in Tab. 4 show that the best window size depends on dataset characteristics. Charades benefits from a shorter window due to dense activity changes, while TSU performs best with a larger window because of its long untrimmed sequences. This analysis helps guide practical parameter selection but does not affect the core design of our method.</p>
+<h3 data-page="2" id="section-44">B.4. Comparison of 2D and 3D Skeletons</h3>
+<p data-page="2">We compare the performance of MoVie using 2D and 3D skeleton inputs on TSU. Although 3D skeletons contain richer structural information, they may be less reliable in real-world scenes because current 3D pose estimators often fail under occlusion and extreme viewpoints [8]. In contrast, 2D skeleton estimation is generally more stable [4].</p>
+<div class="page-marker" id="page-3"><a href="supplement.pdf#page=3" rel="noopener" target="_blank">PDF p. 3</a></div>
+<figure data-page="3" id="table-3"><a data-image-zoom="" href="assets/table-3.png"><img alt="Table 3. mAP on TSU-CS and Charades in analyzing Temporal Modeling." loading="lazy" src="assets/table-3.png" translate="no" width="339"/></a>
+<figcaption>Table 3. mAP on TSU-CS and Charades in analyzing Temporal Modeling.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 3 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 3. mAP on TSU-CS and Charades in analyzing Temporal Modeling.</div></caption><tbody><tr><th scope="col">History Features</th><th scope="col">TSU CS (%)</th></tr><tr><td>w/o history</td><td>48.1</td></tr><tr><td>w/ attention</td><td>49.3</td></tr><tr><td>w/ concatenation</td><td>50.1</td></tr><tr><td>TCNs</td><td>49.4</td></tr><tr><td>ConvTransformer</td><td>50.1</td></tr></tbody></table>
+</div></details>
+<figure data-page="3" id="table-4"><a data-image-zoom="" href="assets/table-4.png"><img alt="Table 4. Performance (mAP) on TSU CS and Charades in analyzing observed temporal sliding window size." loading="lazy" src="assets/table-4.png" translate="no" width="379"/></a>
+<figcaption>Table 4. Performance (mAP) on TSU CS and Charades in analyzing observed temporal sliding window size.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 4 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 4. Performance (mAP) on TSU CS and Charades in analyzing observed temporal sliding window size.</div></caption><tbody><tr><th scope="col">Window Size</th><th scope="col">TSUCS (%)</th><th scope="col">Charades (%)</th></tr><tr><td>Ws=30</td><td>47.7</td><td>31.4</td></tr><tr><td>Ws=60</td><td>49.4</td><td>33.5</td></tr><tr><td>Ws=100</td><td>50.0</td><td>30.8</td></tr><tr><td>Ws=300</td><td>50.1</td><td>24.3</td></tr><tr><td>Ws=500</td><td>46.0</td><td>16.2</td></tr></tbody></table>
+</div></details>
+<figure data-page="3" id="table-5"><a data-image-zoom="" href="assets/table-5.png"><img alt="Table 5. Performance (mAP) on TSU CS and CV in analyzing the 2D/3D skeleton data." loading="lazy" src="assets/table-5.png" translate="no" width="368"/></a>
+<figcaption>Table 5. Performance (mAP) on TSU CS and CV in analyzing the 2D/3D skeleton data.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 5 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 5. Performance (mAP) on TSU CS and CV in analyzing the 2D/3D skeleton data.</div></caption><tbody><tr><th scope="col">Motion Data</th><th scope="col">TSUCS (%)</th><th scope="col">TSUCV (%)</th></tr><tr><td>3D Skeletons</td><td>46.3</td><td>29.5</td></tr><tr><td>2D Skeletons</td><td>50.1</td><td>30.1</td></tr></tbody></table>
+</div></details>
+<p data-page="3">As shown in Tab. 5, 2D skeletons achieve better performance in the cross-subject setting and perform on par with 3D skeletons in the cross-view setting. This suggests that reliable motion cues matter more than dimensionality. The results confirm that MoVie adapts well to different types of skeleton data. We believe that high-quality 3D poses (e.g., fromMoCap systems) could further boost performance but are not required for the effectiveness of our approach.</p>
+<h3 data-page="3" id="section-53">B.5. Application with Noisy Skeletons</h3>
+<p data-page="3">MoVie is designed to remain effective even when the skeleton modality is imperfect. The datasets used in our evaluation contain real-world challenges such as occlusion, viewpoint changes, and lighting variation, yet the estimated skeletons still provide useful motion cues. To quantify robustness, we inject Gaussian noise into joint coordinates and report the results in Tab. 7. The performance decreases by less than 2% even with relatively large perturbations, suggesting that the structured motion representation and MGFR alignment are stable under noisy inputs. This also shows the benefit of multi-person pooling, which reduces the impact of occasional pose estimation failures.</p>
+<h3 data-page="3" id="section-55">B.6. Motion Representation and Design Choices</h3>
+<p data-page="3">To show that the structured motion representation plays a critical role, we further provide the results using SMP alone</p>
+<figure data-page="3" id="table-6"><a data-image-zoom="" href="assets/table-6.png"><img alt="Table 6. Additional ablation results on TSU CS and Charades." loading="lazy" src="assets/table-6.png" translate="no" width="367"/></a>
+<figcaption>Table 6. Additional ablation results on TSU CS and Charades.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 6 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 6. Additional ablation results on TSU CS and Charades.</div></caption><tbody><tr><th colspan="3" scope="col">Motion Representation and Design Choices</th></tr><tr><th>Setting</th><th>TSUCS (%)</th><th>Charades (%)</th></tr><tr><th>SMP-only</th><td>32.6</td><td>19.1</td></tr><tr><th>MoVie (full)</th><td>50.1</td><td>33.5</td></tr><tr><th>Random Init.</th><td>46.2</td><td>30.0</td></tr><tr><th>PCA</th><td>46.4</td><td>31.1</td></tr><tr><th>Pretrained (Ours)</th><td>50.1</td><td>33.5</td></tr><tr><th>K=16</th><td>39.7</td><td>28.1</td></tr><tr><th>K=160</th><td>49.9</td><td>33.3</td></tr><tr><th>K=128</th><td>50.1</td><td>33.5</td></tr></tbody></table>
+</div></details>
+<figure data-page="3" id="table-7"><a data-image-zoom="" href="assets/table-7.png"><img alt="Table 7. Analysis on MoVie when applied with noisy skeletons on TSU-CS and Charades." loading="lazy" src="assets/table-7.png" translate="no" width="405"/></a>
+<figcaption>Table 7. Analysis on MoVie when applied with noisy skeletons on TSU-CS and Charades.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 7 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 7. Analysis on MoVie when applied with noisy skeletons on TSU-CS and Charades.</div></caption><tbody><tr><th scope="col">Noise Level (std)</th><th scope="col">TSU-CS (%)</th><th scope="col">Charades (%)</th></tr><tr><td>No noise</td><td>50.1</td><td>33.5</td></tr><tr><td>σ = 2</td><td>49.1</td><td>32.4</td></tr><tr><td>σ = 4</td><td>48.6</td><td>31.7</td></tr></tbody></table>
+</div></details>
+<p data-page="3">(see Tab. 6). It confirms that motion primitives are most effective when combined with visual features. We also compare different dictionary initializations and observe that the pretrained motion dictionary consistently outperforms random or PCA initialization, indicating that meaningful motion primitives are essential for accurate motion-visual alignment. We further evaluate different dictionary sizes and find that performance remains stable when the number of primitives is sufficiently large, while too small dictionaries limit motion expressiveness.</p>
+<h3 data-page="3" id="section-62">B.7. Computational Expense</h3>
+<p data-page="3">We report the training cost and FLOPs of MoVie in Tab. 8. All models are trained on 4 × V100 GPUs with a window size of 300 frames on TSU. The results show that MoVie introduces moderate computational overhead compared with single-modal RGB or motion models, but remains significantly more efficient than previous multi-modal approaches.</p>
+<p data-page="3">MoVie achieves this balance because the Structured Motion Projection and MGFR modules operate on lowdimensional motion descriptors rather than dense feature maps. As a result, the added computation remains small relative to the visual backbone. The comparison confirms that MoVie is a practical plug-in module that improves detection accuracy while keeping computational cost manageable.</p>
+<h3 data-page="3" id="section-65">B.8. Qualitative Results</h3>
+<p data-page="3">To further illustrate the effectiveness of MoVie compared to single modality methods [2, 10], we include examples of their action detection performance on real-world TSU videos (see Fig. 1 and the attached video). These examples showcase the proposed MoVie, which can accurately detect complex actions in untrimmed videos, even in challenging scenarios involving multiple persons and compositional (overlapping) activities. MoVie is more robust to distractor objects (e.g., book and TV) and at the same time motion-aware to human motion. The results demonstrate the potential of MoVie for real-world applications such as healthcare activity monitoring and human-computer interaction.</p>
+<div class="page-marker" id="page-4"><a href="supplement.pdf#page=4" rel="noopener" target="_blank">PDF p. 4</a></div>
+<figure data-page="4" id="table-8"><a data-image-zoom="" href="assets/table-8.png"><img alt="Table 8. Training cost and FLOPs comparison on TSU-CS. FLOPs are computed per sliding window of 300 frames." loading="lazy" src="assets/table-8.png" translate="no" width="422"/></a>
+<figcaption>Table 8. Training cost and FLOPs comparison on TSU-CS. FLOPs are computed per sliding window of 300 frames.</figcaption>
+</figure>
+<details class="recognized-table"><summary>Table 8 as text · 可翻译表格</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 8. Training cost and FLOPs comparison on TSU-CS. FLOPs are computed per sliding window of 300 frames.</div></caption><tbody><tr><th scope="col">Methods</th><th scope="col">Modality</th><th scope="col">Training Time (hrs)</th><th scope="col">FLOPs (G per window)</th></tr><tr><td>MS-TCT [2]</td><td>RGB</td><td>19.5</td><td>6.6</td></tr><tr><td>SD-TCN [3]</td><td>Motion</td><td>17.0</td><td>-</td></tr><tr><td>LAC [10]</td><td>Motion</td><td>21.5</td><td>-</td></tr><tr><td>MMFF [11]</td><td>Motion+RGB</td><td>48.0</td><td>10.7</td></tr><tr><td>MoVie (Ours)</td><td>Motion+RGB</td><td>33.0</td><td>9.5</td></tr></tbody></table>
+</div></details>
+<h2 data-page="4" id="section-69">References</h2>
+<p class="list-item" data-page="4">[1] Joao Carreira and Andrew Zisserman. Quo vadis, action recognition? a newmodel and the kinetics dataset. In CVPR, 2017. 1</p>
+<p class="list-item" data-page="4">[2] Rui Dai, Srijan Das, Kumara Kahatapitiya, Michael Ryoo, and Francois Bremond. MS-TCT: Multi-Scale Temporal ConvTransformer for Action Detection. In CVPR, 2022. 1, 3, 4</p>
+<p class="list-item" data-page="4">[3] Rui Dai, Srijan Das, Saurav Sharma, Luca Minciullo, Lorenzo Garattoni, Francois Bremond, and Gianpiero Francesca. Toyota smarthome untrimmed: Real-world untrimmed videos for activity detection. IEEE TPAMI, 2022. 4</p>
+<p class="list-item" data-page="4">[4] HaodongDuan, Yue Zhao, Kai Chen, Dian Shao, Dahua Lin, and Bo Dai. Revisiting skeleton-based action recognition. In CVPR, 2022. 3</p>
+<p class="list-item" data-page="4">[5] Yiwei Ma, Guohai Xu, Xiaoshuai Sun, Ming Yan, Ji Zhang, and Rongrong Ji. X-CLIP:: End-to-end multi-grained contrastive learning for video-text retrieval. In ACMMM, 2022. 2</p>
+<p class="list-item" data-page="4">[6] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, and Ilya Sutskever. Learning transferable visual models from natural language supervision. In ICML, 2021. 2</p>
+<p class="list-item" data-page="4">[7] Yi Wang, Yinan He, Yizhuo Li, Kunchang Li, Jiashuo Yu, Xin Ma, Xinyuan Chen, Yaohui Wang, Ping Luo, Ziwei Liu, Yali Wang, Limin Wang, and Yu Qiao. Internvid: A largescale video-text dataset for multimodal understanding and generation. In ICLR, 2024. 1, 2</p>
+<p class="list-item" data-page="4">[8] Di Yang, Rui Dai, Yaohui Wang, Rupayan Mallick, Luca Minciullo, Gianpiero Francesca, and Francois Bremond. Selective spatio-temporal aggregation based pose refinement system: Towards understanding human activities in realworld videos. In WACV, 2021. 2</p>
+<p class="list-item" data-page="4">[9] Di Yang, Yaohui Wang, Antitza Dantcheva, Lorenzo Garattoni, Gianpiero Francesca, and Francois Bremond. Unik: A unified framework for real-world skeleton-based action recognition. In BMVC, 2021. 1</p>
+<p class="list-item" data-page="4">[10] Di Yang, Yaohui Wang, Antitza Dantcheva, Quan Kong, Lorenzo Garattoni, Gianpiero Francesca, and Francois Bremond. Lac - latent action composition for skeleton-based action segmentation. In ICCV, 2023. 3, 4</p>
+<p class="list-item" data-page="4">[11] Xiaoguang Zhu, Ye Zhu, Haoyu Wang, Honglin Wen, Yan Yan, and Peilin Liu. Skeleton sequence and rgb frame based multi-modality feature fusion network for action recognition. ACM TOMM, 2022. 4</p></main>
+</div>
+<dialog aria-labelledby="image-viewer-label" id="image-viewer">
+<div class="image-viewer-toolbar">
+<span id="image-viewer-label">原图 / Original image</span>
+<a href="" id="image-viewer-link" rel="noopener" target="_blank">单独打开 ↗</a>
+<button autofocus="" id="image-viewer-close" type="button">关闭 / Close</button>
+</div>
+<div class="image-viewer-content"><img alt="" id="image-viewer-image"/></div>
+</dialog>
+</body>
+</html>

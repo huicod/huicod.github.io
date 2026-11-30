@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1076" viewBox="0 0 960 1076" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">TopoCap 如何从单目视频得到指定骨架的动作？</title>
+  <desc id="desc">先用多种骨架的动画训练 Graph CVAE，将每一帧的不同数量关节压入固定数量的连续向量。随后用视频与目标静止骨架约束流匹配模型，采样动作潜序列。目标关节从中读取全局位置与朝向，解析逆运动学还原该骨架的局部旋转和弹性偏移。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#19353c}
+      .h1{font-size:29px;font-weight:700}.section{font-size:23px;font-weight:700}.head{font-size:20px;font-weight:700}
+      .body{font-size:17px}.small{font-size:15px;fill:#405e68}.middle{text-anchor:middle}
+      .card{stroke-width:1.3}.rig{fill:#edf6f0;stroke:#91b6a1}.latent{fill:#f2eef9;stroke:#b5a4cf}
+      .video{fill:#edf4fa;stroke:#96b5cd}.out{fill:#fbf3e8;stroke:#d3b898}
+      .wire,.branch,.teach{fill:none;stroke:#53717a;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .wire,.teach{marker-end:url(#arrow)}.teach{stroke-dasharray:6 5}.rule{stroke:#cad9dc;stroke-width:1}
+      .stick{fill:none;stroke:#57836e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="7" refY="4" viewBox="0 0 8 8" orient="auto"><path d="m0 0 8 4-8 4z" fill="#53717a"/></marker>
+  </defs>
+  <rect x=".5" y=".5" width="959" height="1075" rx="16" fill="white" stroke="#c6d3d7"/>
+  <text class="h1" x="32" y="49">TopoCap 如何从单目视频得到指定骨架的动作？</text>
+  <text class="body" x="32" y="81">先学会在不同骨架上读写动作，再让视频与目标骨架决定该生成哪段动作。</text>
+  <line class="rule" x1="32" x2="928" y1="102" y2="102"/>
+  <text class="section" x="32" y="139">阶段一　用已有骨架动画训练 Graph CVAE</text>
+  <g>
+    <rect class="card rig" x="32" y="160" width="278" height="194" rx="11"/>
+    <text class="head" x="50" y="192">不同骨架的真实动作</text>
+    <g class="stick" aria-label="不同形状的骨架示意">
+      <path d="M83 218V239l-12 18m12-18 12 18m-22-28 10 4 12-10"/>
+      <circle cx="83" cy="212" r="5"/>
+      <path d="m141 231 13 8 27-2 10-11 7 1m-43 12-6 15m12-15 3 15m14-16-2 14m7-17 5 14"/>
+      <path d="m231 230 14 8 14-3 14-5m-28 8-9 13m15-14-2 15m12-17 3 15m-20-12-4-14m16 13 5-15"/>
+    </g>
+    <text class="body" x="50" y="283">局部旋转、弹性偏移</text>
+    <text class="body" x="50" y="309">与关节静止位置</text>
+    <text class="small" x="50" y="336">关节数 J 和父子连接可变化</text>
+    <path class="wire" d="M311 253h24"/>
+    <rect class="card latent" x="339" y="160" width="282" height="194" rx="11"/>
+    <text class="head" x="357" y="192">图编码 → 固定数量的查询</text>
+    <text class="body" x="357" y="228">沿骨架邻域汇集关节特征</text>
+    <text class="body" x="357" y="259">每帧用 L 个查询读取 J 个关节</text>
+    <text class="body" x="357" y="295">得到动作潜变量 z ∈ ℝ<tspan baseline-shift="super" font-size="12">T×L×d</tspan></text>
+    <text class="small" x="357" y="327">压缩空间关节轴，保留 T 个时刻</text>
+    <path class="wire" d="M622 253h24"/>
+    <rect class="card out" x="650" y="160" width="278" height="194" rx="11"/>
+    <text class="head" x="668" y="192">训练骨架条件解码器</text>
+    <text class="body" x="668" y="228">用骨架结构生成逐关节查询</text>
+    <text class="body" x="668" y="259">从 z 读出全局位置与朝向</text>
+    <text class="body" x="668" y="295">用真实运动监督重建</text>
+    <text class="small" x="668" y="327">并施加时序与 KL 正则项</text>
+  </g>
+  <line class="rule" x1="32" x2="928" y1="389" y2="389"/>
+  <text class="section" x="32" y="427">阶段二　从视频和目标骨架生成动作潜序列</text>
+  <g>
+    <rect class="card video" x="32" y="450" width="430" height="126" rx="11"/>
+    <text class="head" x="52" y="484">视频条件　单目 RGB 帧</text>
+    <text class="body" x="52" y="518">冻结的 DINOv3 提取各帧图块特征</text>
+    <text class="small" x="52" y="550">时序与全局注意力整合上下文，缺帧用占位向量</text>
+    <rect class="card rig" x="498" y="450" width="430" height="126" rx="11"/>
+    <text class="head" x="518" y="484">结构条件　指定目标的静止骨架 S</text>
+    <text class="body" x="518" y="518">把单位旋转与零偏移组成“零动作”</text>
+    <text class="small" x="518" y="550">复用阶段一编码器，得到目标结构潜表示</text>
+    <path class="wire" d="M248 577v37h93v21"/>
+    <path class="wire" d="M715 577v37H545v21"/>
+    <rect class="card latent" x="32" y="640" width="572" height="143" rx="11"/>
+    <text class="head" x="52" y="674">条件流匹配 DiT</text>
+    <text class="body" x="52" y="708">结合帧序列与结构条件，预测潜空间速度场</text>
+    <text class="body" x="52" y="739">生成时从噪声沿速度场积分，得到整段动作 z</text>
+    <text class="small" x="52" y="764">各帧仍有 L 个动作向量，目标关节数可另行指定</text>
+    <rect class="card latent" x="672" y="640" width="256" height="143" rx="11"/>
+    <text class="head" x="690" y="674">流模型的训练目标</text>
+    <text class="body" x="690" y="708">由阶段一编码器提供</text>
+    <text class="body" x="690" y="736">真实动作的潜表示</text>
+    <text class="small" x="690" y="764">虚线只在训练时使用</text>
+    <path class="teach" d="M671 710h-62"/>
+    <path class="wire" d="M320 784v39"/>
+    <path class="wire" d="M820 450v-14h120v373H750v14"/>
+    <text class="small" x="781" y="802">目标骨架 S</text>
+    <rect class="card out" x="32" y="830" width="896" height="150" rx="11"/>
+    <text class="head" x="52" y="865">目标骨架的查询读取 z，解码全局关节运动</text>
+    <text class="body" x="52" y="902">先预测全局三维位置与朝向，再结合父子层级及静止变换做解析逆运动学。</text>
+    <text class="body" x="52" y="939">输出　目标骨架逐帧的局部旋转与弹性偏移，可写回该角色的动画。</text>
+  </g>
+  <line class="rule" x1="32" x2="928" y1="1006" y2="1006"/>
+  <text class="small" x="32" y="1039">据原文图 3、§4.1–4.4 和式 1–3 重绘。T 为帧数，L 为固定查询数，d 为潜向量维数。</text>
+</svg>
