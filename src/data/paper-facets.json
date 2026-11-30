@@ -1307,6 +1307,20 @@
       "style"
     ]
   },
+  "gestureflow-paper-notes": {
+    "topics": [
+      "gesture",
+      "generation"
+    ],
+    "methods": [
+      "diffusion",
+      "flow"
+    ],
+    "controls": [
+      "streaming",
+      "time"
+    ]
+  },
   "gesturelsm-paper-notes": {
     "topics": [
       "gesture"

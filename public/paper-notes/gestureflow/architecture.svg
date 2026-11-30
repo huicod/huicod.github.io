@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="850" viewBox="0 0 900 850" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">GestureFlow 怎样接着自己生成的动作继续说下去？</title>
+  <desc id="desc">流式生成由语音和已生成的动作历史提供条件。在活动去噪窗口内，较低噪声的块为后续动作提供上下文，较高噪声的块逐步确定。模型以流匹配为训练目标，生成身体、手部、面部和全局运动。训练时另用时序上下文重采样，让模型接触自身生成中可能出现的带有结构的历史误差。依据 ACM 出版摘要及 SIGGRAPH Asia 会议示意图绘制。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#19353e}
+      .title{font-size:28px;font-weight:700}.head{font-size:21px;font-weight:700}
+      .name{font-size:19px;font-weight:700}.body{font-size:17px}.small{font-size:15px;fill:#485f68}
+      .edge,.loop,.training{fill:none;stroke:#527079;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+      .training{stroke-dasharray:5 5}.rule{stroke:#c7d5d6}
+    </style>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#527079"/></marker>
+    <linearGradient id="noise" x2="100%" y1="0" y2="0"><stop stop-color="#bddfd4"/><stop offset=".50" stop-color="#d3dce4"/><stop offset="1" stop-color="#c2b5d6"/></linearGradient>
+  </defs>
+
+  <rect x=".5" y=".5" width="899" height="849" rx="15" fill="#fff" stroke="#c3d3d6"/>
+  <text class="title" x="27" y="46">GestureFlow 怎样接着自己生成的动作往下演？</text>
+  <text class="small" x="28" y="77">据 ACM 出版摘要与 SIGGRAPH Asia 2026 会议示意图整理</text>
+
+  <text class="head" x="28" y="125">生成时</text>
+  <g aria-label="输入语音">
+    <rect x="28" y="144" width="365" height="95" rx="11" fill="#eef3f9" stroke="#adbfce"/>
+    <text class="name" x="47" y="179">说话者的语音</text>
+    <text class="body" x="47" y="211">为正在生成的全身动作提供条件。</text>
+  </g>
+  <g aria-label="先前生成的动作历史">
+    <rect x="415" y="144" width="367" height="95" rx="11" fill="#edf5f1" stroke="#a8c5b9"/>
+    <text class="name" x="434" y="179">前面已经生成的动作</text>
+    <text class="body" x="434" y="211">把上文的姿态、动态及其偏差带到下一段。</text>
+  </g>
+  <path class="edge" d="M210 240v28"/>
+  <path class="edge" d="M599 240v28"/>
+
+  <g aria-label="活动去噪窗口内的两类动作块">
+    <rect x="28" y="274" width="754" height="220" rx="11" fill="#f7f9fa" stroke="#aabfc6"/>
+    <text class="name" x="48" y="308">活动去噪窗口 · 按动作块进行 Diffusion Forcing</text>
+    <path class="rule" d="M48 324h711"/>
+    <text class="body" x="48" y="357">较早的块</text>
+    <text class="small" x="48" y="382">噪声较低，提供相对可靠的动作上下文。</text>
+    <text class="body" x="435" y="357">后续的块</text>
+    <text class="small" x="435" y="382">噪声较高，代表仍待生成的动作。</text>
+    <rect x="49" y="403" width="708" height="14" rx="7" fill="url(#noise)"/>
+    <text class="small" x="49" y="448">颜色表示相对噪声水平</text>
+    <path class="edge" d="M436 442h314"/>
+    <text class="small" x="49" y="476">模型训练采用流匹配目标（flow matching），生成时在窗口内逐块推进去噪。</text>
+  </g>
+
+  <path class="edge" d="M406 495v29"/>
+  <g aria-label="输出新的动作块">
+    <rect x="28" y="530" width="754" height="70" rx="11" fill="#eaf4ef" stroke="#9fbfb1"/>
+    <text class="name" x="48" y="572">输出新的全身动作块</text>
+    <text class="body" x="280" y="572">包含身体、手部、面部和全局运动。</text>
+  </g>
+  <path class="loop" d="M783 565h74V191h-70"/>
+  <text class="small" transform="translate(839 473) rotate(-90)">新输出成为后续生成的历史</text>
+
+  <text class="head" x="28" y="651">训练时 · 时序上下文重采样</text>
+  <g aria-label="时序上下文重采样的输入和训练用途">
+    <rect x="28" y="676" width="322" height="100" rx="11" fill="#faf5e9" stroke="#d9c9a5"/>
+    <text class="name" x="46" y="710">模型自己产生的历史误差</text>
+    <text class="small" x="46" y="742">前一段的偏差可能延续到后一段。</text>
+    <path class="training" d="M351 726h40"/>
+    <rect x="398" y="676" width="474" height="100" rx="11" fill="#faf5e9" stroke="#d9c9a5"/>
+    <text class="name" x="416" y="710">让模型在带有这类偏差的历史上练习续写</text>
+    <text class="small" x="416" y="742">训练时接触这类历史，以改善长序列的连续性。</text>
+  </g>
+  <text class="small" x="28" y="817">实线跟随生成时的数据与历史，虚线表示训练时使用历史误差。</text>
+</svg>
