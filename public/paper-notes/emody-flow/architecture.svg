@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1034" viewBox="0 0 1000 1034" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">EMODY Flow 的语音条件、两个动作生成器和三阶段训练</title>
+  <desc id="desc">训练和评测从真人录音提取音频特征，对话时从冻结的 Qwen3-Omni Talker 读取回复的音频码。同一音频条件和选定情绪分别进入身体和面部的动作流模型。推理从各自的噪声积分出姿态和平移或表情系数。仅在训练阶段，额外的情绪分类器提供监督。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#487078"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203b42}
+      .title{font-size:30px;font-weight:700}.section{font-size:21px;font-weight:700}.h{font-size:19px;font-weight:700}
+      .b{font-size:16px}.small{font-size:15px}.note{font-size:14px;fill:#47616a}
+      .line{stroke:#487078;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}
+      .plain{stroke:#487078;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .card{stroke-width:1.5}.blue{fill:#edf5fb;stroke:#92b1c6}.green{fill:#eaf5f0;stroke:#8ab3a2}
+      .sand{fill:#fbf4e8;stroke:#cfb586}.lilac{fill:#f3eff9;stroke:#b7a8ca}.neutral{fill:#fff;stroke:#bbc9ca}
+    </style>
+  </defs>
+  <rect width="1000" height="1034" rx="18" fill="#fbfcfb"/>
+  <text x="36" y="52" class="title">EMODY Flow 如何让回复语音驱动身体和面部？</text>
+  <text x="38" y="82" class="b">以一个 10 秒窗口为例。音频和情绪供两条分支使用，身体与面部各自学习速度场。</text>
+
+  <text x="36" y="127" class="section">音频从哪里来</text>
+  <g>
+    <rect class="card blue" x="36" y="144" width="424" height="108" rx="12"/>
+    <text x="54" y="174" class="h">训练和评测 · BEAT2</text>
+    <text x="54" y="204" class="b">真人录音 → 独立 Mimi 编码器 → 音频码</text>
+    <text x="54" y="231" class="small">每段录音配有同步动作与情绪标签。</text>
+  </g>
+  <g>
+    <rect class="card blue" x="490" y="144" width="474" height="108" rx="12"/>
+    <text x="508" y="174" class="h">对话演示 · 冻结的 Qwen3-Omni</text>
+    <text x="508" y="204" class="b">多模态提示 → Thinker 生成回复 → Talker 输出音频码</text>
+    <text x="508" y="231" class="small">Talker 的码另送入 Code2Wav，合成角色说出的语音。</text>
+  </g>
+  <path d="M246 252V267H350M722 252V267H350" class="plain"/><path d="M350 267V285" class="line"/>
+  <g>
+    <rect class="card green" x="36" y="286" width="552" height="94" rx="12"/>
+    <text x="54" y="317" class="h">音频条件 · 各码本索引还原为连续特征</text>
+    <text x="54" y="348" class="b">12.5 个时间位置/秒 × 10 秒 → 125 个 512 维向量</text>
+  </g>
+  <g>
+    <rect class="card lilac" x="612" y="286" width="352" height="94" rx="12"/>
+    <text x="630" y="317" class="h">情绪条件 · 8 类可选</text>
+    <text x="630" y="348" class="b">训练读取标注，生成时指定类别。</text>
+  </g>
+  <path d="M305 380V404H500M784 380V404H500" class="plain"/><path d="M500 404V426" class="line"/>
+
+  <g>
+    <rect class="card neutral" x="36" y="428" width="928" height="146" rx="12"/>
+    <text x="54" y="461" class="section">两个生成器均采用以下结构，各自独立计算</text>
+    <text x="54" y="492" class="b">当前动作状态 xₜ → 沿动作时间轴做自注意力 → 以动作作查询、音频作键和值做交叉注意力 → MLP</text>
+    <text x="54" y="522" class="b">流时间 t 的编码 + 情绪嵌入 → AdaLN 分别调节上述三个子层 → 预测每个动作时间位置的速度</text>
+    <text x="54" y="551" class="note">每条分支各有 6 个 Transformer 块、16 个注意力头、512 维隐层，约 3500 万参数。t 表示从噪声走向动作的进度。</text>
+  </g>
+  <path d="M500 574V592H263V611" class="line"/><path d="M500 592H735V611" class="line"/>
+  <g>
+    <rect class="card green" x="36" y="612" width="450" height="112" rx="12"/>
+    <text x="54" y="643" class="h">身体流 · 从身体分支的高斯噪声出发</text>
+    <text x="54" y="675" class="b">积分得到 300 × 168 的身体运动序列</text>
+    <text x="54" y="702" class="small">每帧含 165 维 SMPL-X 轴角姿态与 3 维平移。</text>
+  </g>
+  <g>
+    <rect class="card lilac" x="514" y="612" width="450" height="112" rx="12"/>
+    <text x="532" y="643" class="h">面部流 · 从面部分支的高斯噪声出发</text>
+    <text x="532" y="675" class="b">积分得到 300 × 100 的面部运动序列</text>
+    <text x="532" y="702" class="small">每帧含 100 维 FLAME 表情系数，覆盖嘴唇运动。</text>
+  </g>
+  <text x="39" y="756" class="note">推理时两条分支分别用自适应 ODE 求解器积分至 t = 1，以 30 帧/秒与同一段语音播放。</text>
+
+  <line x1="36" x2="964" y1="785" y2="785" stroke="#cedad7"/>
+  <text x="36" y="827" class="section">训练时，怎样让生成器响应情绪标签？</text>
+  <g>
+    <rect class="card sand" x="36" y="847" width="276" height="114" rx="12"/>
+    <text x="52" y="879" class="h">① 学习动作速度场</text>
+    <text x="52" y="909" class="small">混合噪声与真实动作构造 xₜ，</text>
+    <text x="52" y="934" class="small">用流匹配训练生成器。</text>
+  </g>
+  <path class="line" d="M314 904H344"/>
+  <g>
+    <rect class="card sand" x="347" y="847" width="298" height="114" rx="12"/>
+    <text x="363" y="879" class="h">② 训练情绪分类器</text>
+    <text x="363" y="909" class="small">先从真人动作学习分类，再用生成</text>
+    <text x="363" y="934" class="small">动作的单步估计联合训练两个网络。</text>
+  </g>
+  <path class="line" d="M647 904H675"/>
+  <g>
+    <rect class="card sand" x="678" y="847" width="286" height="114" rx="12"/>
+    <text x="694" y="879" class="h">③ 重新从阶段①微调</text>
+    <text x="694" y="909" class="small">冻结阶段②的分类器，将分类误差</text>
+    <text x="694" y="934" class="small">连同流匹配误差传回生成器。</text>
+  </g>
+  <text x="38" y="998" class="note">依论文 §3、图 1–2 与作者推理示例重绘。情绪分类器仅在训练中提供监督。</text>
+</svg>

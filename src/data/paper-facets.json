@@ -946,6 +946,19 @@
     ],
     "controls": []
   },
+  "emody-flow-paper-notes": {
+    "topics": [
+      "gesture",
+      "generation",
+      "multimodal"
+    ],
+    "methods": [
+      "flow"
+    ],
+    "controls": [
+      "style"
+    ]
+  },
   "emosh-paper-notes": {
     "topics": [
       "video"
