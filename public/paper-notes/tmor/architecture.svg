@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1020" viewBox="0 0 920 1020" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">T-MOR 如何用视频与文字训练一个骨架编码器</title>
+  <desc id="desc">同一片段提供骨架、视频和文字。骨架编码器从头学习，两个 ViCLIP 编码器冻结。第一阶段对齐骨架与骨架、骨架与视频，第二阶段保留这些目标并增加骨架与文本的对齐。DBSCAN 每轮根据骨架特征更新采样分组。迁移时输入测试骨架，可以做片段分类、逐帧检测，或与类别文本比较做零样本识别。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#18363b}
+      .title{font-size:29px;font-weight:700}.head{font-size:22px;font-weight:700}
+      .name{font-size:19px;font-weight:700}.body{font-size:17px}.small{font-size:15px;fill:#476069}
+      .rule{stroke:#c4d2d4}.line,.bus,.guide{fill:none;stroke:#526f76;stroke-width:2;stroke-linejoin:round}
+      .line,.guide{marker-end:url(#arrow)}.guide{stroke-dasharray:5 4}
+    </style>
+    <marker id="arrow" markerWidth="5" markerHeight="5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#526f76"/></marker>
+  </defs>
+  <rect x=".5" y=".5" width="919" height="1019" rx="15" fill="#fff" stroke="#c3d3d6"/>
+  <text class="title" x="26" y="46">T-MOR 如何用视频与文字训练骨架编码器？</text>
+  <text class="body" x="27" y="80">以一段网球动作为例，沿箭头看视频和文字如何参与训练，以及识别新片段时保留哪一路。</text>
+
+  <text class="head" x="26" y="126">预训练 · PoseCap-1M 的同一片段</text>
+  <g aria-label="骨架及增强视图，共享动作编码器">
+    <rect x="26" y="145" width="286" height="157" rx="11" fill="#eaf4f1" stroke="#9dbdb2"/>
+    <text class="name" x="43" y="178">骨架 · 球员的关节轨迹</text>
+    <path class="rule" d="M43 192h249"/>
+    <text class="body" x="43" y="220">原序列及随机裁剪、旋转视图</text>
+    <text class="body" x="43" y="249">共享 UNIK 编码器，从头训练</text>
+    <text class="small" x="43" y="280">Transformer 与时序卷积提取特征</text>
+  </g>
+  <g aria-label="视频教师">
+    <rect x="331" y="145" width="266" height="157" rx="11" fill="#eef2f8" stroke="#aec1d2"/>
+    <text class="name" x="348" y="178">视频 · 球员和球场画面</text>
+    <path class="rule" d="M348 192h231"/>
+    <text class="body" x="348" y="220">ViCLIP 视频编码器</text>
+    <text class="body" x="348" y="249">冻结已有的视觉参数</text>
+    <text class="small" x="348" y="280">提供与骨架配对的视觉特征</text>
+  </g>
+  <g aria-label="文字教师">
+    <rect x="616" y="145" width="278" height="157" rx="11" fill="#f4f2f8" stroke="#c6bed7"/>
+    <text class="name" x="633" y="178">文字 · “一个人在打网球”</text>
+    <path class="rule" d="M633 192h243"/>
+    <text class="body" x="633" y="220">ViCLIP 文本编码器</text>
+    <text class="body" x="633" y="249">冻结已有的语言参数</text>
+    <text class="small" x="633" y="280">提供片段对应的类别或动作描述</text>
+  </g>
+
+  <path class="line" d="M86 303v81"/>
+  <path class="line" d="M238 303v37h155v38"/>
+  <path class="line" d="M467 303v75"/>
+  <path class="line" d="M751 303v25h155v242h-10"/>
+  <g aria-label="聚类仅指导训练时的对比采样">
+    <rect x="26" y="390" width="276" height="211" rx="11" fill="#f5f6ef" stroke="#c5c9ae"/>
+    <text class="name" x="44" y="424">DBSCAN · 按动作特征分组</text>
+    <path class="rule" d="M44 438h238"/>
+    <text class="body" x="44" y="468">每个训练轮次结束时，</text>
+    <text class="body" x="44" y="494">对全体骨架特征重新聚类。</text>
+    <text class="body" x="44" y="536">同簇提供动作正样本，</text>
+    <text class="body" x="44" y="562">其他簇提供负样本候选。</text>
+    <text class="small" x="44" y="588">虚线表示采样关系。</text>
+  </g>
+  <g aria-label="第一阶段无动作标注">
+    <rect x="353" y="383" width="535" height="112" rx="11" fill="#eef4f6" stroke="#adbec8"/>
+    <text class="name" x="372" y="416">第一阶段 · 骨架与视频自监督</text>
+    <text class="body" x="372" y="449">比较骨架视图，同时让骨架接近同片段的视频。</text>
+    <text class="small" x="372" y="478">两个目标分别衡量骨架–骨架和骨架–视频的匹配程度。</text>
+  </g>
+  <path class="guide" d="M302 447h46"/>
+  <path class="line" d="M618 495v36"/>
+  <g aria-label="第二阶段添加动作文字标注">
+    <rect x="353" y="536" width="535" height="119" rx="11" fill="#f5f1f7" stroke="#c6bbd1"/>
+    <text class="name" x="372" y="570">第二阶段 · 加入有监督的骨架–文字对齐</text>
+    <text class="body" x="372" y="602">保留前两个目标，让骨架再接近配对的动作描述。</text>
+    <text class="small" x="372" y="632">两个阶段都使用可训练的 MLP 投影和带温度的余弦相似度。</text>
+  </g>
+  <path class="guide" d="M302 572h46"/>
+
+  <path class="line" d="M618 655v27"/>
+  <rect x="26" y="687" width="868" height="63" rx="10" fill="#eaf4f1" stroke="#9dbdb2"/>
+  <text class="name" x="45" y="726">迁移到新任务</text>
+  <text class="body" x="198" y="726">测试片段的关节坐标 → 预训练好的 UNIK → 随时间与关节变化的动作特征</text>
+  <path class="bus" d="M460 751v17M168 768h587"/>
+  <path class="line" d="M168 768v19"/><path class="line" d="M460 768v19"/><path class="line" d="M755 768v19"/>
+
+  <g aria-label="片段级分类">
+    <rect x="26" y="792" width="284" height="169" rx="11" fill="#f4f8f7" stroke="#b8cfc6"/>
+    <text class="name" x="43" y="827">片段分类</text>
+    <path class="rule" d="M43 842h250"/>
+    <text class="body" x="43" y="871">同时池化关节与时间维。</text>
+    <text class="body" x="43" y="902">接分类头，输出整段动作类别。</text>
+    <text class="small" x="43" y="939">可冻结主干或用目标数据微调。</text>
+  </g>
+  <g aria-label="保留时间轴的帧级检测">
+    <rect x="328" y="792" width="264" height="169" rx="11" fill="#f4f8f7" stroke="#b8cfc6"/>
+    <text class="name" x="345" y="827">逐帧检测</text>
+    <path class="rule" d="M345 842h229"/>
+    <text class="body" x="345" y="871">只池化关节维，保留时间轴。</text>
+    <text class="body" x="345" y="902">分类头给每帧输出类别分数。</text>
+    <text class="small" x="345" y="939">可评估长片段中动作的时序位置。</text>
+  </g>
+  <g aria-label="用动作与类别文本的相似度实现零样本分类">
+    <rect x="610" y="792" width="284" height="169" rx="11" fill="#f4f8f7" stroke="#b8cfc6"/>
+    <text class="name" x="627" y="827">零样本分类</text>
+    <path class="rule" d="M627 842h250"/>
+    <text class="body" x="627" y="871">编码候选类别描述，与片段</text>
+    <text class="body" x="627" y="900">动作向量比较，取最高分。</text>
+    <text class="small" x="627" y="939">图 2 示例的输出为“打网球”。</text>
+  </g>
+  <text class="small" x="27" y="994">据 arXiv 图 2–3 与式 1–9 重绘。图中测试片段只给骨架，表 III 另有骨架与 RGB 融合的结果。</text>
+</svg>

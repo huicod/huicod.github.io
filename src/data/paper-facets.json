@@ -3837,6 +3837,18 @@
       "time"
     ]
   },
+  "tmor-paper-notes": {
+    "topics": [
+      "understanding",
+      "representation",
+      "multimodal",
+      "video"
+    ],
+    "methods": [
+      "retrieval"
+    ],
+    "controls": []
+  },
   "tmr-paper-notes": {
     "topics": [
       "understanding"
