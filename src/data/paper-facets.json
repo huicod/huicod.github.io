@@ -1837,6 +1837,21 @@
       "style"
     ]
   },
+  "latentdance-paper-notes": {
+    "topics": [
+      "video",
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion",
+      "flow"
+    ],
+    "controls": [
+      "space",
+      "parts"
+    ]
+  },
   "latentft-paper-notes": {
     "topics": [
       "other"

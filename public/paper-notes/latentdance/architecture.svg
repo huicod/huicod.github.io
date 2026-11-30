@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1028" viewBox="0 0 960 1028" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">LatentDance 怎样让参考图的角色随姿态运动？</title>
+  <desc id="desc">DWPose 将驱动视频变成二维轨迹。IAMM 随轨迹搬运首帧潜特征，PLC 给新显露的关节提供类型与位置。带噪视频、补全后的运动条件、首帧掩码和关节类型图一起送入 Wan2.2。LIP 让后续帧在去噪时另行查询干净首帧的纹理，最终由 VAE 解码出彩色视频。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#19353c}
+      .title{font-size:30px;font-weight:700}.sub{font-size:17px;fill:#46616c}.h{font-size:21px;font-weight:700}
+      .b{font-size:17px}.s{font-size:15px;fill:#415b63}.tiny{font-size:14px;fill:#415b63}
+      .card{stroke-width:1.3}.ref{fill:#edf6f0;stroke:#99b9a8}.pose{fill:#edf3fa;stroke:#9ab5cd}
+      .flow{fill:#f3effa;stroke:#b6a7cc}.out{fill:#faf3e7;stroke:#cfb597}
+      .wire,.joint,.clean{fill:none;stroke:#516c74;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .wire,.clean{marker-end:url(#arrow)}.clean{stroke-dasharray:6 5}
+    </style>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="7" refY="4" viewBox="0 0 8 8" orient="auto"><path d="m0 0 8 4-8 4z" fill="#516c74"/></marker>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#a7b8b4" stroke-width="1"/></pattern>
+  </defs>
+  <rect x=".5" y=".5" width="959" height="1027" rx="16" fill="#fff" stroke="#c6d3d7"/>
+  <text class="title" x="32" y="51">LatentDance 怎样让参考图的角色随姿态运动？</text>
+  <text class="sub" x="33" y="83">实线表示运动条件与视频生成路径，虚线表示不加噪的首帧外观旁路。</text>
+
+  <g aria-label="参考图输入">
+    <rect class="card ref" x="36" y="112" width="414" height="88" rx="10"/>
+    <text class="h" x="55" y="143">角色首帧 → 冻结的视频 VAE 编码器</text>
+    <text class="b" x="55" y="174">得到首帧潜特征，保留角色的局部外观。</text>
+  </g>
+  <g aria-label="运动输入">
+    <rect class="card pose" x="492" y="112" width="432" height="88" rx="10"/>
+    <text class="h" x="511" y="143">驱动视频 → DWPose 关键点</text>
+    <text class="b" x="511" y="174">每帧 128 个身体、手和脸的二维点及置信度。</text>
+  </g>
+  <path class="wire" d="M243 201v40"/>
+  <path class="wire" d="M708 201v40"/>
+  <path class="wire" d="M708 220H399v21"/>
+  <path class="clean" d="M35 153H18v532h16"/>
+
+  <g aria-label="IAMM 使用首帧身份特征与关键点轨迹">
+    <rect class="card ref" x="36" y="245" width="414" height="209" rx="10"/>
+    <text class="h" x="55" y="278">IAMM · 按骨架搬移首帧特征</text>
+    <text class="b" x="55" y="308">两帧都能看到的同一关节，复制其周围</text>
+    <text class="b" x="55" y="333">3 × 3 的潜特征，并沿相邻骨骼扩展。</text>
+    <g aria-label="在两帧潜网格上搬运同一个三乘三特征块">
+      <rect x="65" y="359" width="80" height="50" fill="#fff" stroke="#9ab5a6"/>
+      <rect x="74" y="369" width="30" height="30" fill="#8fc4ac"/>
+      <rect x="65" y="359" width="80" height="50" fill="url(#grid)"/>
+      <path class="wire" d="M156 383h56"/>
+      <rect x="227" y="359" width="80" height="50" fill="#fff" stroke="#9ab5a6"/>
+      <rect x="261" y="360" width="30" height="30" fill="#8fc4ac"/>
+      <rect x="227" y="359" width="80" height="50" fill="url(#grid)"/>
+      <text class="tiny" x="64" y="433">首帧的腕部</text><text class="tiny" x="226" y="433">后续帧的腕部</text>
+    </g>
+  </g>
+  <g aria-label="PLC 提供新显露区域的关节类别与位置">
+    <rect class="card pose" x="492" y="245" width="432" height="209" rx="10"/>
+    <text class="h" x="511" y="278">PLC · 标出新显露的关节</text>
+    <text class="b" x="511" y="308">首帧缺失、目标帧可见时，在目标位置</text>
+    <text class="b" x="511" y="333">填入该关节的可学习嵌入。</text>
+    <path d="M511 351H901" stroke="#cad6e2"/>
+    <text class="b" x="511" y="381">另用一张类型图标记全部有效关节，</text>
+    <text class="b" x="511" y="406">例如把左腕与右腕分开。嵌入按关节</text>
+    <text class="b" x="511" y="431">类别共享，人物的衣纹来自参考图。</text>
+  </g>
+  <path class="wire" d="M243 455v28"/><path class="wire" d="M708 455v28"/>
+  <g aria-label="DiT 输入">
+    <rect class="card flow" x="36" y="488" width="888" height="90" rx="10"/>
+    <text class="h" x="55" y="521">组装视频生成器的输入</text>
+    <text class="b" x="55" y="552">沿通道拼接带噪视频潜变量、补全后的搬移特征、首帧掩码以及关节类型图。</text>
+  </g>
+  <path class="wire" d="M708 579v37"/>
+  <g aria-label="LIP 从干净首帧读取身份信息">
+    <rect class="card ref" x="36" y="621" width="414" height="147" rx="10"/>
+    <text class="h" x="55" y="654">LIP · 从干净首帧再取外观</text>
+    <text class="b" x="55" y="686">后续帧的隐状态作 Q，首帧特征作 K、V。</text>
+    <text class="b" x="55" y="714">交叉注意力读回纹理，按层加权回写。</text>
+    <text class="s" x="55" y="744">高噪声时权重小，逼近清晰视频时权重增大。</text>
+  </g>
+  <g aria-label="Wan2.2 视频扩散 Transformer">
+    <rect class="card flow" x="492" y="621" width="432" height="147" rx="10"/>
+    <text class="h" x="511" y="654">Wan2.2 视频 DiT · 逐步生成</text>
+    <text class="b" x="511" y="686">各层在时间与空间上处理视频特征，</text>
+    <text class="b" x="511" y="714">结合运动锚点及首帧细节预测速度。</text>
+    <text class="s" x="511" y="744">未覆盖的衣摆、背景等区域由视频先验合成。</text>
+  </g>
+  <path class="wire" d="M491 672h-38"/><path class="wire" d="M451 711h38"/>
+  <path class="wire" d="M708 769v31"/>
+
+  <g aria-label="解码并在长视频中接续下一段">
+    <rect class="card out" x="36" y="805" width="888" height="96" rx="10"/>
+    <text class="h" x="55" y="839">冻结的 VAE 解码器 → 角色动画视频</text>
+    <text class="b" x="55" y="872">长视频按块生成，相邻块重叠一帧。上一块末帧成为下一块的 LIP 参考帧。</text>
+  </g>
+  <path d="M36 930H924" stroke="#c6d3d7"/>
+  <text class="b" x="37" y="961">训练用真实视频监督流匹配速度，更新 DiT 的注意力与前馈层、LIP 和 PLC 嵌入。</text>
+  <text class="s" x="37" y="993">依据作者图 3、式 4–18 及附录 A 重绘。绿色网格为潜特征搬移的教学示意。</text>
+</svg>
