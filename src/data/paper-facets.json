@@ -832,6 +832,19 @@
       "style"
     ]
   },
+  "dyaplex-paper-notes": {
+    "topics": [
+      "gesture",
+      "multimodal"
+    ],
+    "methods": [
+      "tokens"
+    ],
+    "controls": [
+      "interaction",
+      "streaming"
+    ]
+  },
   "dynacontalk-paper-notes": {
     "topics": [
       "gesture",

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1050" viewBox="0 0 1000 1050" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">DyaPlex 如何同时听对方说话、看对方动作并作出回应</title>
+  <desc id="desc">冻结的语音塔 PersonaPlex 处理双方的语音，产生角色 B 的话音并把各层状态提供给动作塔。对方 A 已观察到的动作由因果分部位编码器转成离散码。动作塔在每个时刻先读 A 再生成 B，以动作查询读取同一时刻或更早的语音状态。在线交互模式复制 A 的动作码，只采样 B 的码；合成双人数据时可采样双方的动作。因果解码器将动作还原到每秒 25 帧。下方训练栏说明语音塔和动作编解码器在学习动作塔时固定。</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#486471"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#183a49}
+      .title{font-size:31px;font-weight:700}.lead{font-size:19px;fill:#445f6a}
+      .head{font-size:22px;font-weight:700}.body{font-size:18px}.small{font-size:17px}
+      .voice{fill:#edf3f8;stroke:#9aafbf}.motion{fill:#edf5f0;stroke:#8cb1a1}
+      .tower{fill:#f2eef8;stroke:#ab99bd}.output{fill:#fff;stroke:#a9b9bf}
+      .times{fill:#faf3e7;stroke:#c8ae82}.train{fill:#f4f6f7;stroke:#b9c5c8}
+      .box{stroke-width:1.6}.flow,.line{fill:none;stroke:#486471;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.flow{marker-end:url(#arrowhead)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="1048" rx="18" fill="#fbfcfd" stroke="#d2dddf"/>
+  <text x="30" y="53" class="title">DyaPlex 如何边听、边看、边作出回应？</text>
+  <text x="32" y="84" class="lead">蓝色是语音，绿色是动作。A 代表对方，B 代表正在回应的角色。</text>
+
+  <g>
+    <rect x="30" y="111" width="368" height="91" rx="12" class="box voice"/>
+    <text x="48" y="145" class="head">双方的语音流</text>
+    <text x="48" y="178" class="body">A 的语音、B 已有的语音与文本上下文</text>
+  </g>
+  <g>
+    <rect x="449" y="111" width="521" height="91" rx="12" class="box motion"/>
+    <text x="467" y="145" class="head">观测 A 的动作 · 25 帧/秒</text>
+    <text x="467" y="178" class="body">因果 RVQ 编码器将各部位姿态分别压缩成离散码。</text>
+  </g>
+  <path class="flow" d="M214 202V228"/><path class="flow" d="M710 202V228"/>
+
+  <g>
+    <rect x="30" y="232" width="368" height="122" rx="12" class="box voice"/>
+    <text x="48" y="269" class="head">冻结的语音塔 · PersonaPlex</text>
+    <text x="48" y="303" class="body">Mimi 语音码每秒更新 12.5 次。</text>
+    <text x="48" y="331" class="body">32 层网络持续更新双方的对话状态。</text>
+  </g>
+  <g>
+    <rect x="449" y="232" width="521" height="122" rx="12" class="box motion"/>
+    <text x="467" y="269" class="head">每个时刻交错排列两人的动作</text>
+    <text x="467" y="303" class="body">[A]　A 的部位码　[B]　B 的部位码　→　下一时刻</text>
+    <text x="467" y="331" class="small">每人的完整格式为上身 6 码、手 6 码、下身 6 码、脸 4 码。</text>
+  </g>
+  <path class="flow" d="M214 354V388"/><path class="flow" d="M710 354V388"/>
+  <path class="flow" d="M398 289H423V485H446"/>
+
+  <g>
+    <rect x="30" y="392" width="368" height="104" rx="12" class="box output"/>
+    <text x="48" y="429" class="head">B 的语音输出</text>
+    <text x="48" y="464" class="body">语音塔一边听 A，一边生成 B 的话音。</text>
+  </g>
+  <g>
+    <rect x="449" y="392" width="521" height="163" rx="12" class="box tower"/>
+    <text x="467" y="429" class="head">可训练的因果动作塔 · 32 层</text>
+    <text x="467" y="463" class="body">① 自注意力读取当前码之前的双人动作序列。</text>
+    <text x="467" y="496" class="body">② 动作特征作 Q，读取语音塔同层状态提供的 K、V。</text>
+    <text x="467" y="528" class="body">③ 预测下一枚部位码，屏蔽其他部位的词表区间。</text>
+  </g>
+  <path class="line" d="M710 555V578H263"/><path class="flow" d="M263 578V599"/><path class="flow" d="M747 578V599"/><path class="line" d="M710 578H747"/>
+  <g>
+    <rect x="30" y="603" width="466" height="107" rx="12" class="box motion"/>
+    <text x="48" y="641" class="head">人与角色在线交互</text>
+    <text x="48" y="674" class="body">填入已观测的 A 码，只采样 B 码。</text>
+    <text x="48" y="699" class="small">A 本时刻的动作可以影响同一时刻 B 的预测。</text>
+  </g>
+  <g>
+    <rect x="523" y="603" width="447" height="107" rx="12" class="box motion"/>
+    <text x="541" y="641" class="head">合成双人动作数据</text>
+    <text x="541" y="674" class="body">两个人的动作码都由动作塔依次采样。</text>
+    <text x="541" y="699" class="small">仍以语音塔提供的双人对话状态为条件。</text>
+  </g>
+  <path class="line" d="M263 710V728H747V710"/><path class="flow" d="M500 728V745"/>
+  <g>
+    <rect x="30" y="749" width="940" height="86" rx="12" class="box output"/>
+    <text x="49" y="784" class="head">分部位因果解码 · 12.5 Hz 动作码 → 25 帧/秒的姿态</text>
+    <text x="49" y="815" class="body">基础版生成身体与手；主表评估 22 个身体关节。含脸的演示版本另重建下颌与表情。</text>
+  </g>
+  <g>
+    <rect x="30" y="858" width="940" height="77" rx="12" class="box times"/>
+    <text x="49" y="889" class="head">两条序列怎样对齐？</text>
+    <text x="49" y="918" class="body">完整格式每时刻占 46 个位置，共用一个 RoPE 帧号。因果掩码只开放当前及过去的语音帧。</text>
+  </g>
+  <g>
+    <rect x="30" y="952" width="940" height="74" rx="12" class="box train"/>
+    <text x="49" y="984" class="head">训练时</text>
+    <text x="158" y="982" class="body">先学习分部位编解码器，再固定它和语音塔，预计算训练片段的动作码与语音状态。</text>
+    <text x="158" y="1010" class="body">动作塔用真实上下文学习预测下一码。基础模型监督 18 个身体码，并辅助预测说 / 听状态。</text>
+  </g>
+</svg>
