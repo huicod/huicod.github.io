@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1100" viewBox="0 0 1000 1100" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">ReMoGen 如何根据对方动作与周围场景在线生成反应</title>
+  <desc id="desc">左路将文本、自身最近两帧、噪声和扩散步送入冻结的单人运动先验。中路通过时序卷积编码对方最近姿态，右路通过视觉 Transformer 编码周围占据体素。两路适配器独立训练，在去噪时以交叉注意力和特征调制向先验注入残差。解码器一次预测八帧。有动态观测时，先输出首帧，余下七帧均从本段干净潜变量出发，依据最新观测修正，重新解码并只取当前帧，然后更新自身历史。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10Z" fill="#496676"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#1c3845}
+      .title{font-size:32px;font-weight:700}.sub{font-size:18px;fill:#46616d}.h{font-size:21.5px;font-weight:700}.m{font-size:18px}.s{font-size:16.5px}.note{font-size:16px;fill:#455f69}
+      .box{stroke-width:1.55}.prior{fill:#eef3f9;stroke:#9baec3}.other{fill:#eaf4f0;stroke:#8eb1a0}.scene{fill:#faf2e5;stroke:#cbb182}.mix{fill:#f2edf7;stroke:#ac98ba}.out{fill:#fff;stroke:#adbec4}.frame{fill:#eaf3f5;stroke:#83aab4}
+      .arrow,.join{fill:none;stroke:#496676;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.arrow{marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="1098" rx="18" fill="#fbfcfd" stroke="#d5dfdf"/>
+  <text x="30" y="52" class="title">ReMoGen 如何在互动中生成下一步反应？</text>
+  <text x="32" y="82" class="sub">以生成角色为中心，先预测一小段动作，再随对方的新动作逐帧修正。</text>
+
+  <g>
+    <rect class="box prior" x="30" y="108" width="308" height="89" rx="12"/>
+    <text x="48" y="142" class="h">意图与自身动作</text>
+    <text x="48" y="175" class="m">目标文本 · 自身最近 2 帧</text>
+  </g>
+  <g>
+    <rect class="box other" x="373" y="108" width="282" height="89" rx="12"/>
+    <text x="391" y="142" class="h">人际观测</text>
+    <text x="391" y="175" class="m">对方最近的姿态序列</text>
+  </g>
+  <g>
+    <rect class="box scene" x="682" y="108" width="288" height="89" rx="12"/>
+    <text x="700" y="142" class="h">局部场景</text>
+    <text x="700" y="175" class="m">角色周围的 32³ 占据体素</text>
+  </g>
+  <path class="arrow" d="M184 197V222"/><path class="arrow" d="M514 197V222"/><path class="arrow" d="M826 197V222"/>
+  <g>
+    <rect class="box prior" x="30" y="225" width="308" height="96" rx="12"/>
+    <text x="48" y="257" class="h">段级输入</text>
+    <text x="48" y="285" class="s">文本编码、自身历史，与带噪潜变量</text>
+    <text x="48" y="308" class="s">及扩散步一起进入先验。</text>
+  </g>
+  <g>
+    <rect class="box other" x="373" y="225" width="282" height="96" rx="12"/>
+    <text x="391" y="257" class="h">时序卷积编码器 · TCN</text>
+    <text x="391" y="285" class="s">在角色坐标系中读取对方的</text>
+    <text x="391" y="308" class="s">相对位置及其变化。</text>
+  </g>
+  <g>
+    <rect class="box scene" x="682" y="225" width="288" height="96" rx="12"/>
+    <text x="700" y="257" class="h">场景编码器 · ViT</text>
+    <text x="700" y="285" class="s">将局部占据几何编码成一组</text>
+    <text x="700" y="308" class="s">场景特征。</text>
+  </g>
+  <path class="arrow" d="M184 321V356"/><path class="arrow" d="M514 321V356"/><path class="arrow" d="M826 321V356"/>
+  <g>
+    <rect class="box prior" x="30" y="359" width="308" height="152" rx="12"/>
+    <text x="48" y="393" class="h">冻结的单人运动先验</text>
+    <text x="48" y="425" class="m">潜空间扩散去噪器</text>
+    <text x="48" y="457" class="s">在去噪中注入右侧交互残差，</text>
+    <text x="48" y="484" class="s">得到本段干净潜变量 z₀。</text>
+  </g>
+  <g>
+    <rect class="box mix" x="373" y="359" width="597" height="152" rx="12"/>
+    <text x="391" y="393" class="h">两组独立的交互适配器 · Meta-Interaction</text>
+    <text x="391" y="425" class="s">自身特征作 Q，分别读取对方或场景特征（K、V）。</text>
+    <text x="391" y="455" class="s">各分支用 FiLM 产生残差 Δ。推理时可单独启用，</text>
+    <text x="391" y="484" class="s">也可加权相加，再将总范数限制在最强单支的范数内。</text>
+  </g>
+  <path class="arrow" d="M373 438H341"/><path class="arrow" d="M184 511V543"/>
+  <g>
+    <rect class="box prior" x="30" y="546" width="308" height="92" rx="12"/>
+    <text x="48" y="580" class="h">冻结的 VAE 解码器</text>
+    <text x="48" y="612" class="s">将 z₀ 与自身历史解码成动作。</text>
+  </g>
+  <path class="arrow" d="M338 592H370"/>
+  <g>
+    <rect class="box out" x="373" y="546" width="597" height="92" rx="12"/>
+    <text x="391" y="580" class="h">初始预测段 · 未来 8 帧</text>
+    <text x="391" y="612" class="m">启用逐帧修正时先输出第 1 帧。纯静态场景可直接输出整段。</text>
+  </g>
+
+  <path class="arrow" d="M663 638V662H198V687"/>
+  <g>
+    <rect class="box frame" x="30" y="690" width="335" height="152" rx="12"/>
+    <text x="48" y="723" class="h">段内每到一帧，读入</text>
+    <text x="48" y="756" class="m">① 同一份段级潜变量 z₀</text>
+    <text x="48" y="788" class="m">② 已输出的自身动作历史</text>
+    <text x="48" y="820" class="m">③ 对方刚更新的观测窗口</text>
+  </g>
+  <path class="arrow" d="M365 766H405"/>
+  <g>
+    <rect class="box frame" x="408" y="690" width="562" height="152" rx="12"/>
+    <text x="426" y="723" class="h">逐帧修正 · FWSR</text>
+    <text x="426" y="756" class="s">关系注意力与 FiLM 根据最新观测修正 z₀。解码器越敏感的</text>
+    <text x="426" y="782" class="s">潜变量维度，改动越小。解码后只输出当前位置的一帧。</text>
+    <text x="426" y="817" class="m">第 2 至 8 帧重复此步，沿用本段的去噪结果。</text>
+  </g>
+  <path class="arrow" d="M690 842V874"/>
+  <path class="arrow" d="M970 591H984V912H973" stroke-dasharray="5 5"><title>仅有静态场景时可直接沿用初始预测段</title></path>
+  <g>
+    <rect class="box out" x="30" y="877" width="940" height="70" rx="12"/>
+    <text x="48" y="920" class="h">连续的角色反应动作</text>
+    <text x="301" y="918" class="m">拼接本段各帧，取最后 2 帧作为下一段的自身历史，继续生成。</text>
+  </g>
+  <line x1="32" x2="968" y1="973" y2="973" stroke="#d1dcde" stroke-width="1.3"/>
+  <text x="32" y="1006" class="h">训练分三步</text>
+  <text x="32" y="1035" class="s">HumanML3D 训练单人先验 → 冻结先验，在 Inter-X 和 LINGO 分别训练人际与场景适配器</text>
+  <text x="32" y="1064" class="s">→ 固定先验与适配器，用动态人际观测训练逐帧修正模块。图中帧数采用论文 10 FPS 设置。</text>
+</svg>

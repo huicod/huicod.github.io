@@ -3350,6 +3350,19 @@
     ],
     "controls": []
   },
+  "remogen-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "interaction",
+      "streaming"
+    ]
+  },
   "rhythmic-gesticulator-paper-notes": {
     "topics": [
       "gesture",
