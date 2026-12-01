@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1110" viewBox="0 0 1000 1110" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">DiffSHEG 怎样用同一句话驱动表情和手势</title>
+  <desc id="desc">两条分支共享按动作帧对齐的语音条件。在同一个去噪步中，先估计干净表情，再将估计交给手势分支，训练时阻断这条连接的反向梯度。采样时用 DDIM 和 RePaint 逐窗生成，保留相邻窗口的重叠部分并在末期混合边界。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10Z" fill="#43636f"/></marker>
+    <marker id="expr-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10Z" fill="#75508b"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#183944}
+      .title{font-size:32px;font-weight:700}.sub{font-size:18px;fill:#49636b}.h{font-size:22px;font-weight:700}
+      .m{font-size:18px}.s{font-size:16.5px}.note{font-size:15px;fill:#4b6470}.cap{font-size:16px;fill:#704e84;font-weight:700}
+      .card{stroke-width:1.5}.audio{fill:#eaf4f2;stroke:#88ada4}.condition{fill:#edf2f9;stroke:#9aaec3}
+      .expr{fill:#f3eef7;stroke:#b49bc7}.gesture{fill:#eef5f3;stroke:#88ae9f}.model{fill:#fff;stroke:#a5b5bb}
+      .train{fill:#fbf5e9;stroke:#c4aa78;stroke-dasharray:6 5}.line,.el{fill:none;stroke:#43636f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+      .el{stroke:#75508b;stroke-width:2.7;marker-end:url(#expr-arrow)}.guide{stroke:#84a1ab;stroke-width:1;stroke-dasharray:3 3}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="1108" rx="18" fill="#fbfcfc" stroke="#d7e1df"/>
+  <text x="32" y="52" class="title">DiffSHEG 怎样用同一句话驱动表情与手势？</text>
+  <text x="34" y="82" class="sub">上半图展开一个去噪步；下半图展示训练监督，以及较长语音怎样接成连续动作。</text>
+
+  <g>
+    <rect class="card audio" x="30" y="112" width="600" height="110" rx="12"/>
+    <text x="48" y="143" class="h">音频输入 · 共享时间线</text>
+    <text x="48" y="175" class="m">Mel 频谱 + 共享 Transformer 提取的中层特征</text>
+    <text x="48" y="201" class="s">另一路由冻结的 HuBERT 提取高层语音特征，按动作帧对齐。</text>
+  </g>
+  <g>
+    <rect class="card condition" x="652" y="112" width="318" height="110" rx="12"/>
+    <text x="670" y="143" class="h">全局条件 · 整窗共用</text>
+    <text x="670" y="175" class="m">说话人 ID 和扩散步 t</text>
+    <text x="670" y="201" class="s">分别投影、相加，调制各分支。</text>
+  </g>
+  <path class="line" d="M320 223V254"/><path class="line" d="M810 223V254"/>
+  <g>
+    <rect class="card model" x="30" y="256" width="940" height="88" rx="12"/>
+    <text x="48" y="287" class="h">UniEG · 两个分支在同一去噪步 t 中处理各自的带噪动作</text>
+    <text x="48" y="318" class="s">逐帧拼接语音与动作特征 → 残差 MLP 融合 → 线性时间自注意力与前馈层，受全局条件调制。</text>
+  </g>
+  <path class="line" d="M229 345V377"/><path class="line" d="M759 345V377"/>
+
+  <g>
+    <rect class="card expr" x="30" y="379" width="362" height="145" rx="12"/>
+    <text x="48" y="411" class="h">表情分支 · 先算</text>
+    <text x="48" y="444" class="m">带噪表情 → 预测表情噪声</text>
+    <text x="48" y="475" class="s">结合当前带噪表情与扩散系数，</text>
+    <text x="48" y="500" class="s">还原本步的干净表情估计。</text>
+  </g>
+  <path class="el" d="M394 455H591"/>
+  <text x="492" y="440" text-anchor="middle" class="cap">干净表情估计</text>
+  <text x="492" y="482" text-anchor="middle" class="note">训练时停止梯度</text>
+  <g>
+    <rect class="card gesture" x="594" y="379" width="376" height="145" rx="12"/>
+    <text x="612" y="411" class="h">手势分支 · 后算</text>
+    <text x="612" y="444" class="m">带噪手势 + 本步表情 + 语音</text>
+    <text x="612" y="475" class="s">预测身体和手部的姿态噪声。</text>
+    <text x="612" y="500" class="s">表情分支不读取手势预测。</text>
+  </g>
+  <path class="line" d="M219 525V552H310V576"/><path class="line" d="M777 525V552H702V576"/>
+  <g>
+    <rect class="card model" x="30" y="578" width="940" height="94" rx="12"/>
+    <text x="48" y="610" class="h">拼接两路噪声预测 → 采样器更新表情与手势 → 进入下一去噪步</text>
+    <text x="48" y="643" class="s">以 BEAT 为例，最终每帧得到 51 维表情与 141 维关节姿态参数。SHOW 使用自己的骨架与脸部参数。</text>
+  </g>
+  <g>
+    <rect class="card train" x="30" y="695" width="940" height="76" rx="12"/>
+    <text x="48" y="724" class="h">训练监督</text>
+    <text x="48" y="750" class="s">给同步真人动作加噪；用真实噪声监督两路预测，再用干净动作重建与相邻帧速度误差约束动作。</text>
+  </g>
+
+  <line x1="32" x2="968" y1="796" y2="796" stroke="#cbd8d8"/>
+  <text x="32" y="834" class="h">长序列推理 · FOPPAS 用上一窗的尾部衔接下一窗</text>
+  <text x="34" y="864" class="s">以 BEAT 的 34 帧窗口、4 帧重叠为例。首窗可从噪声开始，下一窗接在第 31 帧。</text>
+  <text x="48" y="911" class="m">首窗</text>
+  <rect x="179" y="884" width="330" height="37" rx="5" fill="#daebe4"/>
+  <rect x="509" y="884" width="44" height="37" rx="4" fill="#a5c0c6"/>
+  <text x="344" y="909" text-anchor="middle" class="s">第 1–30 帧</text>
+  <text x="560" y="906" class="note">第 31–34 帧</text>
+  <line x1="509" x2="509" y1="922" y2="935" class="guide"/><line x1="553" x2="553" y1="922" y2="935" class="guide"/>
+  <text x="48" y="960" class="m">下一窗</text>
+  <rect x="509" y="935" width="44" height="37" rx="4" fill="#a5c0c6"/>
+  <rect x="553" y="935" width="330" height="37" rx="5" fill="#daebe4"/>
+  <text x="718" y="960" text-anchor="middle" class="s">新生成第 35–64 帧</text>
+  <text x="34" y="1008" class="s">深色 4 帧作为已知前缀，按当前噪声等级注入。25 步 DDIM 结合 RePaint 重采样，</text>
+  <text x="34" y="1036" class="s">末期对重叠区域做线性混合。每个完整后续窗口增加 30 帧，最后一窗可缩短。</text>
+  <text x="34" y="1080" class="note">据论文图 2–3、式 5–8、附录算法 1 与作者推理实现重绘。帧编号从 1 开始。</text>
+</svg>

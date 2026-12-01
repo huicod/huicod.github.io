@@ -654,6 +654,20 @@
     ],
     "controls": []
   },
+  "diffsheg-paper-notes": {
+    "topics": [
+      "gesture",
+      "generation",
+      "multimodal"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "streaming",
+      "style"
+    ]
+  },
   "diffusionphase-paper-notes": {
     "topics": [
       "generation",
