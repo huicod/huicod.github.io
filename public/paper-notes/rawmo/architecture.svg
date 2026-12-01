@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1220" viewBox="0 0 1024 1220" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">RawMo 如何从噪声直接生成可控的人体动作</title>
+  <desc id="desc">区域与整帧特征进入带文本条件的主干，每帧每关节的特征另一路进入精修头。主干的帧表示调制精修头，预测与输入等维的干净动作。文本生成器只在训练高噪声样本时增加语义监督。单独训练的条件模型在每次采样时保留已知通道，并对绝对骨盆位置校正根速度。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.1" refY="5" orient="auto" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10Z" fill="#476776"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#173743}
+      .title{font-size:33px;font-weight:700}.sub{font-size:19px;fill:#41606b}
+      .h{font-size:23px;font-weight:700}.m{font-size:19px}.s{font-size:17px}.note{font-size:15px;fill:#496672}
+      .card{stroke-width:1.6}.motion{fill:#eaf5f1;stroke:#8cb6a8}.text{fill:#eef3fb;stroke:#9aadc9}
+      .model{fill:#fff;stroke:#95a9ae}.supervise{fill:#fbf4e8;stroke:#c5a76e;stroke-dasharray:6 4}
+      .control{fill:#f2eff8;stroke:#b2a1c8}.output{fill:#e5f2ed;stroke:#7fa79a}
+      .line,.trainline{fill:none;stroke:#476776;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}
+      .trainline{stroke-dasharray:5 5}.junction{fill:#476776}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1022" height="1218" rx="20" fill="#fbfcfb" stroke="#d7e0dd"/>
+  <text x="32" y="55" class="title">RawMo 如何从噪声直接生成可控动作？</text>
+  <text x="34" y="86" class="sub">以 HumanML3D 为例。T 表示动作帧数，τ 表示一次生成从噪声走向干净动作的进度。</text>
+
+  <g>
+    <rect class="card text" x="30" y="117" width="285" height="121" rx="12"/>
+    <text x="49" y="154" class="h">动作描述</text>
+    <text x="49" y="188" class="m">例如“顺时针行走”</text>
+    <text x="49" y="216" class="s">由冻结的 CLIP 编码。</text>
+  </g>
+  <g>
+    <rect class="card motion" x="337" y="117" width="657" height="121" rx="12"/>
+    <text x="357" y="154" class="h">当前带噪的动作　T × 263</text>
+    <text x="357" y="188" class="m">每帧保留根运动、关节位置与旋转、速度、足部接触等通道。</text>
+    <text x="357" y="216" class="s">条件模型另接收已知特征、二值掩码和六个根部条件通道。</text>
+  </g>
+
+  <path class="line" d="M173 239V280"/>
+  <path class="line" d="M668 239V261H514V280"/>
+  <path class="line" d="M668 261H857V280"/>
+  <circle class="junction" cx="668" cy="261" r="2.8"/>
+  <g>
+    <rect class="card text" x="30" y="282" width="285" height="138" rx="12"/>
+    <text x="49" y="320" class="h">文本的两种粒度</text>
+    <text x="49" y="355" class="m">词级特征参与联合注意力。</text>
+    <text x="49" y="384" class="s">句向量与 τ 的编码相加，</text>
+    <text x="49" y="408" class="s">形成全局条件 c。</text>
+  </g>
+  <g>
+    <rect class="card motion" x="337" y="282" width="365" height="138" rx="12"/>
+    <text x="356" y="320" class="h">区域 token + 整帧 token</text>
+    <text x="356" y="355" class="m">12 个区域，各覆盖连续 4 帧。</text>
+    <text x="356" y="384" class="s">同时，逐帧投影全身的 263 个特征，</text>
+    <text x="356" y="408" class="s">保留 T 个整帧 token。</text>
+  </g>
+  <g>
+    <rect class="card motion" x="724" y="282" width="270" height="138" rx="12"/>
+    <text x="742" y="320" class="h">原始关节 token</text>
+    <text x="742" y="355" class="m">每帧、每个关节各自投影。</text>
+    <text x="742" y="390" class="s">T × 22 个 32 维向量</text>
+  </g>
+
+  <path class="line" d="M173 421V460"/>
+  <path class="line" d="M514 421V460"/>
+  <path class="line" d="M857 421V651"/>
+  <g>
+    <rect class="card model" x="30" y="462" width="672" height="146" rx="12"/>
+    <text x="50" y="500" class="h">MiT 主干融合文字、局部与全身运动</text>
+    <text x="50" y="535" class="m">8 个双流块各自保留动作和文字两套参数，经联合注意力交换信息。</text>
+    <text x="50" y="565" class="m">4 个单流块处理拼接后的序列，共享参数。</text>
+    <text x="50" y="593" class="s">输出仅保留 T 个帧特征 f，每帧的调制条件为 f + c。</text>
+  </g>
+  <rect x="778" y="503" width="159" height="43" rx="21" fill="#fbfcfb"/>
+  <text x="858" y="531" text-anchor="middle" class="note">逐帧关节特征直达</text>
+  <path class="line" d="M358 609V651"/>
+
+  <g>
+    <rect class="card model" x="30" y="652" width="964" height="131" rx="12"/>
+    <text x="50" y="691" class="h">精修头跨帧重建关节运动</text>
+    <text x="50" y="725" class="m">逐帧调制关节特征 → 每帧压缩为一个向量 → 沿时间做注意力 → 展回各关节。</text>
+    <text x="50" y="758" class="s">跨越四帧分块边界交换信息，再线性映射回原始动作通道。</text>
+  </g>
+  <path class="line" d="M511 784V817"/>
+  <g>
+    <rect class="card output" x="30" y="819" width="964" height="86" rx="12"/>
+    <text x="50" y="854" class="h">预测干净动作　T × 263</text>
+    <text x="50" y="884" class="m">每次网络调用都给出整段动作的当前估计。采样器把估计换算为速度，再更新噪声状态。</text>
+  </g>
+
+  <path class="trainline" d="M300 906V945"/>
+  <path class="line" d="M755 906V945"/>
+  <g>
+    <rect class="card supervise" x="30" y="947" width="460" height="219" rx="12"/>
+    <text x="50" y="986" class="h">文本生成器怎样学习？</text>
+    <text x="50" y="1022" class="m">所有噪声水平都计算速度预测误差。</text>
+    <text x="50" y="1053" class="m">高噪声 τ ≤ 0.25 时增加 HiNCE 损失。</text>
+    <text x="50" y="1084" class="s">事先在动作–文字对上训练两套编码器，再冻结。</text>
+    <text x="50" y="1113" class="s">用它们比较预测动作与同一批描述的匹配度。</text>
+    <text x="50" y="1145" class="note">虚线为训练监督，推理时移除这对编码器。</text>
+  </g>
+  <g>
+    <rect class="card control" x="510" y="947" width="484" height="219" rx="12"/>
+    <text x="530" y="986" class="h">条件模型怎样保留观测？</text>
+    <text x="530" y="1022" class="m">在每次预测后、转速度前，原样拷贝掩码内</text>
+    <text x="530" y="1051" class="m">的观测值，其余位置使用 MiT 的预测。</text>
+    <text x="530" y="1084" class="s">骨盆水平锚点另需校正未锁定的根速度，使其</text>
+    <text x="530" y="1113" class="s">累计位移命中目标。修正后继续积分至 τ = 1。</text>
+    <text x="530" y="1145" class="note">这一模型在 HumanML3D 单独训练，训练时不用 HiNCE。</text>
+  </g>
+  <text x="32" y="1199" class="note">教学示意图，依据原文图 3、式 1–12 与附录 G。KIT-ML 的每帧输出为 251 维，使用 21 个关节。</text>
+</svg>

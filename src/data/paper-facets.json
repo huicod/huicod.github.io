@@ -3287,6 +3287,21 @@
       "time"
     ]
   },
+  "rawmo-paper-notes": {
+    "topics": [
+      "generation",
+      "editing"
+    ],
+    "methods": [
+      "diffusion",
+      "flow"
+    ],
+    "controls": [
+      "space",
+      "time",
+      "parts"
+    ]
+  },
   "rdla-paper-notes": {
     "topics": [
       "gesture"
