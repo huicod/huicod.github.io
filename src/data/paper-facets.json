@@ -62,6 +62,20 @@
       "style"
     ]
   },
+  "animatecanvas-paper-notes": {
+    "topics": [
+      "generation",
+      "editing"
+    ],
+    "methods": [
+      "flow"
+    ],
+    "controls": [
+      "time",
+      "space",
+      "parts"
+    ]
+  },
   "anyact-paper-notes": {
     "topics": [
       "generation",

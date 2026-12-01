@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1100" viewBox="0 0 1000 1100" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">AnimateCanvas 如何在指定的帧、关节和通道之间补全动作</title>
+  <desc id="desc">训练时从参考动作组合出线索，推理时由用户给出。时间与运动学量组成的画布记录线索值和生成掩码。模型用当步动作、掩码、可选源动作和文字预测流速度。每次欧拉更新后把指定值写回，只保留空白处的更新。根平移和各关节旋转经正向运动学解码出骨架。非根关节目标的空间误差取决于位置和旋转的一致性。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#496473"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#193946}
+      .title{font-size:31px;font-weight:700}.lead{font-size:18.5px;fill:#445f69}.head{font-size:22px;font-weight:700}
+      .body{font-size:18px}.small{font-size:16.5px}.mini{font-size:14px;fill:#46606b}
+      .box{stroke-width:1.5}.canvas{fill:#fcf4e9;stroke:#c8ab80}.ctx{fill:#edf4fa;stroke:#91aabd}.model{fill:#f3eef8;stroke:#a997bc}.output{fill:#edf5f1;stroke:#94b2a4}.aux{fill:#f1f4f5;stroke:#b5c3c8}
+      .flow,.line,.loop{stroke:#496473;stroke-width:2.1;fill:none;stroke-linejoin:round;stroke-linecap:round}.flow,.loop{marker-end:url(#arrow)}.loop{stroke-dasharray:6 5}
+      .given{fill:#c37846}.empty{fill:#f9fbfc;stroke:#98aab1;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="1098" rx="18" fill="#fcfdfd" stroke="#cedadc"/>
+  <text x="30" y="51" class="title">AnimateCanvas 怎样在运动线索之间补全动作？</text>
+  <text x="32" y="82" class="lead">画布指定哪些值要保留，文字与源动作提供上下文。模型逐次更新整段动画。</text>
+
+  <g>
+    <rect x="30" y="109" width="452" height="114" rx="12" class="box canvas"/>
+    <text x="49" y="145" class="head">训练时 · 从参考动作取线索</text>
+    <text x="49" y="178" class="body">选帧、选位置轴或整组关节旋转，</text>
+    <text x="49" y="205" class="body">按单组、组合或不规则布局抽样。</text>
+  </g>
+  <g>
+    <rect x="518" y="109" width="452" height="114" rx="12" class="box canvas"/>
+    <text x="537" y="145" class="head">生成时 · 指定想保留的线索</text>
+    <text x="537" y="178" class="body">如根路径、关键姿态、某帧的腕部目标。</text>
+    <text x="537" y="205" class="body">修复时，也可从受损动作提取可靠部分。</text>
+  </g>
+  <path class="line" d="M254 223V240H745V223"/><path class="flow" d="M335 240V256"/>
+
+  <g>
+    <rect x="30" y="260" width="625" height="213" rx="12" class="box canvas"/>
+    <text x="49" y="296" class="head">共享画布 · 线索值与逐通道掩码 M</text>
+    <text x="49" y="325" class="small">每帧 198 维，含根平移、22 组 6D 旋转、21 组非根关节相对位置。</text>
+    <text x="49" y="357" class="mini">布局示例</text>
+    <text x="157" y="357" class="mini">第 1 帧</text><text x="225" y="357" class="mini">第 2 帧</text><text x="293" y="357" class="mini">第 3 帧</text><text x="361" y="357" class="mini">第 4 帧</text>
+    <text x="49" y="387" class="small">根位置 X</text><text x="49" y="419" class="small">肘部旋转</text><text x="49" y="451" class="small">腕位置 Y</text>
+    <rect x="157" y="371" width="46" height="17" rx="4" class="given"/><rect x="225" y="371" width="46" height="17" rx="4" class="empty"/>
+    <rect x="293" y="371" width="46" height="17" rx="4" class="empty"/><rect x="361" y="371" width="46" height="17" rx="4" class="given"/>
+    <rect x="157" y="403" width="46" height="17" rx="4" class="empty"/><rect x="225" y="403" width="46" height="17" rx="4" class="given"/>
+    <rect x="293" y="403" width="46" height="17" rx="4" class="given"/><rect x="361" y="403" width="46" height="17" rx="4" class="empty"/>
+    <rect x="157" y="435" width="46" height="17" rx="4" class="empty"/><rect x="225" y="435" width="46" height="17" rx="4" class="empty"/>
+    <rect x="293" y="435" width="46" height="17" rx="4" class="given"/><rect x="361" y="435" width="46" height="17" rx="4" class="empty"/>
+    <rect x="447" y="378" width="23" height="16" rx="3" class="given"/><text x="481" y="392" class="small">M = 0　已指定</text>
+    <rect x="447" y="417" width="23" height="16" rx="3" class="empty"/><text x="481" y="431" class="small">M = 1　待生成</text>
+  </g>
+  <g>
+    <rect x="681" y="260" width="289" height="213" rx="12" class="box ctx"/>
+    <text x="700" y="296" class="head">可选上下文</text>
+    <text x="700" y="332" class="body">生成描述或编辑指令</text>
+    <text x="700" y="358" class="small">Qwen3 词特征、CLIP 句特征</text>
+    <text x="700" y="409" class="body">源动作 × M</text>
+    <text x="700" y="436" class="small">为待生成区域提供编辑参考。</text>
+  </g>
+  <path class="flow" d="M336 473V500"/><path class="flow" d="M824 473V500"/>
+
+  <g>
+    <rect x="30" y="505" width="940" height="148" rx="12" class="box model"/>
+    <text x="49" y="541" class="head">共享 MMDiT · 估计每一帧的流速度</text>
+    <text x="49" y="573" class="body">初始化时，已指定处写入线索，空白处放入高斯噪声。</text>
+    <text x="49" y="602" class="body">每步将当前动作、源动作上下文与 M 拼为每帧 594 维输入。文字作为另一组 token。</text>
+    <text x="49" y="632" class="body">6 层双流网络融合动作与文字，拼接后经 12 层单流网络，输出每帧 198 维速度。</text>
+  </g>
+  <path class="flow" d="M365 653V677"/>
+
+  <g>
+    <rect x="30" y="681" width="752" height="108" rx="12" class="box canvas"/>
+    <text x="49" y="717" class="head">每次欧拉更新后，重新写入线索</text>
+    <text x="49" y="748" class="body">M = 1 的位置保留模型提出的新值，M = 0 的位置复制用户指定的值。</text>
+    <text x="49" y="775" class="small">每次更新都覆盖整段时间。原文默认使用 50 个求解步。</text>
+  </g>
+  <path class="loop" d="M782 738H936V656"/><text x="802" y="724" class="small">下一步</text>
+  <path class="flow" d="M365 789V812"/>
+
+  <g>
+    <rect x="30" y="816" width="940" height="115" rx="12" class="box output"/>
+    <text x="49" y="852" class="head">正向运动学（FK）解码全身骨架</text>
+    <text x="49" y="883" class="body">根平移与关节局部旋转直接用于解码，已指定的通道数值保持固定。</text>
+    <text x="49" y="912" class="body">非根关节的位置由骨架链算出，与画布上的位置目标之间仍可能有距离。</text>
+  </g>
+  <g>
+    <rect x="30" y="958" width="940" height="114" rx="12" class="box aux"/>
+    <text x="49" y="993" class="head">训练监督</text>
+    <text x="187" y="991" class="body">固定处学习零流速度，空白处学习从噪声到参考动作的速度。</text>
+    <text x="187" y="1021" class="body">用 FK 位置与位移监督几何，比较约束边界处的速度、加速度和急动度。</text>
+    <text x="187" y="1051" class="body">另用完整 50 步采样监督稀疏根路点附近的衔接，梯度只回传最后 4 步。</text>
+  </g>
+</svg>
