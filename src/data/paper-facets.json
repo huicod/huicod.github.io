@@ -1608,6 +1608,18 @@
       "style"
     ]
   },
+  "hypersketch-paper-notes": {
+    "topics": [
+      "video",
+      "editing",
+      "representation"
+    ],
+    "methods": [],
+    "controls": [
+      "style",
+      "time"
+    ]
+  },
   "icgn-paper-notes": {
     "topics": [
       "gesture"
