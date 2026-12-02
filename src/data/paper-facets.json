@@ -1954,6 +1954,17 @@
     ],
     "controls": []
   },
+  "lavimo-paper-notes": {
+    "topics": [
+      "understanding",
+      "multimodal",
+      "video"
+    ],
+    "methods": [
+      "retrieval"
+    ],
+    "controls": []
+  },
   "lg-tok-paper-notes": {
     "topics": [
       "representation",

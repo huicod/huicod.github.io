@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="918" viewBox="0 0 1000 918" role="img" xml:lang="zh-CN" aria-labelledby="title description">
+  <title id="title">LAVIMO · 用三种模态训练，用两种模态检索</title>
+  <desc id="description">训练时同一动作的文本、渲染视频与动作序列分别编码。三对模态双向对齐，同时用动作查询自身、文本和视频，融合后重建动作。检索时，单独编码输入查询，与目标库的向量计算余弦相似度，返回排在前面的已有条目。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253d46}
+      .title{font-size:30px;font-weight:700}.section{font-size:22px;font-weight:700}.head{font-size:18px;font-weight:700}
+      .body{font-size:17px}.note{font-size:15px;fill:#496268}.code{font-size:18px;font-style:italic;font-weight:600}
+      .blue{fill:#295d7c}.green{fill:#216659}.ochre{fill:#805821}
+      .panel{stroke-width:1.4}.white{fill:#fff;stroke:#b8c9cd;stroke-width:1.2}
+      .stem,.arrow{fill:none;stroke:#6c858c;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .arrow{marker-end:url(#tip)}.icons{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#6c858c"/></marker>
+    <g id="speech" class="icons"><path d="M1 4Q1 1 5 1H35Q39 1 39 5V22Q39 26 35 26H14L7 32V26H5Q1 26 1 22Z"/><path d="M8 9H31M8 16H25"/></g>
+    <g id="clip" class="icons"><rect x="0" y="1" width="40" height="28" rx="3"/><path d="M7 3V28M33 3V28M1 8H6M1 16H6M1 23H6M34 8H39M34 16H39M34 23H39"/><path d="M17 9L25 15 17 21Z" fill="currentColor" stroke="none"/></g>
+    <g id="pose" class="icons"><circle cx="17" cy="3" r="3"/><path d="M17 9L15 19M16 12L8 15 3 13M17 12L24 16 31 12M15 19L6 30M15 19L22 25 29 27"/></g>
+  </defs>
+  <rect x="1" y="1" width="998" height="916" rx="16" fill="#fff" stroke="#bcced3"/>
+  <text x="33" y="49" class="title">LAVIMO · 怎样用文字或视频找回一段三维动作？</text>
+
+  <rect x="30" y="73" width="940" height="220" rx="12" fill="#f2f6f8" stroke="#b7cbd3" class="panel"/>
+  <text x="50" y="109" class="section blue">训练输入 · 同一动作的三份观测，各自编码为一个 512 维向量</text>
+  <rect x="48" y="128" width="284" height="145" rx="8" class="white"/>
+  <use href="#speech" x="65" y="144" color="#537e96"/>
+  <text x="117" y="165" class="head blue">文字描述</text>
+  <text x="65" y="200" class="body">DistilBERT 与 Transformer</text>
+  <text x="65" y="229" class="body">从首位 [CLS] 取句子特征</text>
+  <text x="65" y="257" class="code blue">eₜ</text>
+
+  <rect x="354" y="128" width="292" height="145" rx="8" class="white"/>
+  <use href="#clip" x="371" y="144" color="#517e6b"/>
+  <text x="422" y="165" class="head green">动作渲染的 RGB 视频</text>
+  <text x="371" y="200" class="body">均匀抽 8 帧，用 CLIP 逐帧编码</text>
+  <text x="371" y="229" class="body">经时序 Transformer 后平均池化</text>
+  <text x="371" y="257" class="code green">eᵥ</text>
+
+  <rect x="668" y="128" width="284" height="145" rx="8" class="white"/>
+  <use href="#pose" x="685" y="144" color="#9c7948"/>
+  <text x="732" y="165" class="head ochre">三维动作序列</text>
+  <text x="685" y="200" class="body">动作特征投影后输入 Transformer</text>
+  <text x="685" y="229" class="body">从首位 [CLS] 取整段动作特征</text>
+  <text x="685" y="257" class="code ochre">eₘ</text>
+
+  <path d="M190 293V310H810V293M500 293V310" class="stem"/>
+  <path d="M249 310V328" class="arrow"/><path d="M748 310V328" class="arrow"/>
+  <rect x="30" y="334" width="439" height="250" rx="12" fill="#eff5f7" stroke="#a8bdc9" class="panel"/>
+  <text x="50" y="373" class="section blue">对齐目标 · 三对模态，两两比较</text>
+  <g class="body">
+    <text x="50" y="415">文字 ↔ 动作</text><text x="200" y="415">视频 ↔ 动作</text>
+    <text x="50" y="445">文字 ↔ 视频</text>
+  </g>
+  <path d="M50 466H448" stroke="#c7d6dd"/>
+  <text x="50" y="497" class="body">用余弦相似度形成批内排序分布。</text>
+  <text x="50" y="526" class="body">按描述的语义相似度构造软目标，</text>
+  <text x="50" y="555" class="body">用双向 KL 损失训练各模态的表示。</text>
+
+  <rect x="489" y="334" width="481" height="250" rx="12" fill="#eff6f2" stroke="#aac8b9" class="panel"/>
+  <text x="509" y="373" class="section green">重建目标 · 动作用同一个查询读三路特征</text>
+  <text x="510" y="409" class="body">Q 来自动作 eₘ；三支 K、V 分别来自</text>
+  <g class="body" text-anchor="middle">
+    <rect x="510" y="426" width="123" height="42" rx="6" fill="#fff" stroke="#c2b091"/><text x="571" y="453" class="ochre">动作自身</text>
+    <rect x="653" y="426" width="123" height="42" rx="6" fill="#fff" stroke="#a9bfce"/><text x="714" y="453" class="blue">文本</text>
+    <rect x="796" y="426" width="150" height="42" rx="6" fill="#fff" stroke="#a9c7b7"/><text x="871" y="453" class="green">视频</text>
+  </g>
+  <text x="510" y="500" class="body">三支注意力输出相加，结合原动作时长，</text>
+  <text x="510" y="530" class="body">送入动作解码器重建序列。</text>
+  <text x="510" y="558" class="body">重建序列与原动作之间计算均方误差。</text>
+
+  <rect x="30" y="600" width="940" height="51" rx="8" fill="#f5f7f8" stroke="#c7d3d6"/>
+  <text x="500" y="633" text-anchor="middle" class="head">共同训练三个编码器 · 总损失 = 三对模态对齐损失之和 + 0.1 × 动作重建损失</text>
+
+  <rect x="30" y="677" width="940" height="213" rx="12" fill="#fff8ed" stroke="#ccba98" class="panel"/>
+  <text x="51" y="716" class="section ochre">检索 · 输入一种查询，与目标库直接比较</text>
+  <rect x="51" y="739" width="268" height="84" rx="8" class="white"/>
+  <text x="69" y="772" class="head">文字或视频查询</text>
+  <text x="69" y="801" class="body">由对应编码器提取向量</text>
+  <path d="M322 781H351" class="arrow"/>
+  <rect x="360" y="739" width="284" height="84" rx="8" class="white"/>
+  <text x="378" y="772" class="head">查询向量 × 库中动作向量</text>
+  <text x="378" y="801" class="body">按余弦相似度从高到低排序</text>
+  <path d="M648 781H677" class="arrow"/>
+  <rect x="684" y="739" width="263" height="84" rx="8" class="white"/>
+  <text x="703" y="772" class="head">返回匹配的已有动作</text>
+  <text x="703" y="801" class="body">可查看排名前列的候选片段</text>
+  <text x="51" y="859" class="body">反向查找时，动作作为查询，文本或视频作为目标库。每次只需编码查询与候选两种模态。</text>
+</svg>
