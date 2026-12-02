@@ -4223,6 +4223,16 @@
     ],
     "controls": []
   },
+  "vasot-paper-notes": {
+    "topics": [
+      "understanding",
+      "video"
+    ],
+    "methods": [
+      "retrieval"
+    ],
+    "controls": []
+  },
   "versatilemotion-paper-notes": {
     "topics": [
       "generation",

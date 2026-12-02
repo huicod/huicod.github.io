@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1010" viewBox="0 0 940 1010" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">VASOT 如何用同一套帧特征学习跨视频对齐和视频内分段</title>
+  <desc id="desc">两段活动视频 X 和 Y 经过共享帧编码器。VAOT 求解平衡最优传输，产生帧对帧的软对应。ASOT 用同一组可学习动作原型，分别对两段视频求解部分非平衡最优传输，给每帧分配动作簇。三份传输计划提供停止梯度的软标签。联合训练更新编码器和动作原型。对齐与动作分段使用各自的评测协议。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#213a40}
+      .title{font-size:30px;font-weight:700}.sub{font-size:17px;fill:#496169}
+      .sect{font-size:19px;font-weight:700;fill:#435c61}.head{font-size:22px;font-weight:700}
+      .body{font-size:18px}.note{font-size:16px;fill:#48616a}
+      .al{fill:#165b80}.sg{fill:#206653}.warm{fill:#785525}
+      .line{stroke:#537079;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .arrow{marker-end:url(#arrow)}.box{stroke-width:1.4}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9Z" fill="#537079"/></marker>
+  </defs>
+  <rect x="1" y="1" width="938" height="1008" rx="16" fill="#fff" stroke="#cad6d8"/>
+  <text x="32" y="49" class="title">VASOT 如何从两段视频学出动作阶段？</text>
+  <text x="32" y="80" class="sub">同一批帧特征承担两种匹配任务。下图用 X、Y 表示两段视频，A 表示动作原型集合。</text>
+  <text x="32" y="127" class="sect">训练输入</text>
+  <rect x="32" y="145" width="876" height="101" rx="10" class="box" fill="#f2f5f7" stroke="#b8c9cf"/>
+  <text x="54" y="182" class="head">同类活动的两段视频 X、Y</text>
+  <text x="54" y="215" class="body">各有 N、M 帧，持续时间可以不同</text>
+  <path d="M389 195H445" class="line arrow"/>
+  <text x="476" y="182" class="head">共享帧编码器</text>
+  <text x="476" y="215" class="body">输出逐帧特征 X、Y，特征维数相同</text>
+  <path d="M470 246V268M244 268H696" class="line"/>
+  <path d="M244 268V288" class="line arrow"/>
+  <path d="M696 268V288" class="line arrow"/>
+  <rect x="32" y="293" width="425" height="361" rx="12" class="box" fill="#eff6fa" stroke="#a7c6d7"/>
+  <rect x="483" y="293" width="425" height="361" rx="12" class="box" fill="#eff7f2" stroke="#aacbb9"/>
+  <text x="53" y="332" class="head al">VAOT · 帧匹配帧</text>
+  <text x="504" y="332" class="head sg">ASOT · 帧匹配动作原型</text>
+  <text x="53" y="367" class="body">X 中的一帧，对应 Y 中的哪些帧？</text>
+  <text x="504" y="367" class="body">X、Y 的每帧分别属于哪个动作簇？</text>
+  <line x1="53" y1="387" x2="436" y2="387" stroke="#c5dbe6"/>
+  <line x1="504" y1="387" x2="887" y2="387" stroke="#c9dfd2"/>
+  <text x="53" y="419" class="body">结合特征距离、相对时间与邻帧结构，</text>
+  <text x="53" y="448" class="body">用平衡最优传输求全局软对应。</text>
+  <text x="53" y="480" class="note">虚拟帧接收缺乏对应的背景或冗余帧。</text>
+  <text x="504" y="419" class="body">共享 K 个可学习原型 A，以 K-means</text>
+  <text x="504" y="448" class="body">初始化。部分非平衡传输允许时长不同。</text>
+  <text x="504" y="480" class="note">实验中的 K 取已知动作类别数。</text>
+  <g transform="translate(55 508)">
+    <rect width="110" height="76" rx="4" fill="#fff" stroke="#a6c8da"/>
+    <path d="M1 1h22v18H1zM23 20h21v17H23zM45 39h21v17H45zM67 39h21v17H67zM89 58h20v17H89z" fill="#4b91b3"/>
+    <path d="M23 1h21v18H23zM45 20h21v17H45zM67 58h21v17H67z" fill="#bbd8e7"/>
+    <path d="M22 0v76m22-76v76m22-76v76m22-76v76M0 19h110M0 38h110M0 57h110" stroke="#c4d8e3" fill="none"/>
+  </g>
+  <text x="185" y="534" class="body al">一份软标签 Tˣʸ</text>
+  <text x="185" y="563" class="note">每行是 X 的一帧</text>
+  <text x="185" y="586" class="note">每列是 Y 的一帧</text>
+  <g transform="translate(506 507)">
+    <text x="0" y="20" class="note">X</text><text x="0" y="58" class="note">Y</text>
+    <rect x="22" y="4" width="27" height="20" rx="2" fill="#5c9d84"/><rect x="50" y="4" width="46" height="20" rx="2" fill="#e2b75b"/><rect x="97" y="4" width="28" height="20" rx="2" fill="#8d84b9"/>
+    <rect x="22" y="42" width="47" height="20" rx="2" fill="#5c9d84"/><rect x="70" y="42" width="27" height="20" rx="2" fill="#e2b75b"/><rect x="98" y="42" width="27" height="20" rx="2" fill="#8d84b9"/>
+  </g>
+  <text x="647" y="534" class="body sg">两份软标签 Tˣᵃ、Tʸᵃ</text>
+  <text x="647" y="563" class="note">分别为 N × K、M × K</text>
+  <text x="647" y="586" class="note">颜色示意同组原型</text>
+  <text x="53" y="627" class="body al">监督帧与帧的相似度 → 对齐损失</text>
+  <text x="504" y="627" class="body sg">监督帧与原型的相似度 → 两项分段损失</text>
+  <path d="M244 654V677H696V654M470 677V701" class="line"/>
+  <path d="M470 684V702" class="line arrow"/>
+  <rect x="32" y="708" width="876" height="102" rx="10" class="box" fill="#fcf5e8" stroke="#d9c59e"/>
+  <text x="54" y="744" class="head warm">联合训练</text>
+  <text x="180" y="744" class="body">对齐损失 + X 的分段损失 + Y 的分段损失（默认等权）</text>
+  <text x="54" y="782" class="body">把三份软标签作为固定目标做交叉熵训练，梯度更新共享编码器和可学习原型。</text>
+  <text x="32" y="861" class="sect">评测时怎样读出结果？</text>
+  <rect x="32" y="879" width="425" height="103" rx="10" class="box" fill="#f6f9fa" stroke="#c4d4da"/>
+  <rect x="483" y="879" width="425" height="103" rx="10" class="box" fill="#f6f9fa" stroke="#c4d4da"/>
+  <text x="53" y="913" class="head al">跨视频对应</text>
+  <text x="53" y="943" class="note">冻结帧表示，评测跨视频检索与时间顺序。</text>
+  <text x="53" y="968" class="note">另用有标签的探针测阶段分类和进度。</text>
+  <text x="504" y="913" class="head sg">逐帧分段</text>
+  <text x="504" y="943" class="note">读出各帧的动作簇，连续同簇帧组成片段。</text>
+  <text x="504" y="968" class="note">评分前，用匈牙利匹配把簇号与真值配对。</text>
+</svg>
