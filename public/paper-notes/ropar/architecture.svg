@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 940" aria-labelledby="title desc" role="img">
+<title id="title">RoPAR：从部分可见的视频学会纯文本生成全身动作</title>
+<desc id="desc">训练时，WHAM 恢复三维伪标签，ViTPose 估计逐帧五个部位的可见性。部位 VAE 只用可信位置学习，生成器只把额外遮住的可信位置作为监督。推理从五部位全遮盖网格开始，逐轮填充，经扩散头细化和共享解码器生成动作。</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L8,4L0,8Z" fill="#456071"/></marker><style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#193446}.title{font-size:28px;font-weight:700}.sub{font-size:16px;fill:#536877}.heading{font-size:20px;font-weight:700}.label{font-size:17px;font-weight:700}.body{font-size:15px}.tiny{font-size:14px}.line{fill:none;stroke:#456071;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arr)}.blue{fill:#e9f3fa;stroke:#88abc0}.green{fill:#e4f2eb;stroke:#82aa95}.gold{fill:#fff2db;stroke:#cfab70}.off{fill:#e9edef;stroke:#b1bdc5}</style></defs>
+<rect x="1" y="1" width="958" height="938" rx="18" fill="#fff" stroke="#bccbd0"/>
+<text x="30" y="48" class="title">RoPAR · 让视频里看得清的部位去教全身动作</text>
+<text x="31" y="77" class="sub">训练时决定哪些动作可用作答案，生成时由文本引导所有部位逐步成形。</text>
+<rect x="20" y="105" width="920" height="230" rx="14" fill="#f6f9fb" stroke="#cbdbe1"/>
+<text x="40" y="140" class="heading">训练数据　同一个视频片段产生运动、可信度和文字</text>
+<rect x="42" y="198" width="142" height="68" rx="9" class="blue"/>
+<text x="113" y="227" text-anchor="middle" class="label">网络视频</text><text x="113" y="250" text-anchor="middle" class="tiny">Kinetics-700</text>
+<path class="line" d="M184 232 H204 V183 H228"/><path class="line" d="M184 232 H228"/><path class="line" d="M184 232 H204 V281 H228"/>
+<rect x="230" y="161" width="192" height="42" rx="8" class="blue"/><text x="326" y="188" text-anchor="middle" class="label">WHAM 恢复三维动作</text>
+<rect x="230" y="210" width="192" height="42" rx="8" class="green"/><text x="326" y="237" text-anchor="middle" class="label">ViTPose 评估关键点</text>
+<rect x="230" y="259" width="192" height="42" rx="8" class="gold"/><text x="326" y="286" text-anchor="middle" class="label">Gemini 描述片段</text>
+<path class="line" d="M422 182 H468"/><path class="line" d="M422 231 H468"/><path class="line" d="M422 280 H468"/>
+<text x="485" y="187" class="body">三维伪标签：含画面外部位的估计值</text><text x="485" y="236" class="body">帧 × 部位的可信标记：按各部位平均关节置信度划分</text><text x="485" y="285" class="body">片段级文字：条件生成所需的动作语义</text>
+<rect x="20" y="350" width="920" height="302" rx="14" fill="#f6faf8" stroke="#c3d9cc"/>
+<text x="40" y="387" class="heading">训练目标　按躯干、左右臂、左右腿划分连续潜变量</text>
+<rect x="42" y="420" width="186" height="105" rx="9" class="green"/><text x="135" y="450" text-anchor="middle" class="label">共享部位 P-VAE</text><text x="135" y="477" text-anchor="middle" class="tiny">局部位置、旋转、速度</text><text x="135" y="500" text-anchor="middle" class="tiny">并附根部运动信息</text>
+<path class="line" d="M228 470 H257"/>
+<rect x="260" y="409" width="370" height="156" rx="9" fill="#fff" stroke="#adc6b8"/>
+<text x="275" y="435" class="label">部位 × 时间网格（示意）</text>
+<rect x="276" y="455" width="20" height="20" rx="3" class="green"/><text x="310" y="471" class="body">可信且保留：作为其他位置的条件</text>
+<rect x="276" y="487" width="20" height="20" rx="3" class="gold"/><text x="310" y="503" class="body">可信且随机遮住：有答案，算预测损失</text>
+<rect x="276" y="519" width="20" height="20" rx="3" class="off"/><text x="310" y="535" class="body">不可信：始终遮住，不作直接预测目标</text>
+<path class="line" d="M630 473 H663"/>
+<rect x="666" y="418" width="244" height="112" rx="9" class="gold"/><text x="788" y="449" text-anchor="middle" class="label">文本条件 Transformer</text><text x="788" y="476" text-anchor="middle" class="body">据文字与保留部位</text><text x="788" y="501" text-anchor="middle" class="body">预测被遮住的可信潜变量</text>
+<text x="45" y="597" class="body">P-VAE 的重建与 KL 项只在可信位置计算。粗动作再作为潜空间扩散头的条件。</text>
+<text x="45" y="625" class="tiny">灰色和黄色在生成器输入侧都表现为掩码，二者的区别发生在计算损失时。</text>
+<rect x="20" y="667" width="920" height="242" rx="14" fill="#f6f9fb" stroke="#cbdbe1"/>
+<text x="40" y="707" class="heading">推理　只给文字，从全遮盖网格生成连续三维动作</text>
+<rect x="40" y="746" width="172" height="77" rx="8" class="blue"/><text x="126" y="777" text-anchor="middle" class="label">文本 + 全遮盖网格</text><text x="126" y="802" text-anchor="middle" class="tiny">每个时间有五个位置</text>
+<path class="line" d="M212 784 H247"/>
+<rect x="250" y="746" width="224" height="77" rx="8" class="green"/><text x="362" y="777" text-anchor="middle" class="label">分轮预测、接受高置信位置</text><text x="362" y="802" text-anchor="middle" class="tiny">已填位置供下一轮使用</text>
+<path class="line" d="M474 784 H506"/>
+<rect x="509" y="746" width="163" height="77" rx="8" class="gold"/><text x="590" y="777" text-anchor="middle" class="label">潜空间扩散头</text><text x="590" y="802" text-anchor="middle" class="tiny">细化粗潜变量轨迹</text>
+<path class="line" d="M672 784 H705"/>
+<rect x="708" y="746" width="202" height="77" rx="8" class="blue"/><text x="809" y="777" text-anchor="middle" class="label">共享 P-VAE 解码</text><text x="809" y="802" text-anchor="middle" class="tiny">输出全身连续动作</text>
+<text x="43" y="862" class="body">一个训练片段可以只教手臂；其余片段提供足部监督。推理时可生成二者协调的一种解。</text>
+</svg>

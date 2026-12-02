@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1006" viewBox="0 0 1000 1006" role="img" aria-labelledby="title desc">
+  <title id="title">OmniMoGen 如何用一个模型读取动作示例、遵循指令并生成三维动作</title>
+  <desc id="desc">上部是训练数据构造。AMASS 动捕经 BABEL 分段，TMR 检索和视频标注生成动作图，再形成四类文字与动作交错的指令。中部是推理过程。文字词元和经过 RVQ-VAE 编码的动作词元交错输入 Gemma2-2B，输出的动作词元由 RVQ-VAE 解码成三维动作。可选的 Think 模式将初稿与文字反思作为上下文再次生成。底部是监督微调和 GRPO 的目标。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#233943}
+      .title{font-size:28px;font-weight:700}.sub{font-size:16px;fill:#4c6571}
+      .section{font-size:21px;font-weight:700}.name{font-size:19px;font-weight:650}.body{font-size:16px}
+      .small{font-size:14px;fill:#425f69}.key{fill:#246971;font-weight:650}.think{fill:#80571f}
+      .panel{fill:#fafcfc;stroke:#cedadd}.box{fill:#fff;stroke:#aabec3}
+      .data{fill:#edf5fa;stroke:#aac3d1}.model{fill:#eaf5f1;stroke:#a3c6b5}
+      .train{fill:#f2f3fa;stroke:#b9bfd2}.optional{fill:#fff7e8;stroke:#dbc28e}
+      .arrow{fill:none;stroke:#587381;stroke-width:2;marker-end:url(#arrow);stroke-linejoin:round}
+      .loop{fill:none;stroke:#a17a32;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#feedback);stroke-linejoin:round}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#587381"/></marker>
+    <marker id="feedback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#a17a32"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="1004" rx="16" fill="white" stroke="#c6d3d8"/>
+  <text class="title" x="30" y="48">OmniMoGen · 文字和动作如何组成同一条指令？</text>
+  <text class="sub" x="31" y="79">用训练数据学会读示例，用离散动作码写答案，最后把答案还原为连续姿态。</text>
+
+  <rect class="panel" x="25" y="103" width="950" height="200" rx="11"/>
+  <text class="section" x="43" y="139">构造 X2Mo 训练样本</text>
+  <rect class="data" x="45" y="163" width="235" height="114" rx="9"/>
+  <text class="name" x="59" y="194">AMASS 三维动捕</text>
+  <text class="body" x="59" y="224">BABEL 标注划分长动作</text>
+  <text class="small" x="59" y="251">片段统一为每秒 20 帧</text>
+  <path class="arrow" d="M280 218H311"/>
+  <rect class="data" x="313" y="163" width="306" height="114" rx="9"/>
+  <text class="name" x="328" y="194">构建相似动作图</text>
+  <text class="body" x="328" y="224">TMR 检索相近动作并连边</text>
+  <text class="small" x="328" y="251">Gemini 看渲染视频，标注动作属性</text>
+  <path class="arrow" d="M619 218H650"/>
+  <rect class="data" x="652" y="163" width="301" height="114" rx="9"/>
+  <text class="name" x="668" y="194">文字与动作交错排列</text>
+  <text class="body" x="668" y="224">示例组合、动作编辑、</text>
+  <text class="body" x="668" y="251">多轮编辑和反思四类任务</text>
+
+  <rect class="panel" x="25" y="319" width="950" height="407" rx="11"/>
+  <text class="section" x="43" y="354">生成动作</text>
+  <text class="small" x="155" y="354">示例指令：保留动作 A 的走法，换成动作 B 的风格。</text>
+  <rect class="box" x="45" y="378" width="204" height="65" rx="8"/>
+  <text class="name" x="59" y="405">用户的编辑文字</text>
+  <text class="small" x="59" y="428">描述想保留或改变的属性</text>
+  <rect class="box" x="45" y="469" width="204" height="82" rx="8"/>
+  <text class="name" x="59" y="500">参考动作 A、B</text>
+  <text class="small" x="59" y="526">纯文本生成可省略此输入</text>
+  <path class="arrow" d="M249 409H279"/>
+  <path class="arrow" d="M249 508H279"/>
+  <rect class="data" x="281" y="378" width="232" height="65" rx="8"/>
+  <text class="name" x="296" y="405">文本分词</text>
+  <text class="small" x="296" y="428">文字转成词元序列</text>
+  <rect class="data" x="281" y="469" width="232" height="82" rx="8"/>
+  <text class="name" x="296" y="499">RVQ-VAE 动作编码</text>
+  <text class="small" x="296" y="526">6 层残差量化，展平为动作码</text>
+  <path class="arrow" d="M513 409H531V434H551"/>
+  <path class="arrow" d="M513 508H531V486H551"/>
+  <rect class="box" x="553" y="397" width="174" height="124" rx="8"/>
+  <text class="name" x="568" y="434">交错上下文</text>
+  <text class="small" x="568" y="461">按指令顺序排列</text>
+  <text class="small" x="568" y="484">文字和动作码</text>
+  <path class="arrow" d="M727 460H750"/>
+  <rect class="model" x="752" y="397" width="201" height="124" rx="8"/>
+  <text class="name key" x="766" y="434">Gemma2-2B</text>
+  <text class="small" x="766" y="461">根据当前上下文</text>
+  <text class="small" x="766" y="484">逐个预测下一词元</text>
+  <path class="arrow" d="M849 521V569"/>
+  <rect class="model" x="750" y="572" width="203" height="66" rx="8"/>
+  <text class="name" x="766" y="600">新动作的码序列</text>
+  <text class="small" x="766" y="622">模型生成的离散表示</text>
+  <path class="arrow" d="M750 605H719"/>
+  <rect class="model" x="472" y="572" width="245" height="66" rx="8"/>
+  <text class="name" x="488" y="600">RVQ-VAE 动作解码</text>
+  <text class="small" x="488" y="622">各层码向量相加，再解码</text>
+  <path class="arrow" d="M472 605H436"/>
+  <rect class="model" x="209" y="572" width="225" height="66" rx="8"/>
+  <text class="name" x="224" y="600">连续三维动作</text>
+  <text class="small" x="224" y="622">可播放的角色姿态序列</text>
+  <path class="loop" d="M850 638V653H465V666"/>
+  <rect class="optional" x="45" y="668" width="850" height="42" rx="7"/>
+  <text class="body think" x="60" y="695">可选 Think：将初稿与原指令一同回看，模型写出文字反馈，再按反馈生成修订后的动作。</text>
+  <path class="loop" d="M895 689H960V460H954"/>
+
+  <rect class="panel" x="25" y="742" width="950" height="237" rx="11"/>
+  <text class="section" x="43" y="777">训练顺序与奖励</text>
+  <rect class="train" x="45" y="801" width="360" height="146" rx="9"/>
+  <text class="name" x="62" y="836">第一阶段 · 监督微调（SFT）</text>
+  <text class="body" x="62" y="874">在 X2Mo 交错序列上预测下一词元。</text>
+  <text class="body" x="62" y="908">文字和动作词元都参与交叉熵损失。</text>
+  <path class="arrow" d="M405 876H452"/>
+  <rect class="train" x="455" y="801" width="498" height="146" rx="9"/>
+  <text class="name" x="473" y="836">第二阶段 · 强化学习（GRPO）</text>
+  <text class="body" x="473" y="872">语义奖励：生成动作与匹配指令的检索相似度。</text>
+  <text class="body" x="473" y="902">物理奖励：脚踝、脚尖接地时，惩罚水平滑动。</text>
+  <text class="small" x="473" y="929">按组合奖励调整生成策略，推理时无需计算这两项奖励。</text>
+</svg>

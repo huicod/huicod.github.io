@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1100" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">SynerGest · 两条声道怎样驱动一个目标角色</title>
+  <desc id="desc">目标人物和伙伴语音被独立编码及拼接。身体使用 RVQ 导引姿态，面部使用唇顶点条件。带噪动作和条件分别进入流估计器，八次 ODE 积分生成目标人物身体和面部。图的下半部分展示 ITSA 通道门、时间门和全局注意力的组合，并说明训练时的匹配和错配语音速度对比。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#37556b"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;fill:#192f40}
+      .title{font-size:28px;font-weight:700}.sub{font-size:16px;fill:#496172}.head{font-size:21px;font-weight:700}
+      .label{font-size:17px;font-weight:700}.body{font-size:15px}.small{font-size:14px;fill:#435c6c}
+      .panel{fill:#fff;stroke:#c4d4de;stroke-width:1.5}.blue{fill:#e9f4fa;stroke:#80aec7}.peach{fill:#fff3e7;stroke:#dbad77}.green{fill:#eaf5ee;stroke:#81af92}
+      .neutral{fill:#f4f6f8;stroke:#acbcc6}.blue,.peach,.green,.neutral{stroke-width:1.4}
+      .edge{fill:none;stroke:#37556b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arr)}
+    </style>
+  </defs>
+  <rect width="1080" height="1100" rx="24" fill="#f6f9fb"/>
+  <text x="38" y="50" class="title">SynerGest · 从双人声音到目标人物动作</text>
+  <text x="40" y="81" class="sub">按论文图 2–4 重绘　｜　上半部分为生成过程，下半部分展开时空块与训练目标</text>
+  <rect x="26" y="108" width="1028" height="493" rx="17" class="panel"/>
+  <text x="46" y="148" class="head">生成过程</text>
+
+  <rect x="49" y="177" width="218" height="102" rx="9" class="blue"/>
+  <text x="64" y="204" class="label">双人声道</text><text x="64" y="231" class="body">目标人物的声音</text><text x="64" y="255" class="body">伙伴的声音</text>
+  <path d="M267 228H294" class="edge"/>
+  <rect x="298" y="177" width="322" height="102" rx="9" class="blue"/>
+  <text x="315" y="205" class="label">共享冻结音频编码器</text><text x="315" y="232" class="body">分别读取两路 wav2vec 2.0 与梅尔特征</text><text x="315" y="256" class="body">再拼接为对话特征 Fₐ</text>
+
+  <path d="M459 279V310" class="edge"/>
+  <path d="M620 226H811V310" class="edge"/>
+  <rect x="298" y="314" width="322" height="106" rx="9" class="green"/>
+  <text x="315" y="341" class="label">身体条件</text><text x="315" y="366" class="body">语音 → Guide Transformer → RVQ 解码</text><text x="315" y="391" class="body">Fₐ 查询每秒一帧的导引姿态 → 融合特征</text>
+  <rect x="649" y="314" width="369" height="106" rx="9" class="peach"/>
+  <text x="665" y="341" class="label">面部条件</text><text x="665" y="366" class="body">预训练唇部回归器 → 初始唇顶点</text><text x="665" y="391" class="body">唇部特征与对话特征 Fₐ 拼接 → 融合特征</text>
+  <rect x="49" y="453" width="218" height="109" rx="9" class="neutral"/>
+  <text x="64" y="482" class="label">带噪动作与条件</text><text x="64" y="509" class="body">当前状态 xₜ、流时间 t</text><text x="64" y="536" class="body">请求步长 d、人物身份</text>
+  <path d="M267 507H293" class="edge"/><path d="M451 420V448" class="edge"/><path d="M804 420V433H581V448" class="edge"/>
+  <rect x="298" y="453" width="349" height="109" rx="9" class="blue"/>
+  <text x="314" y="480" class="label">每个模态独立预测速度</text><text x="314" y="505" class="body">状态作查询，融合条件作键和值</text><text x="314" y="530" class="body">3 层交叉注意力 → 8 个含 ITSA 的时空块</text>
+  <path d="M647 507H688" class="edge"/>
+  <rect x="693" y="453" width="325" height="109" rx="9" class="green"/>
+  <text x="710" y="481" class="label">八步 ODE 积分</text><text x="710" y="509" class="body">由噪声沿速度场推进</text><text x="710" y="535" class="body">输出目标角色的身体动作与面部表情</text>
+
+  <rect x="26" y="619" width="1028" height="244" rx="17" class="panel"/>
+  <text x="46" y="657" class="head">时空块内部 · ITSA</text>
+  <rect x="49" y="685" width="270" height="104" rx="9" class="green"/>
+  <text x="63" y="712" class="label">趋势门 · 选特征通道</text><text x="63" y="739" class="body">沿时间平均、最大池化后相加</text><text x="63" y="763" class="body">逐点卷积 → 每通道一个权重</text>
+  <rect x="341" y="685" width="293" height="104" rx="9" class="peach"/>
+  <text x="356" y="712" class="label">脉冲门 · 选时刻</text><text x="356" y="739" class="body">沿通道平均、最大池化后拼接</text><text x="356" y="763" class="body">宽度 7 时间卷积 → 逐帧权重</text>
+  <rect x="656" y="685" width="362" height="104" rx="9" class="blue"/>
+  <text x="672" y="712" class="label">全局分支 · 多头注意力</text><text x="672" y="739" class="body">读取整段特征之间的长程关系</text><text x="672" y="763" class="body">与两个门调制的局部特征软混合</text>
+  <text x="49" y="827" class="body">三路共享隐藏输入 H。输出为 (1 − α) × H × 通道门 × 时间门 ＋ α × 全局注意力输出，混合系数 α 由训练学习。</text>
+
+  <rect x="26" y="880" width="1028" height="188" rx="17" class="panel"/>
+  <text x="46" y="920" class="head">训练监督 · 固定带噪状态，改变声音条件</text>
+  <text x="49" y="955" class="body">匹配条件：速度预测拟合“真实动作 − 初始噪声”。</text>
+  <text x="49" y="985" class="body">错配条件：在同一批内换成另一段声音，再预测速度；截断错配分支的梯度，鼓励两次预测有界分离。</text>
+  <text x="49" y="1015" class="body">步长一致性：一次大步与两次小步的平均速度相符。时间平滑项：抑制速度场沿动作时间的二阶变化。</text>
+  <text x="49" y="1044" class="small">推理不需要错配音频或真实动作。更换初始噪声，可为同一段对话采样不同动作。</text>
+</svg>

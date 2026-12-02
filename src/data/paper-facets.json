@@ -2962,6 +2962,21 @@
     "methods": ["diffusion"],
     "controls": ["time"]
   },
+  "omnimogen-paper-notes": {
+    "topics": [
+      "generation",
+      "editing"
+    ],
+    "methods": [
+      "tokens",
+      "language"
+    ],
+    "controls": [
+      "style",
+      "space",
+      "time"
+    ]
+  },
   "omnimotion-paper-notes": {
     "topics": [
       "multimodal",
@@ -3472,6 +3487,18 @@
     ],
     "controls": []
   },
+  "ropar-paper-notes": {
+    "topics": [
+      "generation",
+      "video",
+      "representation"
+    ],
+    "methods": [
+      "tokens",
+      "diffusion"
+    ],
+    "controls": []
+  },
   "rsmt-paper-notes": {
     "topics": [
       "editing",
@@ -3887,6 +3914,18 @@
     ],
     "controls": [
       "streaming"
+    ]
+  },
+  "synergest-paper-notes": {
+    "topics": [
+      "gesture",
+      "generation"
+    ],
+    "methods": [
+      "flow"
+    ],
+    "controls": [
+      "interaction"
     ]
   },
   "synmotion-paper-notes": {
