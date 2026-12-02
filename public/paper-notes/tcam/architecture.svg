@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1134" viewBox="0 0 960 1134" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">TCAM 怎样把一段视频变成有时间和轨迹依据的动作描述</title>
+  <desc id="desc">冻结的点跟踪器与视觉编码器提供轨迹和外观。轨迹经过视觉融合后分成两路，重采样器将一路压缩成 64 个向量供语言模型读取，另一路保留原轨迹供指针定位。逐帧时间向量补充帧序信息。解码器为每个事件写出时间与描述，在轨迹标记位置用隐藏状态查询 1296 条轨迹。训练使用字幕、物体掩码和不同事件的指针差异。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#243941}
+      .title{font-size:30px;font-weight:700}.lead{font-size:18px;fill:#4c6069}
+      .head{font-size:21px;font-weight:700}.body{font-size:17px}.mini{font-size:15px}
+      .blue{fill:#235f77}.green{fill:#286650}.amber{fill:#87581c}.muted{fill:#4d626b}
+      .fixed{fill:#eef5f9;stroke:#a9c2d0}.learn{fill:#eff7f2;stroke:#a9c8b8}
+      .evidence{fill:#fff6e8;stroke:#d8bc8d}.plain{fill:#f8fafb;stroke:#bcccd3}
+      .arrow,.ref{fill:none;stroke:#516e7b;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}
+      .ref{stroke:#ac732a;marker-end:url(#amberArrow)}.sample{font-size:16px;fill:#213e4a}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#516e7b"/></marker>
+    <marker id="amberArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#ac732a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="1132" rx="16" fill="#fff" stroke="#c3d0d6"/>
+  <text x="32" y="48" class="title">TCAM · 哪些点在动，它们对应哪一句描述？</text>
+  <text x="33" y="80" class="lead">论文 v3 架构　·　每个事件输出一段文字、一个起止区间和一组带权重的轨迹。</text>
+
+  <rect x="32" y="132" width="162" height="144" rx="10" class="plain"/>
+  <text x="48" y="162" class="head">输入视频</text>
+  <text x="48" y="194" class="body">采样 16 帧</text>
+  <text x="48" y="229" class="mini muted">无需文字问题</text>
+  <text x="48" y="252" class="mini muted">或用户指定区域</text>
+  <path d="M194 202H214V156H237" class="arrow"/>
+  <path d="M214 202V253H237" class="arrow"/>
+
+  <rect x="240" y="112" width="287" height="86" rx="10" class="fixed"/>
+  <text x="257" y="144" class="head blue">CoTracker3 · 冻结</text>
+  <text x="257" y="177" class="body">36 × 36 个点，跟踪位置与可见性</text>
+  <rect x="240" y="212" width="287" height="86" rx="10" class="fixed"/>
+  <text x="257" y="245" class="head blue">ViT-B/16 · 冻结</text>
+  <text x="257" y="276" class="body">逐帧提取外观特征</text>
+  <path d="M527 155H555V182H579" class="arrow"/>
+  <path d="M527 255H555V230H579" class="arrow"/>
+  <rect x="582" y="146" width="345" height="123" rx="10" class="learn"/>
+  <text x="601" y="178" class="head green">带外观信息的轨迹特征</text>
+  <text x="601" y="206" class="body">编码位置、速度、可见性</text>
+  <text x="601" y="231" class="body">轨迹通过交叉注意力读取帧特征</text>
+  <text x="601" y="255" class="mini muted">共 T × K 个轨迹 token · 16 帧 × 1,296 点</text>
+
+  <path d="M377 298V328H160V366" class="arrow"/>
+  <path d="M691 269V330H496V366" class="arrow"/>
+  <path d="M840 269V366" class="ref"/>
+  <rect x="32" y="369" width="256" height="107" rx="10" class="fixed"/>
+  <text x="50" y="401" class="head blue">时间分支</text>
+  <text x="50" y="431" class="body">逐帧空间池化 + 帧序嵌入</text>
+  <text x="50" y="456" class="body">保留 16 个帧向量</text>
+  <rect x="322" y="369" width="359" height="107" rx="10" class="learn"/>
+  <text x="340" y="401" class="head green">CAR · 描述感知重采样</text>
+  <text x="340" y="431" class="body">64 个可学习查询读取全部时空轨迹</text>
+  <text x="340" y="456" class="body">4 层交叉注意力与前馈网络 → 64 个向量</text>
+  <rect x="725" y="369" width="202" height="107" rx="10" class="evidence"/>
+  <text x="742" y="401" class="head amber">保留轨迹索引</text>
+  <text x="742" y="431" class="body">1,296 条跟踪轨迹</text>
+  <text x="742" y="456" class="body">供事件指针逐条评分</text>
+
+  <path d="M160 476V500H333V523" class="arrow"/>
+  <path d="M500 476V523" class="arrow"/>
+  <rect x="205" y="526" width="475" height="96" rx="10" class="learn"/>
+  <text x="227" y="559" class="head green">FLAN-T5-base · LoRA 适配</text>
+  <text x="227" y="590" class="body">编码 64 个上下文向量与 16 个帧向量，逐词解码</text>
+  <path d="M444 622V659" class="arrow"/>
+  <path d="M840 476V659" class="ref"/>
+
+  <rect x="32" y="662" width="630" height="110" rx="10" class="learn"/>
+  <text x="52" y="695" class="head green">每生成一个事件，写出一组标记和描述</text>
+  <text x="52" y="730" class="body">事件开始　起始帧　结束帧　动作描述　&lt;TRK&gt;　事件结束</text>
+  <text x="52" y="754" class="mini muted">同一解码序列可以接着写下一个事件。</text>
+  <path d="M662 718H701" class="ref"/>
+  <rect x="704" y="662" width="223" height="110" rx="10" class="evidence"/>
+  <text x="721" y="695" class="head amber">轨迹指针</text>
+  <text x="721" y="727" class="body">&lt;TRK&gt; 的隐藏状态</text>
+  <text x="721" y="753" class="body">查询 1,296 条轨迹</text>
+  <path d="M352 772V809" class="arrow"/>
+  <path d="M818 772V809" class="ref"/>
+
+  <rect x="32" y="812" width="895" height="150" rx="10" class="plain"/>
+  <text x="52" y="845" class="head">输出示意 · 同一时间可以描述两个主体</text>
+  <text x="54" y="879" class="sample">时间区间</text>
+  <text x="244" y="879" class="sample">开放词汇动作描述</text>
+  <text x="611" y="879" class="sample">对应轨迹上的权重</text>
+  <line x1="52" y1="890" x2="903" y2="890" stroke="#c5d1d7"/>
+  <text x="54" y="916" class="body">第 2–9 帧</text><text x="244" y="916" class="body">选手甲向前挥拍</text><text x="611" y="916" class="body">甲的相关轨迹得分较高</text>
+  <text x="54" y="945" class="body">第 5–12 帧</text><text x="244" y="945" class="body">选手乙向侧面移动</text><text x="611" y="945" class="body">乙的相关轨迹得分较高</text>
+
+  <rect x="32" y="982" width="895" height="128" rx="10" fill="#fcfaf6" stroke="#d4c5b1"/>
+  <text x="52" y="1014" class="head amber">训练监督</text>
+  <text x="52" y="1046" class="body">描述与结构标记</text><text x="52" y="1074" class="mini muted">监督目标词序列</text><text x="52" y="1095" class="mini muted">提高事件结构标记的权重</text>
+  <line x1="291" x2="291" y1="1030" y2="1096" stroke="#d6cbbb"/>
+  <text x="312" y="1046" class="body">轨迹与物体掩码</text><text x="312" y="1074" class="mini muted">用区间内的掩码确定物体上的轨迹</text><text x="312" y="1095" class="mini muted">用相对位移强调物体内运动的部分</text>
+  <line x1="615" x2="615" y1="1030" y2="1096" stroke="#d6cbbb"/>
+  <text x="636" y="1046" class="body">不同事件的指针</text><text x="636" y="1074" class="mini muted">对过度相似的指针施加惩罚</text><text x="636" y="1095" class="mini muted">允许两组轨迹部分重合</text>
+</svg>
