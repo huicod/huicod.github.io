@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1108" viewBox="0 0 1000 1108" role="img" xml:lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">MotionV2V · 一对点轨迹怎样改变整段视频？</title>
+  <desc id="desc">从一段实拍生成保留原内容、改变运动的反事实训练视频，与真实目标片段配对并追踪同一点。推理时用用户的原视频、原始可见轨迹点与目标可见轨迹点作为三路条件。三路条件经 VAE 编码后拼为 48 通道，经可训练的控制分支引导冻结的视频扩散模型，生成编辑后的视频。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#243b44}
+      .title{font-size:30px;font-weight:700}.section{font-size:22px;font-weight:700}.head{font-size:18px;font-weight:700}
+      .body{font-size:16px}.note{font-size:15px;fill:#48636e}.small{font-size:14px;fill:#48636e}
+      .blue{fill:#265b7a}.teal{fill:#1b6257}.amber{fill:#83551f}
+      .panel{fill:#f6f9fa;stroke:#bacbd0}.box{fill:#fff;stroke:#a8bfc6}
+      .target{fill:#edf6f3;stroke:#89b8a8}.model{fill:#edf4f8;stroke:#91b2c4}
+      .condition{fill:#fff7e9;stroke:#d0b181}
+      .panel,.box,.target,.model,.condition{stroke-width:1.3}
+      .edge,.lane{fill:none;stroke:#59757f;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .edge{marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8.4" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path fill="#59757f" d="M0 0 9 5 0 10Z"/></marker>
+    <radialGradient id="gold"><stop stop-color="#ffe89b"/><stop offset=".4" stop-color="#fac357"/><stop offset="1" stop-color="#f0ad42" stop-opacity=".04"/></radialGradient>
+    <radialGradient id="aqua"><stop stop-color="#d3f7fc"/><stop offset=".4" stop-color="#86d0e3"/><stop offset="1" stop-color="#73c3da" stop-opacity=".04"/></radialGradient>
+    <g id="anchor"><circle r="10" fill="url(#aqua)"/></g>
+    <g id="subject"><circle r="11" fill="url(#gold)"/></g>
+  </defs>
+  <rect x="1" y="1" width="998" height="1106" rx="16" fill="#fff" stroke="#bdcdd2"/>
+  <text x="32" y="47" class="title">MotionV2V · 一对点轨迹怎样改变整段视频？</text>
+  <text x="33" y="78" class="body">两路轨迹分别记录同一个点在原片中的位置，以及编辑后希望它在各帧出现的位置。</text>
+
+  <rect x="24" y="101" width="952" height="288" rx="12" class="panel"/>
+  <text x="44" y="135" class="section blue">训练数据 · 为同一场景构造两种运动</text>
+  <rect x="44" y="181" width="177" height="111" rx="8" class="box"/>
+  <text x="60" y="210" class="head">原始长视频</text>
+  <text x="60" y="240" class="body">从同一次拍摄中</text>
+  <text x="60" y="266" class="body">取出两种片段。</text>
+  <path class="lane" d="M221 236H243 M243 192V277"/>
+  <path class="edge" d="M243 192H263"/><path class="edge" d="M243 277H263"/>
+  <rect x="270" y="157" width="366" height="67" rx="8" class="target"/>
+  <text x="286" y="184" class="head teal">真实目标片段</text>
+  <text x="286" y="209" class="body">随机截取连续帧，保留原来的真实运动。</text>
+  <rect x="270" y="235" width="366" height="92" rx="8" class="condition"/>
+  <text x="286" y="261" class="head amber">反事实输入片段</text>
+  <text x="286" y="286" class="body">在两帧之间生成新运动，或重采样时间；</text>
+  <text x="286" y="311" class="body">再施加平移裁切、旋转、缩放等增强。</text>
+  <path class="edge" d="M637 191H677"/><path class="edge" d="M637 277H677"/>
+  <rect x="683" y="157" width="270" height="170" rx="8" class="box"/>
+  <text x="699" y="186" class="head">建立点的对应</text>
+  <text x="699" y="215" class="body">TAPNext 双向追踪。</text>
+  <text x="699" y="242" class="body">插帧时用生成首尾帧作锚；</text>
+  <text x="699" y="269" class="body">重采样时用共享帧作锚。</text>
+  <text x="699" y="296" class="body">几何增强也施加给点轨迹。</text>
+  <text x="45" y="363" class="note">学习方向：把反事实视频及其轨迹交给模型，用指向真实运动的目标轨迹引导它重建真实片段。</text>
+
+  <rect x="24" y="405" width="952" height="305" rx="12" class="panel"/>
+  <text x="44" y="441" class="section teal">编辑接口 · 用同色绑定同一个点</text>
+  <text x="45" y="470" class="body">用户在原视频选点并追踪，再修改位置或可见时段。下面三帧示意把金色点代表的对象推迟入画。</text>
+  <text x="286" y="501" class="small">时间 1</text><text x="422" y="501" class="small">时间 2</text><text x="558" y="501" class="small">时间 3</text>
+  <text x="47" y="545" class="head">原轨迹</text><text x="124" y="545" class="body">输入中所见</text>
+  <text x="47" y="605" class="head teal">目标轨迹</text><text x="143" y="605" class="body">希望看到</text>
+  <g fill="#202d35">
+    <rect x="255" y="510" width="108" height="48" rx="5"/><rect x="391" y="510" width="108" height="48" rx="5"/><rect x="527" y="510" width="108" height="48" rx="5"/>
+    <rect x="255" y="571" width="108" height="48" rx="5"/><rect x="391" y="571" width="108" height="48" rx="5"/><rect x="527" y="571" width="108" height="48" rx="5"/>
+  </g>
+  <g>
+    <use href="#anchor" x="336" y="524"/><use href="#anchor" x="472" y="524"/><use href="#anchor" x="608" y="524"/>
+    <use href="#anchor" x="336" y="585"/><use href="#anchor" x="472" y="585"/><use href="#anchor" x="608" y="585"/>
+    <use href="#subject" x="274" y="543"/><use href="#subject" x="436" y="543"/><use href="#subject" x="602" y="543"/>
+    <use href="#subject" x="410" y="604"/><use href="#subject" x="572" y="604"/>
+  </g>
+  <text x="667" y="531" class="body">蓝点保留原位置。</text>
+  <text x="667" y="586" class="body">金点在第 1 帧不可见，</text>
+  <text x="667" y="611" class="body">第 2 帧才开始向右移动。</text>
+  <text x="45" y="651" class="note">网络接收逐帧黑底彩色高斯点图：每个点各有颜色，两路共用；遮挡或不可见时不绘制。</text>
+  <text x="45" y="678" class="note">交互界面可将点连成轨迹线；送入网络的是点图视频。训练采样 1–64 个点，推理通常控制在约 20 个以内。</text>
+
+  <rect x="24" y="727" width="952" height="355" rx="12" class="panel"/>
+  <text x="44" y="762" class="section blue">生成网络 · 三路条件共同引导视频去噪</text>
+  <rect x="45" y="785" width="229" height="116" rx="8" class="condition"/>
+  <text x="62" y="814" class="head amber">三个视频输入</text>
+  <text x="62" y="841" class="body">整段输入画面</text>
+  <text x="62" y="866" class="body">原轨迹点图 ＋ 目标轨迹点图</text>
+  <path class="edge" d="M275 842H297"/>
+  <rect x="304" y="785" width="264" height="116" rx="8" class="box"/>
+  <text x="320" y="814" class="head">3D 因果 VAE 编码</text>
+  <text x="320" y="842" class="body">每路为 16 通道潜变量。</text>
+  <text x="320" y="867" class="body">通道拼接为 48，再分块成 token。</text>
+  <path class="edge" d="M569 842H591"/>
+  <rect x="598" y="785" width="354" height="116" rx="8" class="target"/>
+  <text x="614" y="814" class="head teal">可训练控制分支</text>
+  <text x="614" y="842" class="body">复制主干前 18 个 Transformer 块。</text>
+  <text x="614" y="867" class="body">零初始化 MLP 将控制特征送回对应层。</text>
+  <path class="edge" d="M776 902V917H526V928"/>
+  <rect x="45" y="935" width="229" height="85" rx="8" class="box"/>
+  <text x="62" y="964" class="head">主干输入</text>
+  <text x="62" y="994" class="body">带噪视频潜变量 ＋ 文本</text>
+  <path class="edge" d="M275 978H297"/>
+  <rect x="304" y="935" width="309" height="85" rx="8" class="model"/>
+  <text x="320" y="964" class="head blue">冻结的 CogVideoX-5B 主干</text>
+  <text x="320" y="994" class="body">叠加控制特征，逐步去噪。</text>
+  <path class="edge" d="M614 978H638"/>
+  <rect x="645" y="935" width="307" height="85" rx="8" class="target"/>
+  <text x="661" y="964" class="head teal">解码为编辑后的 RGB 视频</text>
+  <text x="661" y="994" class="body">点以外的纹理、形变由模型生成。</text>
+  <text x="45" y="1055" class="note">训练时输入画面取自反事实片段；实际编辑时，换成用户提供的原视频，并送入原轨迹和改好的目标轨迹。</text>
+</svg>

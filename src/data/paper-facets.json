@@ -2731,6 +2731,19 @@
       "parts"
     ]
   },
+  "motionv2v-paper-notes": {
+    "topics": [
+      "video",
+      "editing"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "space",
+      "time"
+    ]
+  },
   "motionwavelet-paper-notes": {
     "topics": [
       "generation",
