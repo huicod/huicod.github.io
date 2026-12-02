@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1096" viewBox="0 0 1000 1096" role="img" xml:lang="zh-CN" aria-labelledby="heading desc">
+  <title id="heading">TRAM · 从跟拍视频恢复人的世界轨迹</title>
+  <desc id="desc">同一段单目视频分为相机和人体两路。相机分支在输入与稠密束调整中屏蔽运动人像，利用关键帧的相对深度和米制深度求整段尺度。人体分支用冻结的图像编码器和两个时序 Transformer，在相机坐标中恢复 SMPL 人体。逐帧组合相机位姿与人体根位姿，得到世界坐标中的人体运动。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253d46}
+      .title{font-size:30px;font-weight:700}.section{font-size:23px;font-weight:700}.head{font-size:19px;font-weight:700}
+      .body{font-size:17px}.note{font-size:15px;fill:#496268}.blue{fill:#295d7c}.teal{fill:#216659}.ochre{fill:#805821}
+      .panel{stroke-width:1.35}.box{fill:#fff;stroke:#b5c7ca;stroke-width:1.25}
+      .camera,.person,.neutral{fill:none;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+      .camera{stroke:#6285a0;marker-end:url(#aBlue)}.person{stroke:#478673;marker-end:url(#aGreen)}.neutral{stroke:#677d84;marker-end:url(#aGray)}
+      .ground{fill:none;stroke:#93a7ae;stroke-width:1.5}.skeleton{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#6285a0"/></marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#478673"/></marker>
+    <marker id="aGray" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#677d84"/></marker>
+    <g id="walk"><circle cx="1" cy="-22" r="4.3" fill="currentColor"/><path class="skeleton" d="M0-15L-2 0M-1-12L-10-3M-1-12L8-5 12-8M-2 0L-12 14M-2 0L5 6 11 12"/></g>
+    <g id="house"><path d="M0 0V-22L9-30 18-22V0M6 0V-9H12V0" fill="#dce6e9" stroke="#90a8b3" stroke-width="1.2"/></g>
+  </defs>
+  <rect x="1" y="1" width="998" height="1094" rx="16" fill="#fff" stroke="#bcced3"/>
+  <text x="32" y="47" class="title">TRAM · 镜头在跟拍，人究竟走了多远？</text>
+  <rect x="30" y="68" width="940" height="109" rx="11" fill="#f5f8f9" stroke="#c7d4d8"/>
+  <text x="49" y="105" class="head">输入 · 同一段单目 RGB 视频</text>
+  <text x="49" y="138" class="body">人物在画面中保持居中，背景却一直向后移。</text>
+  <g transform="translate(575 82)">
+    <rect width="148" height="78" rx="6" fill="#f8fcfd" stroke="#a6bec7"/>
+    <path class="ground" d="M7 61H141"/><use href="#house" transform="translate(115 61)"/><use href="#walk" transform="translate(74 46)" color="#407866"/>
+  </g>
+  <path d="M737 121H765" class="neutral"/>
+  <g transform="translate(781 82)">
+    <rect width="148" height="78" rx="6" fill="#f8fcfd" stroke="#a6bec7"/>
+    <path class="ground" d="M7 61H141"/><use href="#house" transform="translate(25 61)"/><use href="#walk" transform="translate(74 46)" color="#407866"/>
+  </g>
+  <path d="M259 177V199" class="camera"/><path d="M741 177V199" class="person"/>
+
+  <rect x="30" y="203" width="455" height="635" rx="12" fill="#f1f6f9" stroke="#afc6d1" class="panel"/>
+  <text x="50" y="241" class="section blue">背景分支 · 镜头怎样移动？</text>
+  <rect x="48" y="259" width="419" height="134" rx="8" class="box"/>
+  <text x="65" y="290" class="head blue">双重掩码 → DROID-SLAM</text>
+  <text x="65" y="319" class="body">YOLOv7 检测人，SAM 给出人像掩码。</text>
+  <text x="65" y="347" class="body">① 将图像中的人像区域置零，再估光流。</text>
+  <text x="65" y="375" class="body">② 将该区域光流置信度置零，再做束调整。</text>
+  <path d="M258 394V419" class="camera"/>
+  <rect x="48" y="423" width="419" height="91" rx="8" class="box"/>
+  <text x="65" y="454" class="head blue">从背景估相机位姿与场景深度</text>
+  <text x="65" y="487" class="body">相对轨迹已有形状，平移和深度还没有米制尺度。</text>
+  <path d="M258 515V541" class="camera"/>
+  <rect x="48" y="545" width="419" height="148" rx="8" class="box"/>
+  <text x="65" y="577" class="head blue">关键帧深度对齐 → 求尺度 α</text>
+  <text x="65" y="608" class="body">以 ZoeDepth 的米制深度为参照，</text>
+  <text x="65" y="635" class="body">排除过远区域，逐关键帧鲁棒拟合尺度。</text>
+  <text x="65" y="669" class="body">对各帧的尺度取中位数，得到全段共用的 α。</text>
+  <path d="M258 694V722" class="camera"/>
+  <rect x="48" y="726" width="419" height="91" rx="8" fill="#e1edf3" stroke="#95b4c3"/>
+  <text x="65" y="761" class="head blue">输出 G(t) · 相机在世界中的位姿</text>
+  <text x="65" y="794" class="body">保留旋转，用 α 将相机平移换算为米。</text>
+
+  <rect x="515" y="203" width="455" height="635" rx="12" fill="#f0f6f3" stroke="#b0c9bf" class="panel"/>
+  <text x="535" y="241" class="section teal">人体分支 · 人相对镜头怎样动？</text>
+  <rect x="533" y="259" width="419" height="134" rx="8" class="box"/>
+  <text x="550" y="290" class="head teal">VIMO 的图像编码与第一个时序模块</text>
+  <text x="550" y="319" class="body">冻结 HMR2.0 的 ViT-H，逐帧提取人体特征。</text>
+  <text x="550" y="347" class="body">对同一空间位置的图像块跨帧做注意力，</text>
+  <text x="550" y="375" class="body">融合相邻帧里可见的外观与运动线索。</text>
+  <path d="M741 394V419" class="person"/>
+  <rect x="533" y="423" width="419" height="91" rx="8" class="box"/>
+  <text x="550" y="454" class="head teal">HMR2.0 解码器逐帧回归</text>
+  <text x="550" y="487" class="body">从时序增强的图像特征中估计人体参数。</text>
+  <path d="M741 515V541" class="person"/>
+  <rect x="533" y="545" width="419" height="148" rx="8" class="box"/>
+  <text x="550" y="577" class="head teal">第二个时序模块 · 在姿态序列上校正</text>
+  <text x="550" y="608" class="body">输入每帧的 SMPL 关节旋转与根朝向。</text>
+  <text x="550" y="635" class="body">跨帧修正噪声，减少关节运动抖动。</text>
+  <text x="550" y="669" class="note">这一层处理旋转序列；相机尺度来自左侧分支。</text>
+  <path d="M741 694V722" class="person"/>
+  <rect x="533" y="726" width="419" height="91" rx="8" fill="#e0eee7" stroke="#91b7a3"/>
+  <text x="550" y="761" class="head teal">输出 T(t) · 人体根相对相机的位姿</text>
+  <text x="550" y="794" class="body">含根朝向与平移，另有局部关节旋转和体形。</text>
+
+  <path d="M258 818V858H444V878" class="camera"/><path d="M741 818V858H556V878" class="person"/>
+  <rect x="30" y="882" width="940" height="186" rx="12" class="panel" fill="#fff8ed" stroke="#ccba98"/>
+  <text x="50" y="923" class="section ochre">世界坐标中的人体根轨迹</text>
+  <text x="50" y="967" class="head">H(t) = G(t) ∘ T(t)</text>
+  <text x="50" y="1002" class="body">逐帧把相机系中的根朝向与位置变换到世界系，</text>
+  <text x="50" y="1030" class="body">再结合局部关节旋转与体形，得到沿轨迹运动的人体。</text>
+  <g transform="translate(581 958)">
+    <path d="M0 49Q68 79 156 39T331 7" fill="none" stroke="#bf965e" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <circle cx="13" cy="53" r="3.7" fill="#997542"/><circle cx="126" cy="50" r="3.7" fill="#997542"/><circle cx="248" cy="11" r="3.7" fill="#997542"/>
+    <use href="#walk" transform="translate(13 40)" color="#9bbcaf"/>
+    <use href="#walk" transform="translate(126 37)" color="#61947f"/>
+    <use href="#walk" transform="translate(248 -2)" color="#326d5b"/>
+    <text x="7" y="85" class="note">固定世界坐标下，同一人出现在不同位置。</text>
+  </g>
+</svg>
