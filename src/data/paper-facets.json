@@ -3840,6 +3840,19 @@
       "parts"
     ]
   },
+  "stickfree-paper-notes": {
+    "topics": [
+      "generation",
+      "editing"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "space",
+      "parts"
+    ]
+  },
   "stmc-paper-notes": {
     "topics": [
       "generation"
