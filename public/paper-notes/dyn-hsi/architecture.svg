@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1110" viewBox="0 0 1000 1110" role="img" xml:lang="zh-CN" aria-labelledby="heading desc">
+  <title id="heading">Dyn-HSI · 路上的家具移动之后，角色如何调整下一段动作？</title>
+  <desc id="desc">给定场景占用、指令、起点和终点，A* 在初始场景给出分段目标。导航分支在局部占用和场景变化的条件下逐步预测航点与置信度。记忆分支按照动词、细节和场景找出带噪动作作为扩散起点。控制器依据文本为四类条件分配权重，以航点置信度修正轨迹条件，生成四十八帧人体关节位置。上一段末两帧传给下一段，读取更新的场景后继续。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253d46}
+      .title{font-size:30px;font-weight:700}.section{font-size:23px;font-weight:700}.head{font-size:19px;font-weight:700}
+      .body{font-size:17px}.note{font-size:15px;fill:#496268}.blue{fill:#295d7c}.teal{fill:#216659}.ochre{fill:#805821}
+      .panel{stroke-width:1.35}.box{fill:#fff;stroke:#b5c7ca;stroke-width:1.25}
+      .nav,.mem,.flow{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .nav{stroke:#6285a0;marker-end:url(#blueArrow)}.mem{stroke:#478673;marker-end:url(#greenArrow)}.flow{stroke:#8d7956;marker-end:url(#warmArrow)}
+    </style>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#6285a0"/></marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#478673"/></marker>
+    <marker id="warmArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#8d7956"/></marker>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#d8e3e6" stroke-width=".8"/></pattern>
+  </defs>
+  <rect x="1" y="1" width="998" height="1108" rx="16" fill="#fff" stroke="#bcced3"/>
+  <text x="31" y="48" class="title">Dyn-HSI · 家具移到路上，虚拟人接下来怎样走？</text>
+
+  <rect x="30" y="68" width="928" height="120" rx="11" fill="#f5f8f9" stroke="#c7d4d8"/>
+  <text x="50" y="102" class="head">输入 · 文字任务、起点／终点、随时间更新的三维占用</text>
+  <text x="50" y="135" class="body">例如角色要走到沙发旁坐下，途中通道被挡住。</text>
+  <text x="50" y="164" class="note">场景由外部提供；家具移动后，局部占用随之更新。</text>
+  <g transform="translate(620 87)">
+    <rect width="139" height="74" rx="5" fill="#fbfdfe" stroke="#a6bec7"/><rect x="2" y="2" width="135" height="70" fill="url(#grid)"/>
+    <rect x="53" y="8" width="31" height="19" rx="3" fill="#c3d1d5" stroke="#8ca4ac"/>
+    <path d="M15 53H125" stroke="#64859a" stroke-width="2" stroke-dasharray="5 4"/><circle cx="15" cy="53" r="4" fill="#497c69"/><circle cx="125" cy="53" r="4" fill="#ad7c43"/>
+    <path d="M147 37H166" class="flow"/>
+    <g transform="translate(175 0)">
+      <rect width="139" height="74" rx="5" fill="#fbfdfe" stroke="#a6bec7"/><rect x="2" y="2" width="135" height="70" fill="url(#grid)"/>
+      <rect x="53" y="41" width="31" height="19" rx="3" fill="#dfbf95" stroke="#ad8a62"/>
+      <path d="M15 53 44 31H92L125 53" fill="none" stroke="#64859a" stroke-width="2" stroke-dasharray="5 4"/><circle cx="15" cy="53" r="4" fill="#497c69"/><circle cx="125" cy="53" r="4" fill="#ad7c43"/>
+    </g>
+  </g>
+  <path d="M253 188V208" class="nav"/><path d="M733 188V208" class="mem"/>
+
+  <rect x="30" y="213" width="448" height="451" rx="12" class="panel" fill="#f1f6f9" stroke="#afc6d1"/>
+  <text x="49" y="249" class="section blue">导航 · 此刻能往哪里走？</text>
+  <rect x="47" y="267" width="414" height="86" rx="8" class="box"/>
+  <text x="63" y="297" class="head blue">A* 路径给出各段目标</text>
+  <text x="63" y="326" class="body">初始占用投影到地面 → 沿规划路径取目标点。</text>
+  <path d="M253 354V374" class="nav"/>
+  <rect x="47" y="378" width="414" height="146" rx="8" class="box"/>
+  <text x="63" y="408" class="head blue">角色附近的障碍发生了什么变化？</text>
+  <text x="63" y="439" class="body">在骨盆周围按身体朝向采样 32³ 个占用体素。</text>
+  <text x="63" y="469" class="body">编码局部场景，求相邻帧的场景特征差。</text>
+  <text x="63" y="498" class="note">合并当前位置、文字、分段目标与局部场景信息。</text>
+  <path d="M253 525V545" class="nav"/>
+  <rect x="47" y="549" width="414" height="96" rx="8" fill="#e2eef4" stroke="#95b4c3"/>
+  <text x="63" y="583" class="head blue">逐步预测下一航点及其置信度</text>
+  <text x="63" y="615" class="body">各步航点组成段内轨迹，再交给控制器。</text>
+
+  <rect x="498" y="213" width="460" height="451" rx="12" class="panel" fill="#f0f6f3" stroke="#b0c9bf"/>
+  <text x="517" y="249" class="section teal">记忆 · 从哪种动作开始去噪？</text>
+  <rect x="515" y="267" width="426" height="86" rx="8" class="box"/>
+  <text x="531" y="297" class="head teal">训练时写入带噪动作</text>
+  <text x="531" y="326" class="body">以动词为键，保留带噪片段、文字与局部场景。</text>
+  <path d="M728 354V374" class="mem"/>
+  <rect x="515" y="378" width="426" height="146" rx="8" class="box"/>
+  <text x="531" y="408" class="head teal">推理时按三个层次查找</text>
+  <text x="531" y="439" class="body">① 匹配动词，例如“走”。</text>
+  <text x="531" y="469" class="body">② 文字筛选细节，例如“慢走”。</text>
+  <text x="531" y="498" class="body">③ 对照当前局部场景，选出相近的经验。</text>
+  <path d="M728 525V545" class="mem"/>
+  <rect x="515" y="549" width="426" height="96" rx="8" fill="#e1eee8" stroke="#91b7a3"/>
+  <text x="531" y="583" class="head teal">取出带噪片段，作为扩散初值</text>
+  <text x="531" y="615" class="body">若记忆库中没有该动词，则抽取高斯噪声。</text>
+
+  <path d="M253 664V692" class="nav"/><path d="M728 664V692" class="mem"/>
+  <rect x="30" y="697" width="928" height="223" rx="12" class="panel" fill="#fff8ed" stroke="#ccba98"/>
+  <text x="50" y="734" class="section ochre">控制器 · 在当前条件下生成这一段运动</text>
+  <rect x="47" y="752" width="433" height="146" rx="8" class="box"/>
+  <text x="63" y="785" class="head ochre">文字任务决定四类条件的权重</text>
+  <text x="63" y="817" class="body">场景、轨迹、文字、目标各乘一个权重。</text>
+  <text x="63" y="846" class="body">轨迹条件还乘各航点的置信度。</text>
+  <text x="63" y="875" class="note">加权条件合并为 Transformer 的条件词元。</text>
+  <path d="M481 825H512" class="flow"/>
+  <rect x="516" y="752" width="425" height="146" rx="8" class="box"/>
+  <text x="532" y="785" class="head ochre">在动作空间反复去噪</text>
+  <text x="532" y="817" class="body">接收初始噪声、加权条件与上一段末两帧。</text>
+  <text x="532" y="846" class="body">输出本段 48 帧的三维关节位置。</text>
+  <text x="532" y="875" class="note">各段关节序列可拟合为 SMPL-X 人体网格。</text>
+
+  <path d="M728 920V947" class="flow"/>
+  <rect x="30" y="952" width="928" height="121" rx="11" fill="#f5f8f9" stroke="#c7d4d8"/>
+  <text x="50" y="991" class="head">进入下一段</text>
+  <text x="50" y="1024" class="body">沿用末两帧作为动作历史，读取新的局部占用与分段目标，再次导航、检索和生成。</text>
+  <text x="50" y="1052" class="note">所有片段依次拼接，得到完整的人体运动。</text>
+  <path d="M958 1009H978V145H960" fill="none" stroke="#82969b" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" marker-end="url(#blueArrow)"/>
+</svg>

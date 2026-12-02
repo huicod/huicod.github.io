@@ -871,6 +871,20 @@
       "streaming"
     ]
   },
+  "dyn-hsi-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion",
+      "retrieval"
+    ],
+    "controls": [
+      "space",
+      "interaction"
+    ]
+  },
   "dynacontalk-paper-notes": {
     "topics": [
       "gesture",
