@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1110" viewBox="0 0 960 1110" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">MotionDuet 如何把视频用作生成条件与训练监督</title>
+  <desc id="desc">先把 HumanML3D 动作渲染为四视角视频，微调 VideoMAEv2 后冻结提取视觉特征。训练中，视频特征和结合文本、扩散步的动作特征进入 DUET；DASH 另比较去噪器中间层与同时间段的视频特征。推理时从噪声开始，文本模式将视频特征置零；提供参考视频时编码参考视频。共享权重的去噪器分别使用完整和扰动的条件产生两次预测，用固定系数外推，反复去噪后由 VAE 解码为动作。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#20373c}
+      .title{font-size:29px;font-weight:700}.head{font-size:22px;font-weight:700}.sub{font-size:19px;font-weight:700}
+      .body{font-size:18px}.fine{font-size:16px;fill:#4a6268}.blue{fill:#245e79}.green{fill:#23664e}.umber{fill:#85592c}
+      .pipe,.branch,.target{fill:none;stroke:#486976;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .pipe{marker-end:url(#arrow)}.target{stroke:#986a3e;stroke-dasharray:5 5;marker-end:url(#targetArrow)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#486976"/></marker>
+    <marker id="targetArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#986a3e"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="1108" rx="16" fill="white" stroke="#c4d3d8"/>
+  <text x="32" y="47" class="title">MotionDuet · 视频怎样参与三维动作生成？</text>
+  <text x="33" y="79" class="body">沿实线读生成条件，沿棕色虚线读训练时的视频监督。</text>
+
+  <rect x="32" y="103" width="896" height="139" rx="12" fill="#f1f6f3" stroke="#a5c1b1"/>
+  <text x="52" y="137" class="head green">准备配对训练数据</text>
+  <text x="52" y="177" class="sub">HumanML3D 动作</text>
+  <text x="52" y="206" class="fine">同一段动作与文字描述</text>
+  <path d="M229 176h42" class="pipe"/>
+  <text x="293" y="177" class="sub">蒙皮、四视角渲染、筛选</text>
+  <text x="293" y="206" class="fine">产生与原动作对应的视频</text>
+  <path d="M534 176h43" class="pipe"/>
+  <text x="599" y="177" class="sub">微调 VideoMAEv2</text>
+  <text x="599" y="206" class="fine">随后冻结编码器，提取视频特征</text>
+
+  <text x="32" y="284" class="head">训练生成器</text>
+  <rect x="32" y="304" width="413" height="102" rx="10" fill="#edf6f0" stroke="#9fbdac"/>
+  <text x="52" y="337" class="sub green">视觉流 V</text>
+  <text x="52" y="368" class="body">配对视频 → 冻结的视频编码器</text>
+  <text x="52" y="391" class="fine">保留视频中的时空特征序列</text>
+  <rect x="477" y="304" width="451" height="102" rx="10" fill="#edf5fa" stroke="#9ebcce"/>
+  <text x="497" y="337" class="sub blue">动作与文本流</text>
+  <text x="497" y="368" class="body">带噪动作潜变量、扩散步 t、CLIP 文本</text>
+  <text x="497" y="391" class="fine">去噪 Transformer 提供中间动作特征</text>
+  <path d="M238 406v17h462v-17" class="branch"/>
+  <circle cx="238" cy="423" r="3.7" fill="#486976"/><circle cx="700" cy="423" r="3.7" fill="#486976"/>
+  <path d="M238 423v26" class="pipe"/><path d="M700 423v26" class="target"/>
+
+  <rect x="32" y="453" width="413" height="196" rx="10" fill="#f1f6fa" stroke="#95b6c8"/>
+  <text x="52" y="486" class="sub blue">DUET · 条件融合</text>
+  <text x="52" y="519" class="body">两流投影后构造联合特征。</text>
+  <text x="52" y="550" class="body">DMM 依特征距离构造二值掩码，</text>
+  <text x="52" y="576" class="body">选择的特征再与联合特征拼接。</text>
+  <text x="52" y="612" class="fine">并行分支：时间 FFT / IFFT、卷积、残差。</text>
+  <text x="52" y="636" class="fine">融合输出 H 参与后续去噪。</text>
+  <rect x="477" y="453" width="451" height="196" rx="10" fill="#fbf5ed" stroke="#c5aa8a"/>
+  <text x="497" y="486" class="sub umber">DASH · 训练时对齐特征</text>
+  <text x="497" y="519" class="body">取去噪器第 d 层的动作 token 与 V。</text>
+  <text x="497" y="550" class="body">同段对齐：比较同一时间段的成对特征。</text>
+  <text x="497" y="583" class="body">结构对齐：比较两种模态各自的</text>
+  <text x="497" y="609" class="body">token 两两余弦相似度。</text>
+  <text x="497" y="636" class="fine">两项都用容差，只惩罚超出阈值的偏差。</text>
+  <path d="M238 649v21" class="pipe"/><path d="M700 649v21" class="target"/>
+  <rect x="32" y="674" width="896" height="60" rx="9" fill="#f3f6f6" stroke="#bccdd0"/>
+  <text x="52" y="711" class="sub">训练目标</text>
+  <text x="165" y="711" class="body">扩散预测与训练目标的均方误差</text>
+  <text x="469" y="711" class="sub">＋</text>
+  <text x="508" y="711" class="body">λ × DASH 特征对齐损失</text>
+
+  <line x1="32" y1="765" x2="928" y2="765" stroke="#c4d3d8"/>
+  <text x="32" y="807" class="head">推理：从随机动作噪声开始</text>
+  <rect x="32" y="826" width="896" height="75" rx="9" fill="#f0f6f3" stroke="#abc4b5"/>
+  <text x="52" y="856" class="sub green">有参考视频</text><text x="171" y="856" class="body">编码视频得到 V，配合文本条件。</text>
+  <text x="52" y="882" class="sub green">仅输入文字</text><text x="171" y="882" class="body">保留 CLIP 文本条件，令视频特征 V = 0。</text>
+  <path d="M480 901v20" class="pipe"/>
+  <rect x="32" y="925" width="896" height="84" rx="9" fill="#edf5fa" stroke="#a0bbcd"/>
+  <text x="52" y="956" class="sub blue">每个去噪步 · Auto Guidance</text>
+  <text x="52" y="987" class="body">同一去噪器用完整 H 与扰动后的 H 分别预测，再用 强 + ω ×（强 − 弱）更新。</text>
+  <path d="M480 1009v20" class="pipe"/>
+  <rect x="32" y="1033" width="896" height="52" rx="9" fill="#f2f5f6" stroke="#bccdd0"/>
+  <text x="52" y="1066" class="sub">输出</text><text x="127" y="1066" class="body">最终动作潜变量 → 动作 VAE 解码器 → 连续三维人体动作序列</text>
+</svg>

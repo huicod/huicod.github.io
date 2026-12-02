@@ -2536,6 +2536,16 @@
     ],
     "controls": []
   },
+  "motionduet-paper-notes": {
+    "topics": [
+      "generation",
+      "video"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": []
+  },
   "motiongpt3-paper-notes": {
     "topics": [
       "multimodal",
