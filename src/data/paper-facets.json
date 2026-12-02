@@ -2084,6 +2084,20 @@
       "interaction"
     ]
   },
+  "mamm-paper-notes": {
+    "topics": [
+      "editing",
+      "character",
+      "dance"
+    ],
+    "methods": [
+      "retrieval"
+    ],
+    "controls": [
+      "time",
+      "space"
+    ]
+  },
   "mate-paper-notes": {
     "topics": [
       "understanding",

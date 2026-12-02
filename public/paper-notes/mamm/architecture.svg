@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1054" viewBox="0 0 960 1054" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">MAMM 如何用一条控制曲线重组一段已有动作</title>
+  <desc id="desc">给定源动作 X 与控制序列 Y，分别在各自的空间测量片段间距离。粗尺度先用两套距离结构初始化。在每个尺度，固定候选动作 X′，联立比较域内距离结构的 GW 项和比较候选与源动作片段的 W 项，求出软对应 T。固定 T 后加权混合源片段，对重叠帧取平均，更新 X′。重复并逐级提高时间分辨率，得到具有源动作骨架、长度随控制序列的动画。可选加入示例配对、硬关键帧或首尾循环约束。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203b46}
+      .title{font-size:30px;font-weight:700}.lead{font-size:18px;fill:#506771}.head{font-size:22px;font-weight:700}.subhead{font-size:19px;font-weight:700}
+      .body{font-size:18px}.fine{font-size:16px;fill:#47616a}.blue{fill:#1e5f7a}.green{fill:#246850}.brown{fill:#825726}
+      .flow,.loop,.guide{fill:none;stroke:#53717c;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.flow,.loop{marker-end:url(#arrow)}
+      .loop{stroke-dasharray:6 5}.divider{stroke:#c8d6d8;stroke-width:1.2}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#53717c"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="1052" rx="16" fill="#fff" stroke="#c9d5d8"/>
+  <text x="32" y="48" class="title">MAMM 怎样让已有动作跟随一条控制序列？</text>
+  <text x="32" y="81" class="lead">源动作提供可以重用的片段，控制序列提供时间结构。两条输入可以具有不同维数和长度。</text>
+
+  <g>
+    <rect x="32" y="110" width="435" height="134" rx="11" fill="#eef6fa" stroke="#9abacc"/>
+    <text x="52" y="148" class="head blue">源动作 X</text>
+    <text x="52" y="180" class="body">将骨骼动作切成逐帧滑动的重叠片段。</text>
+    <rect x="53" y="200" width="51" height="18" rx="3" fill="#c1dfec" stroke="#5991aa"/>
+    <rect x="73" y="206" width="51" height="18" rx="3" fill="#acd2e2" fill-opacity=".72" stroke="#5991aa"/>
+    <rect x="94" y="212" width="51" height="18" rx="3" fill="#9ac7d9" fill-opacity=".75" stroke="#5991aa"/>
+    <text x="162" y="221" class="fine">得到一组可供匹配的源片段</text>
+    <rect x="493" y="110" width="435" height="134" rx="11" fill="#edf6ef" stroke="#a0c0ad"/>
+    <text x="513" y="148" class="head green">控制序列 Y</text>
+    <text x="513" y="180" class="body">如二维草图、波形、标签、音频或另一段动作。</text>
+    <path d="M515 219C531 194 537 192 550 210S570 232 586 202S600 200 609 213" stroke="#568e72" stroke-width="3" fill="none"/>
+    <text x="628" y="221" class="fine">以相同方式在时间轴上取片段</text>
+  </g>
+  <path d="M247 244V259H713V244" class="guide"/>
+  <path d="M480 259V276" class="flow"/>
+  <rect x="32" y="279" width="896" height="65" rx="9" fill="#f3f5f5" stroke="#becdd0"/>
+  <text x="52" y="319" class="subhead">从粗到细</text>
+  <text x="174" y="319" class="body">粗尺度先用域内距离求初始匹配。下一尺度从上一尺度上采样的 X′ 开始。</text>
+  <path d="M480 344V369" class="flow"/>
+
+  <rect x="32" y="373" width="896" height="474" rx="12" fill="#f8fafb" stroke="#acbec6"/>
+  <text x="52" y="409" class="head">每个尺度交替更新软对应 T 与候选动作 X′</text>
+  <rect x="54" y="428" width="817" height="186" rx="10" fill="#fff" stroke="#c5d2d6"/>
+  <text x="73" y="460" class="subhead">固定 X′，提取候选片段，同时计算两项代价</text>
+  <line x1="463" y1="480" x2="463" y2="596" class="divider"/>
+  <text x="73" y="504" class="subhead green">GW 项 · 比较两组域内距离</text>
+  <text x="73" y="538" class="body">比较 Y 中两段的距离与 X 中两段的距离。</text>
+  <text x="73" y="568" class="body">控制侧相似的时刻，倾向匹配到</text>
+  <text x="73" y="593" class="body">源动作中也相似的片段。</text>
+  <text x="485" y="504" class="subhead blue">W 项 · 比较候选动作与源动作</text>
+  <text x="485" y="538" class="body">在同一个动作空间中测量 X′ 与 X</text>
+  <text x="485" y="568" class="body">的片段距离，鼓励候选片段接近</text>
+  <text x="485" y="593" class="body">它从源动作中选取的内容。</text>
+  <path d="M462 614V632" class="flow"/>
+  <rect x="54" y="635" width="817" height="86" rx="9" fill="#edf1f7" stroke="#a9b9d0"/>
+  <text x="74" y="670" class="subhead">求软对应 T</text>
+  <text x="242" y="667" class="body">每一行是控制时间轴上的一个片段，每一列是源片段。</text>
+  <text x="242" y="696" class="fine">每行分配总量固定。列总量只受软约束，源片段可被重复使用。</text>
+  <path d="M462 721V739" class="flow"/>
+  <rect x="54" y="742" width="817" height="82" rx="9" fill="#eaf4f0" stroke="#a0bdaf"/>
+  <text x="74" y="777" class="subhead green">固定 T，更新 X′</text>
+  <text x="261" y="774" class="body">按每一行的权重混合源动作片段，在时间轴上铺开。</text>
+  <text x="261" y="802" class="fine">多个片段覆盖同一帧时取平均，形成下一轮的整段候选动作。</text>
+  <path d="M871 781H897V460H874" class="loop"/>
+
+  <path d="M480 847V870" class="flow"/>
+  <rect x="32" y="874" width="896" height="62" rx="9" fill="#e6f2ed" stroke="#a2bdae"/>
+  <text x="52" y="912" class="head green">输出 X′</text>
+  <text x="173" y="912" class="body">最后一个尺度的动作序列。它沿用源骨架，时长随控制时间轴变化。</text>
+  <line x1="32" y1="963" x2="928" y2="963" class="divider"/>
+  <text x="32" y="995" class="subhead brown">可选约束</text>
+  <text x="150" y="995" class="body">软关键帧用示例配对引导相似片段。硬关键帧在迭代中固定指定对应和姿态。</text>
+  <text x="150" y="1025" class="body">需要无缝循环时，在混合步骤把末段与首段的重叠部分一起处理。</text>
+</svg>
