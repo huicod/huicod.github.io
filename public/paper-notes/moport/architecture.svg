@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="996" viewBox="0 0 960 996" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">MoPort 如何把二维关节接入动作语言模型</title>
+  <desc id="desc">训练时从同一段三维动作独立采样两个视角，通过共享的二维接口编码。成对视角对齐使两路连续表示互相靠近，并学习冻结的三维教师提供的连续表示和原生码本编号。接口内部预测相机旋转，一路将关节射线转到共同参考系，一路调制二维编码器。推理只需单视角关节轨迹和相机内参，接口的连续表示经原生码本量化后，由预训练动作语言模型生成描述。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#243941}
+      .title{font-size:30px;font-weight:700}.lead{font-size:18px;fill:#52646b}
+      .section{font-size:22px;font-weight:700}.node{font-size:18px;font-weight:700}.detail{font-size:16px}.hint{font-size:16px;fill:#586973}
+      .blue{fill:#235f77}.green{fill:#27644f}.brown{fill:#865c32}
+      .box{stroke:#bacbd1;fill:#fff}.train{stroke:#97bfaa;fill:#eff7f1}.fixed{stroke:#acc2ce;fill:#eef4f8}
+      .flow,.line,.target{fill:none;stroke:#586e78;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .flow{marker-end:url(#arrow)}.target{stroke:#966938;stroke-dasharray:5 5;marker-end:url(#supervise)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#586e78"/></marker>
+    <marker id="supervise" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#966938"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="994" rx="16" fill="#fff" stroke="#c3d0d6"/>
+  <text x="32" y="47" class="title">MoPort · 单目二维关节怎样变成模型熟悉的动作 token？</text>
+  <text x="33" y="77" class="lead">训练用两个视角对齐同一段动作。部署时，一个视角就能接入原有语言模型。</text>
+
+  <rect x="24" y="100" width="912" height="327" rx="13" fill="#f8fafb" stroke="#c2d1d7"/>
+  <text x="45" y="137" class="section blue">训练　从同一段三维动作取得两个视角和一份教师目标</text>
+  <rect x="46" y="206" width="130" height="72" rx="9" class="box"/>
+  <text x="111" y="237" text-anchor="middle" class="node">三维动捕序列</text>
+  <text x="111" y="262" text-anchor="middle" class="detail">同一段动作 X</text>
+  <path d="M176 242H193V192H215" class="flow"/>
+  <path d="M193 242V263H215" class="flow"/>
+  <rect x="217" y="162" width="153" height="59" rx="9" class="box"/>
+  <rect x="217" y="234" width="153" height="59" rx="9" class="box"/>
+  <text x="293" y="198" text-anchor="middle" class="node">相机 A 的投影</text>
+  <text x="293" y="270" text-anchor="middle" class="node">相机 B 的投影</text>
+  <path d="M370 192H397" class="flow"/>
+  <path d="M370 263H397" class="flow"/>
+  <rect x="399" y="162" width="181" height="59" rx="9" class="train"/>
+  <rect x="399" y="234" width="181" height="59" rx="9" class="train"/>
+  <text x="489" y="186" text-anchor="middle" class="node green">共享 MoPort</text>
+  <text x="489" y="209" text-anchor="middle" class="detail">视角 A 的连续表示</text>
+  <text x="489" y="259" text-anchor="middle" class="node green">共享 MoPort</text>
+  <text x="489" y="282" text-anchor="middle" class="detail">视角 B 的连续表示</text>
+  <path d="M580 192H618" class="flow"/>
+  <path d="M580 263H618" class="flow"/>
+  <rect x="620" y="162" width="288" height="131" rx="9" fill="#fff9f1" stroke="#d8b98e"/>
+  <text x="638" y="191" class="node brown">成对视角对齐（PVA）</text>
+  <text x="638" y="219" class="detail">两路表示分别贴近教师表示</text>
+  <text x="638" y="245" class="detail">两路均预测教师的码本编号</text>
+  <text x="638" y="271" class="detail">再拉近两路连续表示</text>
+  <path d="M111 278V349H215" class="flow"/>
+  <rect x="217" y="318" width="207" height="63" rx="9" class="fixed"/>
+  <text x="320" y="345" text-anchor="middle" class="node blue">冻结的三维编码器</text>
+  <text x="320" y="368" text-anchor="middle" class="detail">与原生码本一起提供目标</text>
+  <path d="M424 349H454" class="flow"/>
+  <rect x="456" y="318" width="231" height="63" rx="9" class="fixed"/>
+  <text x="572" y="345" text-anchor="middle" class="node blue">同一份教师目标</text>
+  <text x="572" y="368" text-anchor="middle" class="detail">量化前表示 ＋ 离散 token</text>
+  <path d="M687 349H765V296" class="target"/>
+  <text x="46" y="407" class="hint">两台相机独立采样。它们的真实旋转只作为训练标签，监督下方的相机预测头。</text>
+
+  <rect x="24" y="447" width="912" height="320" rx="13" fill="#f5faf7" stroke="#abc7b8"/>
+  <text x="45" y="483" class="section green">共享接口内部　相机调制编码（CME）</text>
+  <text x="46" y="512" class="hint">相机头、射线特征映射、FiLM 和二维编码器共同学习。两路视角分别经过同一套计算。</text>
+  <rect x="46" y="542" width="170" height="66" rx="9" class="box"/>
+  <text x="131" y="569" text-anchor="middle" class="node">13 个二维关节</text>
+  <text x="131" y="592" text-anchor="middle" class="detail">＋ 已知相机内参 K</text>
+  <path d="M216 574H247" class="flow"/>
+  <rect x="249" y="542" width="169" height="66" rx="9" class="box"/>
+  <text x="334" y="569" text-anchor="middle" class="node">二维动作特征</text>
+  <text x="334" y="592" text-anchor="middle" class="detail">每帧 68 维</text>
+  <path d="M418 574H456" class="flow"/>
+  <rect x="458" y="542" width="174" height="66" rx="9" class="train"/>
+  <text x="545" y="569" text-anchor="middle" class="node green">相机预测头</text>
+  <text x="545" y="592" text-anchor="middle" class="detail">估计整段相机旋转</text>
+  <path d="M632 574H668" class="flow"/>
+  <rect x="670" y="542" width="238" height="66" rx="9" class="train"/>
+  <text x="789" y="569" text-anchor="middle" class="node green">旋转的六维表示 → MLP</text>
+  <text x="789" y="592" text-anchor="middle" class="detail">产生三处 FiLM 缩放与偏置</text>
+  <path d="M131 608V654" class="flow"/>
+  <rect x="46" y="656" width="170" height="76" rx="9" class="box"/>
+  <text x="131" y="688" text-anchor="middle" class="node">关节观测射线</text>
+  <text x="131" y="712" text-anchor="middle" class="detail">二维像素与内参决定</text>
+  <path d="M216 694H247" class="flow"/>
+  <path d="M545 608V629H416V654" class="flow"/>
+  <path d="M334 608V642H408Q416 629 424 642H653V654" fill="none" stroke="#f5faf7" stroke-width="6"/>
+  <path d="M334 608V642H408Q416 629 424 642H653V654" class="flow"/>
+  <rect x="249" y="656" width="319" height="76" rx="9" class="train"/>
+  <text x="408" y="688" text-anchor="middle" class="node green">把射线旋转到共同参考系</text>
+  <text x="408" y="712" text-anchor="middle" class="detail">聚合方向、髋部相对量与时差（117 维）</text>
+  <path d="M568 694H610" class="flow"/>
+  <path d="M789 608V654" class="flow"/>
+  <rect x="612" y="656" width="296" height="76" rx="9" class="train"/>
+  <text x="760" y="688" text-anchor="middle" class="node green">二维时序编码器</text>
+  <text x="760" y="712" text-anchor="middle" class="detail">叠加动作与射线特征，接受 FiLM 调制</text>
+
+  <rect x="24" y="787" width="912" height="184" rx="13" fill="#f5f8fb" stroke="#b4c9d6"/>
+  <text x="45" y="823" class="section blue">推理　单视角输入，复用原生码本和语言模型</text>
+  <text x="46" y="852" class="hint">视频可用 YOLOv8x 与 ViTPose-H 提取关节。给定内参 K，整段相机旋转由 MoPort 估计。</text>
+  <rect x="46" y="876" width="160" height="64" rx="9" class="box"/>
+  <text x="126" y="914" text-anchor="middle" class="node">二维关节轨迹</text>
+  <path d="M206 908H236" class="flow"/>
+  <rect x="238" y="876" width="188" height="64" rx="9" class="train"/>
+  <text x="332" y="903" text-anchor="middle" class="node green">训练好的 MoPort</text>
+  <text x="332" y="926" text-anchor="middle" class="detail">连续表示 S × 512</text>
+  <path d="M426 908H457" class="flow"/>
+  <rect x="459" y="876" width="184" height="64" rx="9" class="fixed"/>
+  <text x="551" y="903" text-anchor="middle" class="node blue">原生码本量化</text>
+  <text x="551" y="926" text-anchor="middle" class="detail">离散动作 token</text>
+  <path d="M643 908H675" class="flow"/>
+  <rect x="677" y="876" width="231" height="64" rx="9" class="fixed"/>
+  <text x="792" y="903" text-anchor="middle" class="node blue">预训练动作语言模型</text>
+  <text x="792" y="926" text-anchor="middle" class="detail">输出动作文字描述</text>
+</svg>
