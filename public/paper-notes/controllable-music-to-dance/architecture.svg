@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1180" viewBox="0 0 1000 1180" role="img" lang="zh-CN" aria-labelledby="title desc">
+  <title id="title">参考舞蹈怎样适应另一首音乐</title>
+  <desc id="desc">整段参考动作压缩为一个全局向量，在基础分支中缩放、平移解码器特征。恢复分支根据全局向量和遮挡后的目标时轴学习逐帧特征，与各解码块的输出相加。两路共享冻结的音乐条件扩散骨干与可训练 LoRA。训练时进行配对重建、跨音乐交换和循环重建。推理先在目标音乐下生成初稿，用参考动作的关键帧筛选初稿，再在相同音乐下细化。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#223945}
+      .title{font-size:30px;font-weight:700}.section{font-size:22px;font-weight:700}
+      .h{font-size:18px;font-weight:700}.p{font-size:16px}.s{font-size:15px;fill:#465f6c}
+      .blue{fill:#245d7b}.teal{fill:#1b665b}.amber{fill:#855120}
+      .panel{fill:#f7fafb;stroke:#b9ccd2}.box{fill:#fff;stroke:#afc0c7}
+      .global{fill:#edf4fa;stroke:#93b2c7}.local{fill:#ecf7f2;stroke:#92bcaf}.train{fill:#fff5e7;stroke:#cfac7e}
+      .panel,.box,.global,.local,.train{stroke-width:1.3}
+      .edge{fill:none;stroke:#577681;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#end)}
+    </style>
+    <marker id="end" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path fill="#577681" d="M0 0 9 5 0 10Z"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="1178" rx="16" fill="white" stroke="#bbccd2"/>
+  <text x="32" y="47" class="title">一段参考舞，如何跳在另一首音乐上？</text>
+  <text x="33" y="77" class="p">两种粒度的动作条件共用一个音乐扩散模型：基础分支给出整体动作倾向，恢复分支处理局部衔接。</text>
+
+  <rect x="24" y="101" width="952" height="399" rx="12" class="panel"/>
+  <text x="44" y="139" class="section blue">两路动作条件如何进入音乐生成器</text>
+  <text x="49" y="174" class="s">输入动作</text>
+  <text x="371" y="174" class="s">提取表示</text>
+  <text x="677" y="174" class="s">注入每个解码块的输出 h</text>
+
+  <rect x="46" y="186" width="282" height="86" rx="8" class="global"/>
+  <text x="61" y="214" class="h blue">整段参考舞 M</text>
+  <text x="61" y="240" class="p">逐帧嵌入，加入可学习的全局 token</text>
+  <path d="M330 228H351" class="edge"/>
+  <rect x="355" y="186" width="280" height="86" rx="8" class="global"/>
+  <text x="371" y="214" class="h blue">全局向量 zₚ</text>
+  <text x="371" y="240" class="p">编码整段，读出全局 token 的表示</text>
+  <path d="M637 228H658" class="edge"/>
+  <rect x="662" y="186" width="291" height="86" rx="8" class="global"/>
+  <text x="678" y="214" class="h blue">基础分支 · 对所有帧做仿射调制</text>
+  <text x="678" y="241" class="p">h ← (1 + scale) × h + shift</text>
+
+  <path d="M493 274V313" class="edge"/>
+  <text x="507" y="299" class="s blue">zₚ 调制 AdaLN</text>
+  <rect x="46" y="318" width="282" height="95" rx="8" class="local"/>
+  <text x="61" y="345" class="h teal">待恢复的动作序列</text>
+  <text x="61" y="371" class="p">训练：随机遮挡干净目标舞 X₀</text>
+  <text x="61" y="395" class="p">推理：选择性遮挡第一阶段的初稿</text>
+  <path d="M330 365H351" class="edge"/>
+  <rect x="355" y="318" width="280" height="95" rx="8" class="local"/>
+  <text x="371" y="345" class="h teal">逐帧恢复特征</text>
+  <text x="371" y="371" class="p">Masked Transformer 结合可见帧</text>
+  <text x="371" y="395" class="p">与全局向量，输出逐帧特征</text>
+  <path d="M637 365H658" class="edge"/>
+  <rect x="662" y="318" width="291" height="95" rx="8" class="local"/>
+  <text x="678" y="345" class="h teal">恢复分支 · 按帧相加</text>
+  <text x="678" y="372" class="p">h ← h + 对应帧的恢复特征</text>
+  <text x="678" y="395" class="s">每一帧都可获得不同的修正</text>
+
+  <rect x="46" y="434" width="907" height="48" rx="8" class="box"/>
+  <text x="61" y="464" class="p"><tspan font-weight="700">共享扩散骨干与 LoRA</tspan>　输入音乐 C、带噪动作 Xₜ 和时间步 t。骨干冻结，自注意力与交叉注意力使用 LoRA。</text>
+
+  <rect x="24" y="520" width="952" height="228" rx="12" class="panel"/>
+  <text x="44" y="556" class="section amber">训练 · 用两组配对乐舞练习换曲</text>
+  <text x="46" y="585" class="p">以 A 舞为例，B 舞也走一次对称流程。基础与恢复分支分别前向，联合训练。</text>
+  <rect x="46" y="605" width="277" height="118" rx="8" class="train"/>
+  <text x="61" y="634" class="h amber">原配对重建</text>
+  <text x="61" y="662" class="p">从 A 舞中截取参考片段，配 A 曲。</text>
+  <text x="61" y="689" class="p">用真实 A 舞监督两路输出。</text>
+  <path d="M325 666H349" class="edge"/>
+  <rect x="353" y="605" width="284" height="118" rx="8" class="train"/>
+  <text x="369" y="634" class="h amber">交换条件</text>
+  <text x="369" y="662" class="p">将 A 的动作参考与 B 曲组合。</text>
+  <text x="369" y="689" class="p">仅基础分支生成整段中间舞。</text>
+  <path d="M639 666H658" class="edge"/>
+  <rect x="662" y="605" width="291" height="118" rx="8" class="train"/>
+  <text x="678" y="634" class="h amber">循环重建</text>
+  <text x="678" y="662" class="p">以中间舞为新参考，重新配 A 曲。</text>
+  <text x="678" y="689" class="p">基础与恢复两路都与真实 A 舞比较。</text>
+
+  <rect x="24" y="769" width="952" height="378" rx="12" class="panel"/>
+  <text x="44" y="807" class="section teal">推理 · 两次生成使用同一首目标音乐</text>
+  <text x="46" y="837" class="p">论文的标准设置：参考舞 60 帧（2 秒），输出 150 帧（5 秒），均为 30 fps。</text>
+
+  <rect x="46" y="857" width="235" height="130" rx="8" class="global"/>
+  <text x="61" y="886" class="h blue">阶段一 · 生成初稿</text>
+  <text x="61" y="914" class="p">高斯噪声 + 目标音乐</text>
+  <text x="61" y="941" class="p">以 zₚ 调制基础分支</text>
+  <text x="61" y="966" class="p">扩散去噪 → 初稿全序列</text>
+  <path d="M283 922H306" class="edge"/>
+  <rect x="310" y="857" width="355" height="130" rx="8" class="box"/>
+  <text x="325" y="886" class="h">逐帧与参考关键帧比较</text>
+  <text x="325" y="914" class="p">参考动作加速度范数的局部峰值 → 关键帧</text>
+  <text x="325" y="941" class="p">对初稿每帧，取最近关键帧距离 d</text>
+  <text x="325" y="966" class="p">相似度 s = exp(−d / 2)</text>
+  <path d="M667 922H690" class="edge"/>
+  <rect x="694" y="857" width="259" height="130" rx="8" class="local"/>
+  <text x="710" y="886" class="h teal">阶段二 · 细化动作</text>
+  <text x="710" y="914" class="p">将低相似帧遮挡，保留其余帧</text>
+  <text x="710" y="941" class="p">以恢复分支 + 目标音乐去噪</text>
+  <text x="710" y="966" class="p">输出连续三维舞蹈</text>
+
+  <text x="47" y="1022" class="h">自适应遮挡示意</text>
+  <text x="47" y="1051" class="p">相似度大于 0.4，作为</text>
+  <text x="47" y="1077" class="p">已知帧；其余位置待恢复。</text>
+  <text x="47" y="1106" class="s">右侧为示意分数。</text>
+  <g font-size="16" text-anchor="middle">
+    <rect x="309" y="1027" width="140" height="73" rx="7" class="global"/>
+    <text x="379" y="1055" class="p blue">0.72</text><text x="379" y="1081" class="p blue">保留</text>
+    <rect x="459" y="1027" width="140" height="73" rx="7" class="local" stroke-dasharray="4 3"/>
+    <text x="529" y="1055" class="p teal">0.28</text><text x="529" y="1081" class="p teal">遮挡</text>
+    <rect x="609" y="1027" width="140" height="73" rx="7" class="global"/>
+    <text x="679" y="1055" class="p blue">0.60</text><text x="679" y="1081" class="p blue">保留</text>
+    <rect x="759" y="1027" width="140" height="73" rx="7" class="local" stroke-dasharray="4 3"/>
+    <text x="829" y="1055" class="p teal">0.35</text><text x="829" y="1081" class="p teal">遮挡</text>
+  </g>
+  <path d="M313 1117H896" class="edge"/>
+  <text x="907" y="1123" class="s">时间</text>
+  <text x="32" y="1168" class="s">依据 Liu 等，IEEE TVCG 2026，图 2–4 与式 (3)–(10) 绘制。</text>
+</svg>

@@ -389,6 +389,18 @@
       "streaming"
     ]
   },
+  "controllable-music-to-dance-paper-notes": {
+    "topics": [
+      "dance"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "style",
+      "time"
+    ]
+  },
   "coordspeaker-paper-notes": {
     "topics": [
       "gesture",
