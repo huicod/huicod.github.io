@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1080" viewBox="0 0 1000 1080" role="img" xml:lang="zh-CN" aria-labelledby="heading description">
+  <title id="heading">TaoAvatar · 动作参数怎样变成能实时显示的人物？</title>
+  <desc id="description">先用多视角拍摄为一位演员建立穿衣人体模板，把高斯绑定到三角面。训练时教师学习高斯的非刚性位移，学生把位移转到网格顶点，再学习补偿高斯的位置与颜色。在苹果头显的对话示例中，回复语音驱动表情系数，动作库提供身体动作；动画以每秒二十次更新，双目图像插值渲染到每秒九十帧。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253d46}
+      .title{font-size:30px;font-weight:700}.section{font-size:22px;font-weight:700}.head{font-size:18px;font-weight:700}
+      .body{font-size:16px}.note{font-size:15px;fill:#46626d}.small{font-size:14px;fill:#49656d}
+      .teal{fill:#21675a}.blue{fill:#2a607e}.ochre{fill:#815821}
+      .panel{fill:#f5f8f9;stroke:#bdced3}.box{fill:#fff;stroke:#a8bfc6}
+      .model{fill:#ecf4f8;stroke:#91b5c7}.asset{fill:#edf6f2;stroke:#91b6a6}.train{fill:#fff6e8;stroke:#cfb48b}
+      .panel,.box,.model,.asset,.train{stroke-width:1.35}
+      .line,.arrow{fill:none;stroke:#5b7882;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .arrow{marker-end:url(#tip)}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8.8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5 0 10Z" fill="#5b7882"/></marker>
+    <g id="tri">
+      <path d="M3 29L50 3 65 33 3 29M50 3L38 30" fill="#e3edf0" stroke="#769398" stroke-width="1.4"/>
+      <circle cx="3" cy="29" r="2.6" fill="#54747d"/><circle cx="50" cy="3" r="2.6" fill="#54747d"/><circle cx="65" cy="33" r="2.6" fill="#54747d"/>
+      <ellipse cx="26" cy="24" rx="6" ry="2.8" fill="#b88455" transform="rotate(-12 26 24)"/><ellipse cx="43" cy="17" rx="5.8" ry="3.1" fill="#997055" transform="rotate(20 43 17)"/><ellipse cx="54" cy="25" rx="5" ry="3.3" fill="#bd8c65"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="998" height="1078" rx="16" fill="#fff" stroke="#bdcdd2"/>
+  <text x="32" y="47" class="title">TaoAvatar · 动作参数怎样变成能实时显示的人物？</text>
+  <text x="33" y="79" class="body">先重建一位演员的外观，把耗时的形变计算蒸馏到轻量模型，再由实时动作参数驱动。</text>
+
+  <rect x="24" y="100" width="952" height="224" rx="12" class="panel"/>
+  <text x="44" y="136" class="section blue">建立人物资产</text>
+  <rect x="46" y="155" width="241" height="142" rx="8" class="box"/>
+  <text x="61" y="185" class="head">同步多视角 RGB</text>
+  <text x="61" y="215" class="body">每帧配准 SMPL-X。</text>
+  <text x="61" y="242" class="body">选接近 T 姿态的参考帧，</text>
+  <text x="61" y="269" class="body">用 NeuS2 重建表面几何。</text>
+  <path class="arrow" d="M288 224H314"/>
+  <rect x="322" y="155" width="292" height="142" rx="8" class="asset"/>
+  <text x="338" y="185" class="head teal">穿衣人体模板 SMPLX++</text>
+  <text x="338" y="215" class="body">为头发、衣物和鞋转移蒙皮权重；</text>
+  <text x="338" y="242" class="body">逆蒙皮至标准 T 姿态，</text>
+  <text x="338" y="269" class="body">与可驱动的人体网格合并。</text>
+  <path class="arrow" d="M615 224H641"/>
+  <rect x="649" y="155" width="304" height="142" rx="8" class="asset"/>
+  <text x="665" y="185" class="head teal">在网格三角面上绑定高斯</text>
+  <use href="#tri" x="665" y="208"/>
+  <text x="744" y="224" class="body">面内位置＋法向偏移</text>
+  <text x="744" y="251" class="body">定义高斯位置。</text>
+  <text x="665" y="278" class="note">网格承载形状，高斯承载外观。</text>
+
+  <rect x="24" y="341" width="952" height="337" rx="12" class="panel"/>
+  <text x="44" y="377" class="section blue">离线训练 · 把高斯的动态细节移交给网格，再补回局部外观</text>
+  <rect x="46" y="398" width="274" height="193" rx="8" class="train"/>
+  <text x="61" y="428" class="head ochre">教师 · StyleUNet</text>
+  <text x="61" y="459" class="body">输入正背面的姿态位置图、</text>
+  <text x="61" y="486" class="body">语义分区和观察方向。</text>
+  <text x="61" y="521" class="body">输出高斯的非刚性位移图</text>
+  <text x="61" y="548" class="body">及其他属性残差，用多视角</text>
+  <text x="61" y="575" class="body">图像与法线监督训练。</text>
+  <path class="arrow" d="M321 491H346"/>
+  <rect x="354" y="398" width="290" height="193" rx="8" class="model"/>
+  <text x="369" y="428" class="head blue">学生 · 网格顶点 MLP</text>
+  <text x="369" y="459" class="body">顶点位置、姿态 θ 和帧嵌入 zₜ</text>
+  <text x="369" y="486" class="body">共同预测网格顶点位移。</text>
+  <text x="369" y="521" class="body">把位移投影到正背面，</text>
+  <text x="369" y="548" class="body">对齐教师的高斯位移图。</text>
+  <text x="369" y="575" class="note">衣物顶点叠加专属的位移分量。</text>
+  <path class="arrow" d="M645 491H669"/>
+  <rect x="677" y="398" width="276" height="193" rx="8" class="asset"/>
+  <text x="692" y="428" class="head teal">补偿 · 高斯位置与颜色</text>
+  <text x="692" y="459" class="body">表情 ε → 头部系数</text>
+  <text x="692" y="486" class="body">姿态 θ → 身体系数</text>
+  <text x="692" y="521" class="body">拼接系数，线性组合两套基：</text>
+  <text x="692" y="548" class="body">位置基 U 修正局部几何；</text>
+  <text x="692" y="575" class="body">颜色基 C 补偿外观变化。</text>
+  <text x="46" y="625" class="body">蒸馏时还对齐教师渲染结果和语义图；最后冻结学生网格网络，用训练图像微调高斯补偿。</text>
+  <text x="46" y="651" class="note">得到该人物的网格、高斯、轻量网络与补偿基，供下方的端侧流程使用。</text>
+
+  <rect x="24" y="695" width="952" height="353" rx="12" class="panel"/>
+  <text x="44" y="731" class="section teal">在线运行 · Apple Vision Pro 对话示例</text>
+  <rect x="46" y="754" width="267" height="73" rx="8" class="box"/>
+  <text x="62" y="782" class="head">语音回复 → 面部系数</text>
+  <text x="62" y="809" class="note">ASR → LLM → TTS → Audio2BS</text>
+  <rect x="46" y="843" width="267" height="73" rx="8" class="box"/>
+  <text x="62" y="871" class="head">身体动作库 → 动作序列</text>
+  <text x="62" y="898" class="note">取出回复时使用的身体动作。</text>
+  <path class="line" d="M314 790H328V879H314"/>
+  <path class="arrow" d="M328 834H349"/>
+  <rect x="357" y="754" width="271" height="162" rx="8" class="model"/>
+  <text x="372" y="786" class="head blue">每次动画更新</text>
+  <text x="372" y="819" class="body">表情和姿态驱动 SMPLX++；</text>
+  <text x="372" y="846" class="body">MLP 修正顶点，高斯随父面</text>
+  <text x="372" y="873" class="body">运动并叠加位置、颜色补偿。</text>
+  <text x="372" y="900" class="note">实时驱动固定使用首帧嵌入 z₀。</text>
+  <path class="arrow" d="M629 834H651"/>
+  <rect x="659" y="754" width="294" height="162" rx="8" class="asset"/>
+  <text x="675" y="786" class="head teal">按双目视点渲染 3DGS</text>
+  <text x="675" y="819" class="body">更新各高斯的世界坐标，</text>
+  <text x="675" y="846" class="body">按视点投影并混合颜色。</text>
+  <text x="675" y="880" class="body">左右眼得到各自视角下的</text>
+  <text x="675" y="905" class="body">人物图像。</text>
+  <rect x="46" y="937" width="907" height="83" rx="8" fill="#fff" stroke="#a8bfc6"/>
+  <text x="64" y="971" class="head teal">20 次/秒更新动画</text>
+  <path class="arrow" d="M255 964H290"/>
+  <text x="306" y="971" class="body">异步插值</text>
+  <path class="arrow" d="M386 964H421"/>
+  <text x="438" y="971" class="head teal">90 帧/秒双目显示</text>
+  <text x="64" y="999" class="note">动画推理和渲染异步运行。90 FPS 描述头显的显示帧率，对话系统的响应耗时需单独测量。</text>
+  <text x="33" y="1068" class="small">依据 TaoAvatar 图 2、附录 A 图 7、10、13 与部署说明重绘。</text>
+</svg>

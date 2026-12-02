@@ -4033,6 +4033,17 @@
     ],
     "controls": []
   },
+  "taoavatar-paper-notes": {
+    "topics": [
+      "character",
+      "video"
+    ],
+    "methods": [],
+    "controls": [
+      "parts",
+      "streaming"
+    ]
+  },
   "tcam-paper-notes": {
     "topics": [
       "video",
