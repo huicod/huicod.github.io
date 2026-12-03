@@ -4000,6 +4000,21 @@
       "streaming"
     ]
   },
+  "syncmos-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion",
+      "language"
+    ],
+    "controls": [
+      "interaction",
+      "time",
+      "space"
+    ]
+  },
   "synergest-paper-notes": {
     "topics": [
       "gesture",

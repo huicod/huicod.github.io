@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1105" viewBox="0 0 960 1105" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">SyncMos · 多人传瓶时，如何把递与接调到同一时刻</title>
+  <desc id="desc">事件规划器把叙事拆成单角色事件及其顺序或并行关系。空间推理器给出双方站位和共享手部目标。每位角色复用单人 LINGO 模型得到粗动作和采样缓存。样条时间扭曲先生成目标姿态序列，再从缓存恢复、加噪并用扩散后验采样细化，最终拼接各自的三维动作。</desc>
+  <defs>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="7.2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8z" fill="#48606b"/>
+    </marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#233842}
+      .title{font-size:31px;font-weight:700}.intro{font-size:17px;fill:#445a63}
+      .section{font-size:22px;font-weight:700}.head{font-size:19px;font-weight:700}
+      .body{font-size:17px}.fine{font-size:15px;fill:#3d545e}
+      .blue{fill:#275d78}.green{fill:#226353}.warm{fill:#81572b}
+      .panel{stroke-width:1.2}.node{fill:white;stroke:#b2c4cb;stroke-width:1.25}
+      .line,.arrow,.reuse{fill:none;stroke:#48606b;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+      .arrow,.reuse{marker-end:url(#head)}.reuse{stroke-dasharray:5 4}
+    </style>
+  </defs>
+  <rect width="960" height="1105" rx="16" fill="#fcfbf8"/>
+  <text x="34" y="45" class="title">SyncMos · 多人传瓶时，怎样对齐递与接？</text>
+  <text x="35" y="76" class="intro">先写出谁在何处做什么，再根据各自生成的动作调整交接时刻。</text>
+
+  <g aria-label="高层规划">
+    <rect x="22" y="99" width="916" height="252" rx="13" fill="#edf4f8" stroke="#c4d8e3" class="panel"/>
+    <text x="43" y="133" class="section blue">场景与叙事 → 有依赖关系的事件和空间目标</text>
+    <rect x="44" y="152" width="234" height="68" rx="8" class="node"/>
+    <text x="58" y="178" class="head">叙事指令、场景描述</text>
+    <text x="58" y="204" class="body">角色、物体、可用动作</text>
+    <path d="M278 186H310" class="arrow"/>
+    <rect x="312" y="152" width="272" height="68" rx="8" class="node"/>
+    <text x="326" y="178" class="head blue">故事规划器（LLM）</text>
+    <text x="326" y="204" class="body">列单人事件、标顺序与并行</text>
+    <path d="M584 186H617" class="arrow"/>
+    <rect x="620" y="152" width="292" height="68" rx="8" class="node"/>
+    <text x="635" y="178" class="head">事件图 G</text>
+    <text x="635" y="204" class="body">A 先拿瓶，A 递与 B 接并行</text>
+    <path d="M765 220V235H449V248" class="arrow"/>
+
+    <rect x="44" y="250" width="234" height="75" rx="8" class="node"/>
+    <text x="58" y="278" class="head">三维场景 → 俯视网格</text>
+    <text x="58" y="305" class="body">物体投影与可行走位置</text>
+    <path d="M278 288H310" class="arrow"/>
+    <rect x="312" y="250" width="272" height="75" rx="8" class="node"/>
+    <text x="326" y="278" class="head blue">俯视空间推理器</text>
+    <text x="326" y="305" class="body">按事件与网格安排站位和目标</text>
+    <path d="M584 288H617" class="arrow"/>
+    <rect x="620" y="250" width="292" height="75" rx="8" class="node"/>
+    <text x="635" y="278" class="head">各自的动作、骨盆与手部目标</text>
+    <text x="635" y="305" class="body">两人站在共享交接点的两侧</text>
+  </g>
+  <g aria-label="为每位角色生成初步序列">
+    <rect x="22" y="373" width="916" height="234" rx="13" fill="#edf5f1" stroke="#bfd7cb" class="panel"/>
+    <path d="M765 325V360H903V424" class="arrow"/>
+    <text x="43" y="407" class="section green">每个角色分别做第一次采样</text>
+    <rect x="44" y="426" width="382" height="72" rx="8" class="node"/>
+    <text x="60" y="455" class="head">上一段末两帧作为本段起姿</text>
+    <text x="60" y="482" class="body">其余帧从噪声开始，按片段自回归</text>
+    <path d="M426 461H467" class="arrow"/>
+    <rect x="469" y="426" width="443" height="72" rx="8" class="node"/>
+    <text x="485" y="455" class="head green">预训练单人模型 LINGO</text>
+    <text x="485" y="482" class="body">按相对目标、场景体素、动作文本与时序条件去噪</text>
+    <path d="M686 498V515" class="line"/>
+    <path d="M686 515H234V532" class="arrow"/>
+    <path d="M686 515V532" class="arrow"/>
+    <rect x="44" y="534" width="382" height="52" rx="8" class="node"/>
+    <text x="60" y="567" class="head">拼接各段预测的干净姿态 → 粗动作 D</text>
+    <rect x="469" y="534" width="443" height="52" rx="8" class="node"/>
+    <text x="485" y="567" class="head">缓存 B · 记录中途的含噪状态、步数与条件</text>
+  </g>
+
+  <g aria-label="扭曲参考时间轴并在反向扩散中细化">
+    <rect x="22" y="630" width="916" height="407" rx="13" fill="#faf3e8" stroke="#e0cfae" class="panel"/>
+    <text x="43" y="667" class="section warm">第二次采样 · 调整交接时刻</text>
+    <path d="M403 586V726" class="arrow"/>
+    <path d="M881 586V726" class="reuse"/>
+    <text x="44" y="704" class="fine">双人递交时，各找一帧手腕离目标最近的姿态。</text>
+    <text x="460" y="704" class="fine">取两帧编号的整数均值，再限定于双方序列范围内。</text>
+    <g transform="translate(0 37)">
+    <rect x="44" y="691" width="382" height="100" rx="8" class="node"/>
+    <text x="60" y="721" class="head warm">样条时间扭曲</text>
+    <text x="60" y="750" class="body">输入粗动作 D、事件帧 ℓ、偏移量 δ</text>
+    <text x="60" y="776" class="body">把 ℓ 移向目标时刻，保持总时长</text>
+    <rect x="469" y="691" width="443" height="100" rx="8" class="node"/>
+    <text x="485" y="721" class="head warm">取回每个片段的中间状态</text>
+    <text x="485" y="750" class="body">从 B 读出该段含噪动作及原条件</text>
+    <text x="485" y="776" class="body">再加适量噪声，作为第二次采样的起点</text>
+    <path d="M232 791V841" class="arrow"/>
+    <text x="245" y="824" class="fine">重定时后的参考姿态序列 y</text>
+    <path d="M687 791V841" class="arrow"/>
+    <text x="700" y="824" class="fine">恢复后的采样状态</text>
+    <rect x="44" y="843" width="868" height="62" rx="8" fill="#fffdf8" stroke="#bd9c72" stroke-width="1.4"/>
+    <text x="61" y="869" class="head warm">扩散后验采样（DPS）</text>
+    <text x="61" y="893" class="body">每一步用当前预测姿态与 y 的平方误差梯度修正去噪方向，沿用原单人模型。</text>
+    <path d="M482 905V923" class="arrow"/>
+    <rect x="44" y="925" width="868" height="54" rx="8" class="node"/>
+    <text x="61" y="959" class="head">逐段拼接 → 每人的连续三维动作</text>
+    <text x="455" y="959" class="body">在共享场景中检验交接帧差与双腕到目标的距离。</text>
+    </g>
+  </g>
+  <text x="35" y="1070" class="fine">实线传递条件与动作，虚线复用缓存。按原文图 2、4 和算法 1–2 重绘，双人同步帧取自作者公开实现。</text>
+</svg>
