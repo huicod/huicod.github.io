@@ -1311,6 +1311,15 @@
       "space"
     ]
   },
+  "gendance-paper-notes": {
+    "topics": [
+      "dance"
+    ],
+    "methods": [],
+    "controls": [
+      "style"
+    ]
+  },
   "genmm-paper-notes": {
     "topics": [
       "generation",
@@ -4451,6 +4460,20 @@
       "diffusion"
     ],
     "controls": []
+  },
+  "vimo-paper-notes": {
+    "topics": [
+      "dance",
+      "video",
+      "editing"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "style",
+      "time"
+    ]
   },
   "vimogen-paper-notes": {
     "topics": [

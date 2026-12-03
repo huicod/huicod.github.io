@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="904" viewBox="0 0 960 904" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">ViMo 怎样把参考录像变成新音乐的舞蹈风格</title>
+  <desc id="desc">上方展示视频输入的二维关节，以及从高斯噪声逐步生成三维动作的 ViMo。中间展示参考动作与原配乐配对，为预训练 EDGE 学习目标风格。下方展示适配后的模型使用新音乐生成舞蹈。虚线表示复用样本或已学参数。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#42566a"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#1c3348}
+      .heading{font-size:29px;font-weight:700}.section{font-size:23px;font-weight:700}.label{font-size:19px;font-weight:700}
+      .body{font-size:17px}.small{font-size:16px}.sub{fill:#445a6c}.purple{fill:#5a4177}.green{fill:#225d4f}
+      .section-bg{stroke-width:1.3}.cell{fill:#fff;stroke:#acbac4;stroke-width:1.4}
+      .wire,.wire-dash{fill:none;stroke:#42566a;stroke-width:2.1;marker-end:url(#arrow);stroke-linecap:round;stroke-linejoin:round}
+      .wire-dash{stroke-dasharray:5 5}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="960" height="904" rx="20" fill="#fbfaf8"/>
+  <text x="38" y="49" class="heading">ViMo ｜ 参考录像怎样影响新歌的编舞？</text>
+  <text x="38" y="81" class="body sub">两次生成的目标不同：先为录像生成三维动作，再为新歌生成同风格的另一段动作。</text>
+
+  <rect x="24" y="105" width="912" height="338" rx="15" fill="#eff5f8" stroke="#b4c8d3" class="section-bg"/>
+  <text x="46" y="145" class="section">视频 → 三维动作</text>
+  <text x="245" y="144" class="body sub">用 AIST++ 多视角二维投影与已知三维动作训练 ViMo</text>
+  <rect x="47" y="171" width="232" height="83" rx="8" class="cell"/>
+  <text x="64" y="203" class="label">单人参考录像</text>
+  <text x="64" y="232" class="body">5 秒片段，30 帧／秒</text>
+  <rect x="316" y="171" width="260" height="83" rx="8" class="cell"/>
+  <text x="334" y="203" class="label">AlphaPose 提取骨架</text>
+  <text x="334" y="232" class="body">17 个关节的 x、y、置信度</text>
+  <rect x="614" y="171" width="298" height="83" rx="8" class="cell"/>
+  <text x="633" y="203" class="label">二维时序条件 p</text>
+  <text x="633" y="232" class="body">Transformer 编码姿态序列</text>
+  <path class="wire" d="M280 213H310"/>
+  <path class="wire" d="M577 213H608"/>
+  <rect x="47" y="290" width="232" height="84" rx="8" class="cell"/>
+  <text x="65" y="321" class="label">从高斯噪声开始</text>
+  <text x="65" y="349" class="body">当前含噪动作 mₜ、步数 t</text>
+  <rect x="316" y="290" width="260" height="84" rx="8" fill="#deebf3" stroke="#8dabbf" stroke-width="1.5"/>
+  <text x="334" y="321" class="label">ViMo 动作去噪器</text>
+  <text x="334" y="349" class="body">自注意力、FiLM、交叉注意力</text>
+  <rect x="614" y="290" width="298" height="84" rx="8" class="cell"/>
+  <text x="632" y="321" class="label">三维动作 ｜ 150 × 151</text>
+  <text x="632" y="349" class="body">24 关节旋转、根位置、足接触</text>
+  <path class="wire" d="M280 332H310"/>
+  <path class="wire" d="M577 332H608"/>
+  <path class="wire" d="M760 255V271H447V284"/>
+  <text x="47" y="411" class="body sub">每步都预测干净动作，再更新当前样本。更换初始噪声可得到另一种合理的三维解释。</text>
+
+  <rect x="24" y="463" width="912" height="218" rx="15" fill="#f6f1f7" stroke="#cfbdd3" class="section-bg"/>
+  <text x="46" y="504" class="section purple">为一种新风格适配 EDGE</text>
+  <text x="343" y="503" class="body sub">示例：从两段奥运花滑录像中制作训练对</text>
+  <rect x="597" y="533" width="315" height="89" rx="8" class="cell"/>
+  <text x="616" y="566" class="label">花滑动作 + 录像原配乐</text>
+  <text x="616" y="596" class="body">切出相应的动作与音乐片段</text>
+  <rect x="47" y="533" width="505" height="89" rx="8" class="cell"/>
+  <text x="65" y="566" class="label">冻结原 EDGE，训练同结构分支 + 零卷积</text>
+  <text x="65" y="596" class="body">分支从预训练权重初始化，用小样本学习目标风格</text>
+  <path class="wire" d="M596 578H558"/>
+  <path class="wire-dash" d="M913 332H948V578H916"/>
+  <text x="47" y="651" class="body sub">参考舞姿通过训练改变了这套模型的参数；原 EDGE 保留已有的音乐到动作能力。</text>
+
+  <rect x="24" y="700" width="912" height="159" rx="15" fill="#eef5f0" stroke="#b8d1c3" class="section-bg"/>
+  <text x="46" y="740" class="section green">为新音乐编舞</text>
+  <text x="237" y="739" class="body sub">使用已经学好花滑风格的模型</text>
+  <rect x="47" y="761" width="216" height="66" rx="8" class="cell"/>
+  <text x="67" y="801" class="label">输入新的音乐</text>
+  <rect x="311" y="761" width="282" height="66" rx="8" class="cell"/>
+  <text x="334" y="801" class="label">适配后的 EDGE 扩散采样</text>
+  <rect x="642" y="761" width="270" height="66" rx="8" class="cell"/>
+  <text x="661" y="801" class="label">随新歌起舞的三维角色</text>
+  <path class="wire" d="M264 794H304"/>
+  <path class="wire" d="M594 794H635"/>
+  <path class="wire-dash" d="M488 623V632H923V750H458V756"/>
+  <text x="38" y="887" class="small sub">实线表示当前阶段的数据流，虚线表示跨阶段复用的动作或参数。依据原文图 2、4 与第 4.2 节绘制。</text>
+</svg>

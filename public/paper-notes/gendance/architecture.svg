@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="844" viewBox="0 0 900 844" role="img" aria-labelledby="t d" xml:lang="zh-CN">
+  <title id="t">GenDance 如何把参考舞用在另一首音乐上</title>
+  <desc id="d">参考舞的关节位移经运动编码、查询原型码本，得到一个窗口共享的风格向量。它广播给目标音乐的逐帧特征。以起始姿势开始，自回归 LSTM 根据上一帧姿势和当前风格化音乐生成新的二维骨架。底部列出训练监督。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#50666a"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:#203a3c}
+      .title{font-size:28px;font-weight:700}.section{font-size:20px;font-weight:700}
+      .head{font-size:18px;font-weight:700}.body{font-size:16px}.small{font-size:15px;fill:#486168}
+      .arrow{fill:none;stroke:#50666a;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#arrow)}
+      .box{fill:#fff;stroke:#94b5b2;stroke-width:1.1}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="898" height="842" rx="18" fill="#fafcfb" stroke="#d3dfdd"/>
+  <text x="32" y="48" class="title">GenDance · 让一段示范影响另一首歌的编舞</text>
+  <rect x="24" y="72" width="852" height="202" rx="12" fill="#e5f3ef"/>
+  <text x="44" y="106" class="section">参考舞蹈　从二维骨架读出这个窗口的风格</text>
+  <g class="box"><rect x="44" y="126" width="182" height="84" rx="9"/><rect x="261" y="126" width="181" height="84" rx="9"/><rect x="477" y="126" width="166" height="84" rx="9"/><rect x="676" y="126" width="180" height="84" rx="9"/></g>
+  <g text-anchor="middle"><text x="135" y="157" class="head">参考关键点序列</text><text x="135" y="187" class="body">相邻姿势作差</text>
+    <text x="351" y="157" class="head">运动编码器</text><text x="351" y="187" class="body">抽取整段描述</text>
+    <text x="560" y="157" class="head">多头注意力</text><text x="560" y="187" class="body">查询 10 个原型</text>
+    <text x="766" y="157" class="head">风格向量 e</text><text x="766" y="187" class="body">原型的加权组合</text></g>
+  <g class="arrow"><path d="M226 168h31"/><path d="M442 168h31"/><path d="M643 168h29"/></g>
+  <text x="48" y="246" class="small">公开 AIST++ 演示每个窗口读取 150 帧二维关键点。同一窗口内共享 e。</text>
+  <rect x="24" y="292" width="852" height="186" rx="12" fill="#eaf1f9"/>
+  <text x="44" y="327" class="section">目标音乐　为每一帧保留独立的音乐条件</text>
+  <g class="box"><rect x="44" y="350" width="182" height="82" rx="9"/><rect x="261" y="350" width="181" height="82" rx="9"/><rect x="477" y="350" width="166" height="82" rx="9"/><rect x="676" y="350" width="180" height="82" rx="9"/></g>
+  <g text-anchor="middle"><text x="135" y="381" class="head">目标音乐</text><text x="135" y="410" class="body">声学与节拍特征</text>
+    <text x="351" y="381" class="head">Transformer</text><text x="351" y="410" class="body">音乐时间序列</text>
+    <text x="560" y="381" class="head">每帧音乐 mₜ</text><text x="560" y="410" class="body">随拍点和旋律变化</text>
+    <text x="766" y="381" class="head">逐帧相加</text><text x="766" y="410" class="body">cₜ = mₜ + e</text></g>
+  <g class="arrow"><path d="M226 391h31"/><path d="M442 391h31"/><path d="M643 391h29"/><path d="M766 210v135"/></g>
+  <rect x="24" y="496" width="852" height="204" rx="12" fill="#fbf1e1"/>
+  <text x="44" y="530" class="section">自回归编舞　让下一姿势承接上一姿势</text>
+  <g class="box"><rect x="44" y="554" width="182" height="83" rx="9"/><rect x="261" y="554" width="181" height="83" rx="9"/><rect x="477" y="554" width="166" height="83" rx="9"/><rect x="676" y="554" width="180" height="83" rx="9"/></g>
+  <g text-anchor="middle"><text x="135" y="585" class="head">起始姿势</text><text x="135" y="613" class="body">首帧输入</text>
+    <text x="351" y="585" class="head">LSTM</text><text x="351" y="613" class="body">更新动作状态</text>
+    <text x="560" y="585" class="head">拼接与线性读出</text><text x="560" y="613" class="body">动作状态 + cₜ</text>
+    <text x="766" y="585" class="head">当前姿势</text><text x="766" y="613" class="body">二维关节坐标</text></g>
+  <g class="arrow"><path d="M226 596h31"/><path d="M442 596h31"/><path d="M643 596h29"/><path d="M766 432v28H560v89"/><path d="M766 637v28H351v-23"/></g>
+  <text x="467" y="688" class="small">下一帧继续使用刚生成的姿势</text>
+  <rect x="24" y="718" width="852" height="104" rx="12" fill="#f0eeee"/>
+  <text x="44" y="750" class="section">训练监督</text>
+  <text x="44" y="781" class="body">舞种配对 → 风格向量的对比损失　　真实动作 → 逐帧姿势的 L1 重建</text>
+  <text x="44" y="807" class="small">论文另训练单帧姿势 VAE 以采样起姿。公开演示直接从参考文件抽一帧起步。</text>
+</svg>
