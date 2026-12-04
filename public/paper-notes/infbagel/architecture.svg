@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1068" viewBox="0 0 960 1068" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">InfBaGel 如何在搬动家具时更新对场景的感知</title>
+  <desc id="desc">输入指令、人体与物体目标、物体形状、场景体素和前一段结尾。每个窗口先从起点与目标区域得到粗轨迹，再按上一步预测的骨盆和移动物体更新三个局部体素，并按障碍到空闲区域的距离修正采样。最终一同输出人体和物体的轨迹，末两帧作为下一窗口的起点。训练将合成的人物场景交互样本和真实人景样本混合，先训练扩散教师，再蒸馏一致性模型。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#243b46}
+      .title{font-weight:700;font-size:31px}.deck{font-size:18px;fill:#475e69}.h{font-weight:700;font-size:22px}
+      .t{font-weight:700;font-size:19px}.p{font-size:17px}.fine{font-size:15.5px;fill:#435966}
+      .teal{fill:#225e58}.navy{fill:#285976}.rust{fill:#85562c}
+      .zone{stroke-width:1}.node{fill:#fff;stroke:#adc7cc;stroke-width:1.25}.warm{stroke:#d2b898}
+      .route,.arr,.feedback,.learn{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+      .route,.arr{stroke:#607885}.arr{marker-end:url(#head)}
+      .feedback{stroke:#277b72;marker-end:url(#loophead)}
+      .learn{stroke:#a87942;stroke-dasharray:6 5;marker-end:url(#trainhead)}
+    </style>
+    <marker id="head" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9z" fill="#607885"/></marker>
+    <marker id="loophead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9z" fill="#277b72"/></marker>
+    <marker id="trainhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9z" fill="#a87942"/></marker>
+  </defs>
+  <rect width="960" height="1068" rx="14" fill="#fcfbf8"/>
+  <text x="36" y="47" class="title">InfBaGel · 搬动椅子时，模型怎样重新看周围？</text>
+  <text x="37" y="78" class="deck">跨窗口接续动作，窗口内多次预演，联合修正人体与物体的位置。</text>
+
+  <g aria-label="固定的任务条件与窗口起点">
+    <rect x="22" y="99" width="916" height="170" rx="13" class="zone" fill="#edf4f7" stroke="#c4d8e1"/>
+    <text x="45" y="135" class="h navy">每个窗口带入的条件</text>
+    <g><rect x="45" y="150" width="211" height="81" rx="8" class="node"/>
+      <text x="60" y="181" class="t">文字指令（CLIP）</text>
+      <text x="60" y="209" class="p">骨盆目标、物体目标</text></g>
+    <g><rect x="266" y="150" width="204" height="81" rx="8" class="node"/>
+      <text x="281" y="181" class="t">物体形状</text>
+      <text x="281" y="209" class="p">BPS 编码表面几何</text></g>
+    <g><rect x="480" y="150" width="210" height="81" rx="8" class="node"/>
+      <text x="495" y="181" class="t">房间占用体素</text>
+      <text x="495" y="209" class="p">先读起点和目标区域</text></g>
+    <g><rect x="700" y="150" width="215" height="81" rx="8" class="node"/>
+      <text x="715" y="181" class="t">动作前缀</text>
+      <text x="715" y="209" class="p">续写时保留上段末两帧</text></g>
+    <path d="M150 231v19h658v-19 M368 231v19 M585 231v19" class="route"/>
+  </g>
+
+  <g aria-label="同一个窗口内的粗预测与反复细化">
+    <rect x="22" y="288" width="916" height="440" rx="13" class="zone" fill="#edf5f1" stroke="#c5dcd3"/>
+    <text x="45" y="324" class="h teal">窗口内 · 一次粗预测，随后逐步细化</text>
+    <path d="M694 250v94" class="arr"/>
+    <rect x="54" y="347" width="844" height="81" rx="8" class="node"/>
+    <text x="73" y="377" class="t">一致性模型每一步都给出整段人体与物体的干净预测</text>
+    <text x="73" y="405" class="p">含噪逐帧动作 → MLP → 8 层 Transformer（融合条件）→ MLP → 当前轨迹</text>
+    <path d="M476 429v17 M263 463v-17h429v17" class="route"/>
+    <path d="M263 450v18" class="arr"/><path d="M692 450v18" class="arr"/>
+
+    <rect x="54" y="472" width="415" height="124" rx="8" class="node"/>
+    <text x="73" y="503" class="t">动态感知 · 下一步该看哪里？</text>
+    <text x="73" y="533" class="p">沿预测骨盆取 3 处，按预测姿态放入物体，</text>
+    <text x="73" y="558" class="p">与起点、目标 2 处合成 5 个局部网格。</text>
+    <text x="73" y="581" class="fine">逐个网格经 ViT 编码，再加入对应中心的位置。</text>
+
+    <rect x="487" y="472" width="411" height="124" rx="8" class="node"/>
+    <text x="506" y="503" class="t">碰撞引导 · 哪些点需要挪开？</text>
+    <text x="506" y="533" class="p">检查人体关节、物体表面点与障碍的重叠，</text>
+    <text x="506" y="558" class="p">查询距最近空闲体素的距离，用梯度</text>
+    <text x="506" y="581" class="p">修正下一步采样状态。</text>
+    <path d="M263 597v16h429v-16" class="route"/>
+    <path d="M477 613v15" class="arr"/>
+    <rect x="136" y="631" width="690" height="62" rx="9" fill="#daeee6" stroke="#9bbeb3"/>
+    <text x="158" y="657" class="t teal">更新条件与含噪状态，进入下一轮</text>
+    <text x="158" y="681" class="fine">首轮遮蔽 3 个动态网格；附录设置为 1 步粗预测 + 15 步细化。</text>
+    <path d="M827 657h89V389h-16" class="feedback"/>
+  </g>
+
+  <g aria-label="输出当前片段与跨窗口自回归">
+    <rect x="22" y="747" width="916" height="127" rx="13" class="zone" fill="#edf4f7" stroke="#c4d8e1"/>
+    <text x="45" y="782" class="h navy">跨窗口 · 接上已经生成的动作</text>
+    <path d="M694 694v100" class="arr"/>
+    <rect x="54" y="796" width="844" height="59" rx="8" class="node"/>
+    <text x="73" y="821" class="t">人体根平移与 22 个关节旋转，同时输出物体质心平移与旋转</text>
+    <text x="73" y="844" class="fine">保留末两帧，作为下一窗口的无噪前缀；纯静态人景交互时，物体运动通道留空。</text>
+  </g>
+
+  <g aria-label="训练数据和一致性蒸馏">
+    <rect x="22" y="893" width="916" height="137" rx="13" class="zone" fill="#fbf3e8" stroke="#e1cfb3"/>
+    <text x="45" y="927" class="h rust">训练 · 将多步扩散教师蒸馏为一致性模型</text>
+    <rect x="54" y="945" width="381" height="64" rx="8" class="node warm"/>
+    <text x="71" y="972" class="t">合成 OMOMO 场景 + 真实 LINGO</text>
+    <text x="71" y="996" class="fine">前者补障碍占用，后者提供真实人景交互。</text>
+    <path d="M436 978h37" class="arr"/>
+    <rect x="476" y="945" width="422" height="64" rx="8" class="node warm"/>
+    <text x="493" y="972" class="t">扩散教师 → 一致性蒸馏</text>
+    <text x="493" y="996" class="fine">相邻噪声步输出对齐，辅以手脚和物体几何监督。</text>
+    <path d="M845 945v-7H31V388h21" class="learn"/>
+  </g>
+  <text x="35" y="1054" class="fine">实线为推理流程，绿色回箭为窗口内迭代，虚线为训练得到的生成器。依据原文图 1、§3 与附录 A.6–A.7 重绘。</text>
+</svg>

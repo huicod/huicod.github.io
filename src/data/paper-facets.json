@@ -1664,6 +1664,19 @@
       "time"
     ]
   },
+  "infbagel-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "interaction",
+      "space"
+    ]
+  },
   "intention-anticipation-paper-notes": {
     "topics": [
       "generation",
