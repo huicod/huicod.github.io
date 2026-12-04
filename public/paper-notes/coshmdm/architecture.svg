@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1180" viewBox="0 0 960 1180" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">CoShMDM · 体形改变时，怎样保持两人的接触？</title>
+  <desc id="desc">依据作者方法总图与接触和动作一致性模块图重绘。先用双人动作和体形构建 SMPL 网格，从表面法线估计接触，并以带符号距离场和强化学习策略修正关节。双编码器、双码本分别学习动作和接触，再联合重建。生成时，文本和双方体形作为条件，扩散 Transformer 在潜空间去噪。接触、朝向和骨架图通过偏置影响自注意力，冻结的动作解码器读出两人的动作序列。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#213842}
+      .title{font-size:31px;font-weight:700}.lead{font-size:18px;fill:#455c66}
+      .section{font-size:21px;font-weight:700}.head{font-size:18px;font-weight:650}.body{font-size:16px}.fine{font-size:15px}
+      .amber{fill:#825c36}.navy{fill:#285d78}.teal{fill:#21685d}
+      .node{fill:#fff;stroke:#bacacc;stroke-width:1.3}
+      .arr,.line,.train{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+      .arr,.line{stroke:#59747c}.arr{marker-end:url(#arr)}
+      .train{stroke:#ac804d;stroke-dasharray:6 5;marker-end:url(#trained)}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#59747c"/></marker>
+    <marker id="trained" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#ac804d"/></marker>
+  </defs>
+  <rect width="960" height="1180" rx="16" fill="#fbfaf7"/>
+  <text x="30" y="47" class="title">CoShMDM · 体形改变时，怎样保持两人的接触？</text>
+  <text x="32" y="79" class="lead">从双人网格提取接触，分别编码动作和接触，再根据文字与体形生成动作。</text>
+
+  <g aria-label="训练资料构造">
+    <rect x="22" y="104" width="916" height="197" rx="14" fill="#f8f2e9" stroke="#dbc7ab"/>
+    <text x="44" y="138" class="section amber">构造训练样本 · 同一个动作放到两种体形上，表面距离会变</text>
+    <g><rect x="43" y="157" width="250" height="117" rx="9" class="node"/>
+      <text x="58" y="188" class="head">双人动作与体形 β₁、β₂</text>
+      <text x="58" y="219" class="body">SMPL 按各自的体形与姿态</text>
+      <text x="58" y="244" class="body">重建逐帧人体表面。</text></g>
+    <path d="M296 215 H321" class="arr"/>
+    <g><rect x="326" y="157" width="279" height="117" rx="9" class="node"/>
+      <text x="341" y="188" class="head">接触与穿透的几何信号</text>
+      <text x="341" y="219" class="body">表面法线参与估计接触矩阵；</text>
+      <text x="341" y="244" class="body">带符号距离场标记穿透。</text></g>
+    <path d="M608 215 H633" class="arr"/>
+    <g><rect x="638" y="157" width="278" height="117" rx="9" class="node"/>
+      <text x="653" y="188" class="head">避穿透策略与关节调整</text>
+      <text x="653" y="219" class="body">策略依据几何反馈调整双人</text>
+      <text x="653" y="244" class="body">动作，得到相应接触序列。</text></g>
+  </g>
+  <path d="M778 275 V313 H247 V332 M778 313 V332" class="line"/>
+  <path d="M247 320 V332" class="arr"/>
+  <path d="M778 320 V332" class="arr"/>
+  <g aria-label="学习双分支量化潜表示">
+    <rect x="22" y="336" width="916" height="267" rx="14" fill="#edf4f7" stroke="#acc8d6"/>
+    <text x="44" y="370" class="section navy">学习潜表示 · 两路保留不同信息，并在编码时交换上下文</text>
+    <g><rect x="48" y="390" width="339" height="98" rx="9" class="node"/>
+      <text x="65" y="421" class="head navy">动作编码器 → 动作码本</text>
+      <text x="65" y="452" class="body">编码甲、乙调整后的运动序列，</text>
+      <text x="65" y="474" class="body">量化为动作 token。</text></g>
+    <g><rect x="573" y="390" width="339" height="98" rx="9" class="node"/>
+      <text x="590" y="421" class="head teal">接触编码器 → 接触码本</text>
+      <text x="590" y="452" class="body">编码接触随时间的变化，</text>
+      <text x="590" y="474" class="body">量化为接触 token。</text></g>
+    <text x="480" y="425" text-anchor="middle" class="fine">跨分支注意力</text>
+    <path d="M396 443 H564" class="arr"/>
+    <path d="M564 458 H396" class="arr"/>
+    <path d="M218 489 V511 H742 V489" class="line"/>
+    <path d="M480 512 V531" class="arr"/>
+    <g><rect x="136" y="536" width="688" height="46" rx="8" class="node"/>
+      <text x="480" y="565" text-anchor="middle" class="body">动作 token　[SEP]　接触 token　→　共同训练动作解码器以重建双人动作</text></g>
+  </g>
+  <path d="M480 605 V637" class="train"/>
+  <g aria-label="根据文本和体形推理">
+    <rect x="22" y="640" width="916" height="469" rx="14" fill="#edf5f1" stroke="#abc7b9"/>
+    <text x="44" y="675" class="section teal">条件生成 · 在学得的潜空间内去噪</text>
+    <g><rect x="46" y="697" width="416" height="86" rx="9" class="node"/>
+      <text x="63" y="728" class="head">指令与体形条件</text>
+      <text x="63" y="758" class="body">文本编码 ＋ 双方形状参数 β₁、β₂ ＋ 扩散步 t</text></g>
+    <g><rect x="499" y="697" width="415" height="86" rx="9" class="node"/>
+      <text x="516" y="728" class="head">当前去噪状态</text>
+      <text x="516" y="758" class="body">带噪的动作与接触潜表示</text></g>
+    <path d="M254 785 V802 H707 V785" class="line"/>
+    <path d="M480 802 V822" class="arr"/>
+    <g><rect x="46" y="827" width="868" height="153" rx="9" class="node"/>
+      <text x="63" y="857" class="head teal">扩散 Transformer 内的接触与动作一致性模块（CMC）</text>
+      <g fill="none" stroke-width="3" stroke-linecap="round">
+        <path d="M74 916 L110 906 L142 927 M110 906 L129 883" stroke="#6b99aa"/>
+        <path d="M195 883 L215 907 L245 915 M215 907 L187 929" stroke="#c79466"/>
+        <path d="M129 883 L195 883 M142 927 L187 929" stroke="#43a49c" stroke-dasharray="5 4"/>
+      </g>
+      <g fill="#5291ad"><circle cx="74" cy="916" r="5"/><circle cx="110" cy="906" r="6"/><circle cx="142" cy="927" r="5"/><circle cx="129" cy="883" r="5"/></g>
+      <g fill="#ce925a"><circle cx="195" cy="883" r="5"/><circle cx="215" cy="907" r="6"/><circle cx="245" cy="915" r="5"/><circle cx="187" cy="929" r="5"/></g>
+      <text x="160" y="954" text-anchor="middle" class="fine">骨架内及跨人物的关系</text>
+      <text x="283" y="895" class="body">组合接触、朝向与双人骨架图的特征，得到注意力偏置。</text>
+      <text x="283" y="924" class="body">在 softmax 前修正 Q、K 计算的注意力分数，</text>
+      <text x="283" y="951" class="body">逐步估计去噪后的潜表示。</text></g>
+    <path d="M480 981 V1005" class="arr"/>
+    <g><rect x="98" y="1010" width="764" height="74" rx="9" fill="#e0ece7" stroke="#9bbcb0"/>
+      <text x="480" y="1040" text-anchor="middle" class="head teal">冻结的动作解码器 → 两个人的连续动作序列</text>
+      <text x="480" y="1066" text-anchor="middle" class="body">例：甲用右手握住乙的左手，两人一起转圈。</text></g>
+  </g>
+  <text x="34" y="1145" class="fine">依据作者项目页的方法总图与 CMC 详图重绘。虚线箭头表示生成阶段复用训练得到的表示与解码器。</text>
+</svg>

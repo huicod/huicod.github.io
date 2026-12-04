@@ -414,6 +414,19 @@
       "time"
     ]
   },
+  "coshmdm-paper-notes": {
+    "topics": [
+      "generation",
+      "representation"
+    ],
+    "methods": [
+      "tokens",
+      "diffusion"
+    ],
+    "controls": [
+      "interaction"
+    ]
+  },
   "cot-pose-paper-notes": {
     "topics": [
       "generation"
