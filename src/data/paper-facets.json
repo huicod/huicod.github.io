@@ -4327,6 +4327,19 @@
       "interaction"
     ]
   },
+  "uni-inter-paper-notes": {
+    "topics": [
+      "generation",
+      "representation"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "interaction",
+      "space"
+    ]
+  },
   "uniegomotion-paper-notes": {
     "topics": [
       "generation",

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1040" viewBox="0 0 960 1040" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">Uni-Inter · 怎样根据周围的人与物生成目标人物的动作？</title>
+  <desc id="desc">把已知人物动作、物体运动或场景几何编码为同一固定网格里的三通道占用序列。多尺度网格特征、CLIP 文本和含噪状态共同输入扩散模型。模型预测各帧、各关节的空间概率分布，对体素位置求期望得到连续三维关节坐标。训练时另用真实骨架构造高斯目标并监督位置、速度、骨向量和初始朝向。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7.1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8z" fill="#51717a"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#233943}
+      .title{font-size:30px;font-weight:700}.intro{font-size:17px;fill:#4b5e65}
+      .section{font-size:22px;font-weight:700}.head{font-size:18px;font-weight:700}.body{font-size:16px}.note{font-size:15px;fill:#4a5d65}
+      .panel{stroke-width:1.2}.box{fill:#fff;stroke:#aed0d7;stroke-width:1.2}
+      .b2{stroke:#aacabf}.b3{stroke:#dec7a6}.blue{fill:#285d75}.green{fill:#236653}.brown{fill:#815a2f}
+      .line,.arrow,.supervise{fill:none;stroke:#51717a;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+      .arrow,.supervise{marker-end:url(#arr)}.supervise{stroke-dasharray:6 5}
+      .icon{fill:none;stroke:#42758b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="960" height="1040" rx="16" fill="#fcfbf7"/>
+  <text x="34" y="46" class="title">Uni-Inter · 把交互条件和人体关节放进同一片三维空间</text>
+  <text x="35" y="76" class="intro">输入给出周围实体；输出是目标人物的 40 帧动作。两者共用空间坐标，各自编码不同的信息。</text>
+
+  <g aria-label="条件实体的体素化和多尺度编码">
+    <rect x="22" y="100" width="916" height="284" rx="13" class="panel" fill="#edf4f7" stroke="#c4d8e1"/>
+    <text x="44" y="137" class="section blue">把可用条件逐帧写入统一交互体积 UIV</text>
+    <rect x="44" y="157" width="265" height="80" rx="8" class="box"/>
+    <text x="61" y="185" class="head">另一位人物的动作</text><text x="61" y="213" class="body">SMPL 网格顶点 → 人通道</text>
+    <g class="icon" aria-hidden="true"><circle cx="284" cy="174" r="4"/><path d="M284 181v12m-9-8 9-4 9 5m-9 7-6 10m6-10 8 9"/></g>
+    <rect x="348" y="157" width="265" height="80" rx="8" class="box"/>
+    <text x="365" y="185" class="head">物体及其运动</text><text x="365" y="213" class="body">逐帧旋转、平移 → 物体通道</text>
+    <g class="icon" aria-hidden="true"><path d="m578 179 10-5 11 5-11 5z m0 0v12l10 6 11-6v-12 m-11 5v13"/></g>
+    <rect x="652" y="157" width="264" height="80" rx="8" class="box"/>
+    <text x="669" y="185" class="head">静态或动态场景</text><text x="669" y="213" class="body">场景网格顶点 → 场景通道</text>
+    <g class="icon" aria-hidden="true"><path d="M884 171v20l14 8 11-6m-25-2 12-7 13 7"/></g>
+    <path d="M176 238v16h608v-16" class="line"/>
+    <path d="M480 238v16" class="line"/><path d="M304 254v19" class="arrow"/>
+    <rect x="44" y="276" width="511" height="86" rx="8" class="box"/>
+    <text x="61" y="306" class="head">固定网格，逐帧记录三类实体的占用</text>
+    <text x="61" y="334" class="body">每帧 48 × 48 × 48 个体素，每个体素 3 个语义通道</text>
+    <path d="M556 319h64" class="arrow"/>
+    <rect x="623" y="276" width="293" height="86" rx="8" class="box"/>
+    <text x="642" y="306" class="head">金字塔特征提取</text>
+    <text x="642" y="334" class="body">保留不同尺度的空间信息</text>
+  </g>
+
+  <g aria-label="条件扩散、采样与连续坐标读出">
+    <rect x="22" y="402" width="916" height="420" rx="13" class="panel" fill="#eef5f0" stroke="#c7dcd0"/>
+    <text x="44" y="439" class="section green">按文字与空间条件，为目标人物生成动作</text>
+    <path d="M770 363v97" class="arrow"/>
+    <rect x="44" y="463" width="265" height="67" rx="8" class="box b2"/>
+    <text x="61" y="491" class="head">交互文字 → CLIP</text><text x="61" y="514" class="body">得到 512 维文本向量</text>
+    <rect x="348" y="463" width="265" height="67" rx="8" class="box b2"/>
+    <text x="365" y="491" class="head">含噪动作与扩散步</text><text x="365" y="514" class="body">推理从标准高斯噪声开始</text>
+    <rect x="652" y="463" width="264" height="67" rx="8" class="box b2"/>
+    <text x="669" y="491" class="head">多尺度 UIV 特征</text><text x="669" y="514" class="body">分别注入对应下采样层</text>
+    <path d="M176 531v17h608v-17" class="line"/><path d="M480 531v35" class="arrow"/>
+    <rect x="44" y="570" width="872" height="75" rx="8" class="box b2"/>
+    <text x="61" y="598" class="head">共享扩散生成器：每步预测干净的关节概率图</text>
+    <text x="61" y="624" class="body">DDIM 反复更新含噪状态；一次建模整段 40 帧，每一帧的每个关节各有一张三维概率图。</text>
+    <path d="M187 646v27" class="arrow"/>
+    <rect x="44" y="677" width="294" height="113" rx="8" class="box b2"/>
+    <text x="61" y="708" class="head">关节位置的分布</text>
+    <text x="61" y="736" class="body">以某一帧的手腕为例</text>
+    <text x="61" y="761" class="note">深色表示较高概率</text>
+    <g aria-label="三维手腕概率图的示意切片" transform="translate(245 700)">
+      <rect width="72" height="72" fill="#edf4f2"/><path d="M18 18h18v18H18zM36 0h18v18H36zM54 18h18v18H54zM18 36h18v18H18zM36 54h18v18H36z" fill="#c8e3d6"/><path d="M36 18h18v18H36zM54 36h18v18H54z" fill="#83b8a1"/><path d="M36 36h18v18H36z" fill="#41856f"/>
+      <path d="M0 0h72v72H0z M18 0v72 M36 0v72 M54 0v72 M0 18h72 M0 36h72 M0 54h72" stroke="#94b3a5" stroke-width=".8" fill="none"/>
+    </g>
+    <path d="M339 734h28" class="arrow"/>
+    <rect x="370" y="677" width="240" height="113" rx="8" class="box b2"/>
+    <text x="387" y="708" class="head">对体素坐标求期望</text>
+    <text x="387" y="736" class="body">按各位置的概率加权</text>
+    <text x="387" y="761" class="note">坐标可落在体素中心之间</text>
+    <path d="M611 734h27" class="arrow"/>
+    <rect x="641" y="677" width="275" height="113" rx="8" class="box b2"/>
+    <text x="658" y="708" class="head">目标人物的三维关节序列</text>
+    <text x="658" y="736" class="body">按帧连接，得到整段动作</text>
+    <text x="658" y="761" class="note">可视化时用 SMPLify 拟合人体</text>
+  </g>
+
+  <g aria-label="训练时的监督信号">
+    <rect x="22" y="840" width="916" height="146" rx="13" class="panel" fill="#faf3e8" stroke="#e6d6bc"/>
+    <text x="44" y="874" class="section brown">训练监督：三类任务按 1∶1∶1 混合</text>
+    <rect x="44" y="894" width="389" height="70" rx="8" class="box b3"/>
+    <text x="61" y="923" class="head">以真实关节为中心构造高斯目标</text>
+    <text x="61" y="948" class="body">重建损失监督每个关节的空间分布</text>
+    <rect x="467" y="894" width="449" height="70" rx="8" class="box b3"/>
+    <text x="484" y="923" class="head">用真实骨架约束读出的关节</text>
+    <text x="484" y="948" class="body">位置、速度、父子关节的骨向量与首帧朝向</text>
+    <path d="M412 893v-52H238v-47" class="supervise"/>
+    <path d="M798 893v-99" class="supervise"/>
+  </g>
+  <text x="34" y="1017" class="note">实线为生成路径，虚线为训练监督。依据论文图 3、式 3–14 重绘；手腕概率切片为示意。</text>
+</svg>
