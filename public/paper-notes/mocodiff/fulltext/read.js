@@ -2,11 +2,12 @@ import { getDocument, GlobalWorkerOptions } from './vendor/pdf.min.js';
 
 GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.js', import.meta.url).href;
 const paper = 'https://openaccess.thecvf.com/content/CVPR2026/';
+const settings = document.documentElement.dataset;
 const urls = {
-  main: paper + 'papers/Song_MoCoDiff_A_Controllable_Autoregressive_Diffusion_Model_for_Expressive_Motion_Generation_CVPR_2026_paper.pdf',
+  main: settings.paperPdf || paper + 'papers/Song_MoCoDiff_A_Controllable_Autoregressive_Diffusion_Model_for_Expressive_Motion_Generation_CVPR_2026_paper.pdf',
   supplement: paper + 'supplemental/Song_MoCoDiff_A_Controllable_CVPR_2026_supplemental.zip'
 };
-const section = new URLSearchParams(location.search).get('part') === 'supplement' ? 'supplement' : 'main';
+const section = !settings.paperPdf && new URLSearchParams(location.search).get('part') === 'supplement' ? 'supplement' : 'main';
 const isSupplement = section === 'supplement';
 const input = document.querySelector('#file');
 const forget = document.querySelector('#forget');
@@ -19,8 +20,12 @@ const link = document.createElement('a');
 link.href = urls[section];
 link.target = '_blank';
 link.rel = 'noopener';
-link.textContent = isSupplement ? 'CVF 补充包（ZIP）' : 'CVF 正文（PDF）';
-howto.append('首次阅读请下载', link, isSupplement ? '，在此选择这个 ZIP 或其中的 PDF。' : '，在此选择下载的 PDF。', '文字和图表在浏览器内按双栏顺序重排，可使用翻译插件。此浏览器会记住选过的文件。');
+link.textContent = isSupplement ? 'CVF 补充包（ZIP）' : (settings.pdfLabel || 'CVF 正文（PDF）');
+if (settings.paperPdf) {
+  howto.append('选择你已下载的期刊 PDF，正文会在浏览器内重排，供翻译插件读取。文件仅保存在当前浏览器。', link);
+} else {
+  howto.append('首次阅读请下载', link, isSupplement ? '，在此选择这个 ZIP 或其中的 PDF。' : '，在此选择下载的 PDF。', '文字和图表在浏览器内按双栏顺序重排，可使用翻译插件。此浏览器会记住选过的文件。');
+}
 document.querySelector('#nav-' + section).setAttribute('aria-current','page');
 if (isSupplement) document.title = 'MoCoDiff · 补充材料 HTML 阅读器';
 input.accept = isSupplement ? '.pdf,.zip' : '.pdf';
@@ -34,7 +39,7 @@ const layout = await fetch('./' + section + '.json').then(r => {
 
 async function database() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('mocodiff-reader', 1);
+    const request = indexedDB.open(settings.cacheName || 'mocodiff-reader', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('papers');
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -138,11 +143,29 @@ async function display(blob) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const digest = await crypto.subtle.digest('SHA-256',bytes);
   const fingerprint = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
-  if (fingerprint !== layout.fingerprint) throw new Error('文件版本与版面不符，请使用上方 CVF 链接下载的对应文件。');
+  const exactFile = fingerprint === layout.fingerprint;
+  if (!exactFile && !layout.identity) throw new Error('文件版本与版面不符，请使用上方 CVF 链接下载的对应文件。');
+  const newDoc = await getDocument({data:bytes, isEvalSupported:false, useSystemFonts:true}).promise;
+  // Publishers can stamp the same typeset PDF with a different download timestamp.
+  if (!exactFile) {
+    try {
+      const page = await newDoc.getPage(1);
+      const view = page.getViewport({scale:1});
+      const content = await page.getTextContent();
+      const text = content.items.map(i => i.str || '').join('').replace(/\s+/gu,'').toLowerCase();
+      if (newDoc.numPages !== layout.pages.length || Math.abs(view.width-layout.identity.width)>1 ||
+          Math.abs(view.height-layout.identity.height)>1 || !layout.identity.markers.every(marker => text.includes(marker))) {
+        throw new Error('文件与本论文的版面不符，请选择对应的 IEEE 期刊终稿 PDF。');
+      }
+    } catch (error) {
+      await newDoc.destroy();
+      throw error;
+    }
+  }
   clearContent();
   const pdfUrl = URL.createObjectURL(blob);
   objectUrls.push(pdfUrl);
-  pdfDoc = await getDocument({data:bytes, isEvalSupported:false, useSystemFonts:true}).promise;
+  pdfDoc = newDoc;
   for (let n=1;n<=pdfDoc.numPages;n++) {
     message.textContent = '正在重排第 ' + n + ' / ' + pdfDoc.numPages + ' 页…';
     const page = await pdfDoc.getPage(n);
@@ -202,6 +225,7 @@ async function display(blob) {
   }
   sidebar.hidden = false;
   message.textContent = '已重排 '+pdfDoc.numPages+' 页。点击图表查看原图，点击页码对照 PDF。';
+  if (/^#page-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
 async function handleFile(file) {
@@ -235,5 +259,5 @@ try {
   input.disabled = true;
   const stored = await cached('get');
   if (stored) { await display(stored); forget.hidden = false; }
-} catch (err) { message.textContent = '可以重新选择 CVF 文件。'; }
+} catch (err) { message.textContent = '可以重新选择原文文件。'; }
 finally { input.disabled = false; }
