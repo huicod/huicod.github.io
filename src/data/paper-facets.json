@@ -1531,6 +1531,19 @@
     ],
     "controls": []
   },
+  "hhoi-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "space",
+      "interaction"
+    ]
+  },
   "hi-motion-paper-notes": {
     "topics": [
       "generation",

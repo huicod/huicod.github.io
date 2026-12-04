@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1120" viewBox="0 0 960 1120" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">HHOI：把两种坐标里的姿态拼成同一组人</title>
+  <desc id="desc">训练时分别学习人和物体、两个人之间的姿态分布。推理时在每人的人–物分支和每条指定的人–人关系上采样，把姿态放回同一物体坐标系中，用一致性损失和非相邻人物碰撞损失调整，得到一组静态 SMPL-X 人体。另可把这组姿态用作动作补间的终点。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#243943}
+      .title{font-size:31px;font-weight:700}.lede{font-size:18px;fill:#425961}
+      .h{font-size:21px;font-weight:700}.t{font-size:18px;font-weight:650}.p{font-size:17px}.s{font-size:15px}
+      .navy{fill:#255b75}.teal{fill:#236759}.rust{fill:#7a532e}
+      .route,.arrow,.train,.axis{fill:none;stroke-linejoin:round;stroke-linecap:round}
+      .route,.arrow,.axis{stroke:#607985;stroke-width:2}.arrow{marker-end:url(#arrow)}
+      .axis{stroke:#598293;stroke-width:1.6;marker-end:url(#small)}
+      .train{stroke:#ad7c49;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#warm)}
+      .node{fill:#fff;stroke:#bbccd1;stroke-width:1.2}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#607985"/></marker>
+    <marker id="small" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 7 4 0 8z" fill="#598293"/></marker>
+    <marker id="warm" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#ad7c49"/></marker>
+  </defs>
+  <rect width="960" height="1120" rx="15" fill="#fbfaf7"/>
+  <text x="32" y="48" class="title">HHOI · 把两种坐标里的姿态拼成同一组人</text>
+  <text x="33" y="80" class="lede">以长椅为例，同一个人既有相对椅子的位置，也有相对同伴的位置。</text>
+
+  <g aria-label="分别训练两套得分模型">
+    <rect x="22" y="108" width="916" height="135" rx="13" fill="#f7f1e8" stroke="#dac4a8"/>
+    <text x="44" y="142" class="h rust">训练 · 从交互数据中分别学习人–物与人–人的关系</text>
+    <text x="44" y="177" class="p">多视角捕捉与 CORE4D 样本拆成两类；合成数据为两类关系补充姿态。</text>
+    <text x="44" y="206" class="p">共同的姿态编码器把 21 个关节的 126 维旋转压为 10 维。两套得分网络独立训练。</text>
+    <path d="M243 243 V276" class="train"/>
+    <path d="M717 243 V276" class="train"/>
+  </g>
+
+  <g aria-label="人和物体的关系，用物体坐标表示">
+    <rect x="22" y="280" width="449" height="286" rx="13" fill="#edf4f7" stroke="#aac8d4"/>
+    <text x="43" y="315" class="h navy">HOI · 每个人相对物体</text>
+    <text x="43" y="347" class="p">按人给文字，如「甲坐在长椅上」。</text>
+    <g aria-label="固定长椅在原点，甲乙均相对原点定位">
+      <rect x="125" y="371" width="206" height="39" rx="9" fill="#d7e0df" stroke="#8caaa7"/>
+      <path d="M137 381 H319 M137 392 H319 M137 403 H319" stroke="#acc1bf" fill="none"/>
+      <path d="M222 397 L182 423 M222 397 L285 416" class="axis"/>
+      <circle cx="222" cy="397" r="4" fill="#55747b"/>
+      <circle cx="171" cy="430" r="13" fill="#d6e7f4" stroke="#628daf"/>
+      <circle cx="296" cy="421" r="13" fill="#e0eee6" stroke="#73a28d"/>
+      <text x="171" y="435" text-anchor="middle" class="s">甲</text>
+      <text x="296" y="426" text-anchor="middle" class="s">乙</text>
+      <text x="340" y="394" class="s navy">固定长椅</text>
+    </g>
+    <text x="43" y="477" class="t navy">每人 20 维</text>
+    <text x="43" y="506" class="p">姿态 10 ＋ 全局旋转 6 ＋ 平移 3 ＋ 尺度 1。</text>
+    <text x="43" y="536" class="s">物体定坐标原点；每种情境固定一个物体实例。</text>
+  </g>
+
+  <g aria-label="两人关系，用参考人物坐标表示">
+    <rect x="489" y="280" width="449" height="286" rx="13" fill="#ecf4ef" stroke="#a7c6b4"/>
+    <text x="510" y="315" class="h teal">HHI · 指定人物对的相对关系</text>
+    <text x="510" y="347" class="p">按人物对给文字，如「乙坐在甲旁边」。</text>
+    <g aria-label="以甲为基准定位乙">
+      <path d="M607 413 V381 M607 413 H641" class="axis"/>
+      <path d="M633 423 L753 404" class="axis"/>
+      <circle cx="607" cy="422" r="16" fill="#d6e7f4" stroke="#628daf"/>
+      <circle cx="773" cy="400" r="16" fill="#e0eee6" stroke="#73a28d"/>
+      <text x="607" y="428" text-anchor="middle" class="p">甲</text>
+      <text x="773" y="406" text-anchor="middle" class="p">乙</text>
+      <text x="671" y="393" class="s teal">相对位姿</text>
+    </g>
+    <text x="510" y="477" class="t teal">每对 29 维</text>
+    <text x="510" y="506" class="p">两人姿态各 10 ＋ 相对旋转 6 ＋ 相对平移 3。</text>
+    <text x="510" y="536" class="s">以甲为参考，乙的位置需换算回物体坐标。</text>
+  </g>
+
+  <path d="M247 567 V584 H713 V567" class="route"/>
+  <path d="M480 585 V609" class="arrow"/>
+  <g aria-label="联合引导采样，一致性与碰撞两项">
+    <rect x="22" y="612" width="916" height="230" rx="13" fill="#eef3f3" stroke="#b2cccc"/>
+    <text x="44" y="648" class="h">联合反向采样 · N 个人–物状态，M 条指定的人–人关系</text>
+    <text x="44" y="680" class="p">每路根据 CLIP 文本、带噪状态和时间估计得分。后半程（t ≤ 0.5）加入两项梯度。</text>
+    <g><rect x="44" y="703" width="426" height="115" rx="8" class="node"/>
+      <text x="61" y="735" class="t navy">一致性 · 让同一个人对齐</text>
+      <text x="61" y="765" class="p">对齐人体尺度、姿态，以及两条路径推得的</text>
+      <text x="61" y="792" class="p">全局旋转与平移。</text></g>
+    <g><rect x="489" y="703" width="427" height="115" rx="8" class="node"/>
+      <text x="506" y="735" class="t teal">碰撞 · 检查未指定关系的人物对</text>
+      <text x="506" y="765" class="p">用 24 个胶囊体近似每个人，惩罚两人</text>
+      <text x="506" y="792" class="p">胶囊之间的重叠。</text></g>
+  </g>
+  <path d="M480 843 V868" class="arrow"/>
+  <g aria-label="静态输出">
+    <rect x="22" y="871" width="916" height="94" rx="12" fill="#e3efed" stroke="#98bdb8"/>
+    <text x="44" y="907" class="h teal">解码 · 固定物体周围的多人静态配置</text>
+    <text x="44" y="939" class="p">将每人的姿态还原成 SMPL-X，施加相应尺度、旋转和平移，得到同一坐标系下的人体网格。</text>
+  </g>
+  <path d="M480 966 V988" class="arrow"/>
+  <g aria-label="下游动作补间">
+    <rect x="22" y="991" width="916" height="82" rx="12" fill="#fff" stroke="#c1cdd0"/>
+    <text x="44" y="1024" class="t">可选应用 · 把交互姿态当作动作的终点</text>
+    <text x="44" y="1052" class="p">给定站立起帧和生成的交互终帧，用 InterGen 动作先验配合 DNO 优化，补出中间帧。</text>
+  </g>
+  <text x="33" y="1101" class="s">依据原文图 2、图 4、式 1–16 与附录 B 重绘。虚线表示训练所得模型，实线表示推理或下游应用。</text>
+</svg>
