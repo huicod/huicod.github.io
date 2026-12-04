@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1166" viewBox="0 0 960 1166" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">InfCoiL · 当物体偏离计划，下一步怎么走？</title>
+  <desc id="desc">上半图是运行闭环。规划器根据指令、任务目标、人体体形及已执行历史生成四十二帧人和物的参考动作。控制器驱动仿真人体，二十四步后把真实达到的人体、物体及接触状态送回规划器。下半图是训练过程。先分别初始化规划器和控制器，再固定一方，轮流用 PPO 训练控制器、用 SFPO 训练规划器。SFPO 比较相同任务和初态下多次完整执行的回报。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203942}
+      .title{font-size:31px;font-weight:700}.lead{font-size:18px;fill:#4a626c}
+      .section{font-size:22px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:17px}.fine{font-size:15px}
+      .blue{fill:#285b77}.green{fill:#236956}.brown{fill:#805833}.muted{fill:#516a74}
+      .node{fill:#fff;stroke:#bdcdd1;stroke-width:1.4}.arrow,.feedback,.alt{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .arrow{stroke:#497180;marker-end:url(#a)}.feedback{stroke:#287866;marker-end:url(#f)}.alt{stroke:#8a633e;marker-end:url(#b)}
+    </style>
+    <marker id="a" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10z" fill="#497180"/></marker>
+    <marker id="f" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10z" fill="#287866"/></marker>
+    <marker id="b" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10z" fill="#8a633e"/></marker>
+  </defs>
+  <rect width="960" height="1166" rx="16" fill="#fbfaf7"/>
+  <text x="32" y="52" class="title">InfCoiL · 当物体偏离计划，下一步怎么走？</text>
+  <text x="33" y="86" class="lead">先给出一小段参考动作，执行其中一部分，再从实际达到的位置接着规划。</text>
+
+  <g aria-label="运行时，物理仿真反馈进入下一个规划窗口">
+    <rect x="24" y="108" width="912" height="496" rx="14" fill="#eef5f9" stroke="#bfd2dd"/>
+    <text x="45" y="146" class="section blue">运行时 · 每 24 个仿真步重新规划</text>
+    <rect x="49" y="168" width="862" height="81" rx="9" class="node"/>
+    <text x="69" y="199" class="head">条件</text>
+    <text x="132" y="199" class="body">文本指令、当前骨盆子目标、物体最终目标、物体形状、时间进度与已执行前缀</text>
+    <text x="69" y="229" class="fine muted">两层共享同一人体体形 β，使规划和跟踪都知道当前角色的身材。</text>
+    <path d="M268 250 V275" class="arrow"/>
+    <rect x="49" y="279" width="403" height="130" rx="9" class="node"/>
+    <text x="69" y="310" class="head blue">① 流匹配规划器</text>
+    <text x="69" y="342" class="body">生成 42 帧人和物的参考运动。</text>
+    <text x="69" y="370" class="fine">每帧含身体与手部关节、旋转、</text>
+    <text x="69" y="393" class="fine">物体位姿以及手部接触标签。</text>
+    <path d="M454 343 H500" class="arrow"/>
+    <rect x="506" y="279" width="405" height="130" rx="9" class="node"/>
+    <text x="526" y="310" class="head blue">② 低层控制器</text>
+    <text x="526" y="342" class="body">读入当前仿真状态和四个前瞻参考步，</text>
+    <text x="526" y="370" class="body">输出 153 维人体关节控制动作。</text>
+    <text x="526" y="393" class="fine muted">物体随仿真中的接触和受力运动。</text>
+    <path d="M708 411 V429" class="arrow"/>
+    <rect x="506" y="433" width="405" height="83" rx="9" class="node"/>
+    <text x="526" y="464" class="head green">③ Isaac Gym 执行前 24 步</text>
+    <text x="526" y="494" class="body">记录实际的人体姿态、物体位姿与接触。</text>
+    <path d="M505 481 H251 V413" class="feedback"/>
+    <text x="270" y="470" class="fine green">更新下一窗的运动前缀</text>
+    <rect x="49" y="539" width="862" height="47" rx="7" fill="#dfedf2"/>
+    <text x="68" y="568" class="body blue">30 Hz 下，规划覆盖 1.4 秒，执行 0.8 秒后即可纠偏。相邻参考窗口重叠 18 帧。</text>
+  </g>
+
+  <g aria-label="训练时，固定一方，交替更新另一方">
+    <rect x="24" y="622" width="912" height="264" rx="14" fill="#eef5f1" stroke="#c2d7ca"/>
+    <text x="45" y="660" class="section green">训练时 · 让参考动作与控制能力相互适应</text>
+    <text x="49" y="691" class="body">初始化：规划器从交互示范学习参考轨迹；控制器从各体形教师蒸馏，再强化跟踪能力。</text>
+    <rect x="49" y="715" width="391" height="130" rx="9" class="node"/>
+    <text x="69" y="747" class="head green">固定规划器 · PPO 更新控制器</text>
+    <text x="69" y="778" class="body">控制器跟踪当前规划器给出的参考。</text>
+    <text x="69" y="806" class="fine">每步按人体与物体的跟踪质量给奖，</text>
+    <text x="69" y="829" class="fine">回合结束时再计入任务结果。</text>
+    <rect x="522" y="715" width="389" height="130" rx="9" class="node"/>
+    <text x="542" y="747" class="head green">固定控制器 · SFPO 更新规划器</text>
+    <text x="542" y="778" class="body">控制器真实执行多组候选计划。</text>
+    <text x="542" y="806" class="fine">执行得好的整段轨迹获得更大权重，</text>
+    <text x="542" y="829" class="fine">使规划器更常采出可执行的参考。</text>
+    <path d="M445 770 H516" class="feedback"/>
+    <path d="M516 802 H445" class="feedback"/>
+    <text x="49" y="870" class="fine muted">两种更新轮换进行。交互图奖励只用于早期的开环控制器训练。</text>
+  </g>
+
+  <g aria-label="SFPO 采样同条件的不同计划，比较仿真回报，以相对优势更新规划器">
+    <rect x="24" y="904" width="912" height="203" rx="14" fill="#faf2e6" stroke="#e0cfb6"/>
+    <text x="45" y="942" class="section brown">SFPO 怎样知道哪段计划更好？</text>
+    <rect x="49" y="963" width="260" height="120" rx="9" class="node"/>
+    <text x="65" y="994" class="head brown">同任务、同初态采样</text>
+    <text x="65" y="1024" class="fine">10 步去噪只在末步注入探索噪声。</text>
+    <text x="65" y="1048" class="fine">物体平移扰动最大，</text>
+    <text x="65" y="1071" class="fine">旋转扰动最小。</text>
+    <path d="M311 1023 H340" class="alt"/>
+    <rect x="345" y="963" width="259" height="120" rx="9" class="node"/>
+    <text x="361" y="994" class="head brown">每条都闭环执行到底</text>
+    <text x="361" y="1024" class="fine">整回合分数取逐步跟踪奖的</text>
+    <text x="361" y="1048" class="fine">时间平均，再加终止时的</text>
+    <text x="361" y="1071" class="fine">任务回报。</text>
+    <path d="M606 1023 H635" class="alt"/>
+    <rect x="640" y="963" width="271" height="120" rx="9" class="node"/>
+    <text x="656" y="994" class="head brown">比较同组回报</text>
+    <text x="656" y="1024" class="fine">组内归一化得到相对优势。</text>
+    <text x="656" y="1048" class="fine">同一回合的各规划窗口</text>
+    <text x="656" y="1071" class="fine">共享该优势，更新规划器。</text>
+  </g>
+  <text x="33" y="1143" class="fine muted">依据论文图 1(a–d)、第 2 节及附录 C–E 重绘。窗口与采样步数采用作者默认配置。</text>
+</svg>

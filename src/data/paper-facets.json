@@ -1703,6 +1703,20 @@
       "space"
     ]
   },
+  "infcoil-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "flow",
+      "physics"
+    ],
+    "controls": [
+      "interaction",
+      "space"
+    ]
+  },
   "intention-anticipation-paper-notes": {
     "topics": [
       "generation",
