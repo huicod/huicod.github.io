@@ -1751,6 +1751,20 @@
       "streaming"
     ]
   },
+  "interphys-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion",
+      "physics"
+    ],
+    "controls": [
+      "space",
+      "interaction"
+    ]
+  },
   "jca-paper-notes": {
     "topics": [
       "generation",

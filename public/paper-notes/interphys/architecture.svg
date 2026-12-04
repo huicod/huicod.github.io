@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1215" viewBox="0 0 960 1215" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">InterPhys · 从物体的已知运动反推人的全身动作</title>
+  <desc id="desc">依据论文图 2、图 3 和补充材料第 4 节绘制。静态场景与逐帧物体位姿为两级扩散模型提供条件。第一级预测双手轨迹、关节力矩以及人和环境、手和物体的接触系数，第二级生成 SMPL 动作。训练前按物体和人体动力学分别拟合监督量。训练时，几何、相对运动和接触系数决定作用力，其广义力与关节力矩共同解释人体的加速度。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203942}
+      .title{font-size:31px;font-weight:700}.lead{font-size:18px;fill:#4b636b}
+      .section{font-size:22px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:17px}.fine{font-size:15px}
+      .blue{fill:#2e5f78}.green{fill:#246a59}.brown{fill:#825a36}
+      .node{fill:#fff;stroke:#c0cdcd;stroke-width:1.4}
+      .wire,.arrow{fill:none;stroke:#537681;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .arrow{marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#537681"/></marker>
+    <marker id="normal" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#327a68"/></marker>
+    <marker id="slide" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#966032"/></marker>
+  </defs>
+  <rect width="960" height="1215" rx="16" fill="#fbfaf7"/>
+  <text x="33" y="50" class="title">InterPhys · 给定物体的运动，人该怎样跟着动？</text>
+  <text x="34" y="83" class="lead">沿实线读生成过程。下半图说明接触力怎么算，以及训练所需的力学监督从哪里来。</text>
+
+  <g aria-label="已知输入与共享条件">
+    <rect x="23" y="107" width="914" height="210" rx="14" fill="#eef5f9" stroke="#bfd2dd"/>
+    <text x="45" y="144" class="section blue">生成条件</text>
+    <g><rect x="45" y="163" width="416" height="81" rx="9" class="node"/>
+      <text x="61" y="194" class="head">静态场景 S</text>
+      <text x="61" y="222" class="body">将背景的三维占据体素编码成一个场景 token。</text></g>
+    <g><rect x="499" y="163" width="416" height="81" rx="9" class="node"/>
+      <text x="515" y="194" class="head">运动物体 O</text>
+      <text x="515" y="222" class="body">编码给定的位姿序列，每帧一个物体 token。</text></g>
+    <path d="M251 245 V268 H709 V245" class="wire"/><path d="M480 268 V279" class="arrow"/>
+    <text x="480" y="302" text-anchor="middle" class="head blue">场景 token 与逐帧物体 token 同时送入两级模型</text>
+  </g>
+  <path d="M480 317 V338" class="arrow"/>
+
+  <g aria-label="第一阶段的扩散模型">
+    <rect x="23" y="342" width="914" height="159" rx="14" fill="#eef5f9" stroke="#bfd2dd"/>
+    <text x="45" y="377" class="section blue">第一级扩散 · 先预测双手位置与力学参数</text>
+    <g><rect x="45" y="395" width="286" height="88" rx="9" class="node"/>
+      <text x="60" y="425" class="head">Transformer 去噪</text>
+      <text x="60" y="455" class="body">条件、扩散步与带噪序列 Yₙ</text></g>
+    <path d="M333 439 H365" class="arrow"/>
+    <g><rect x="371" y="395" width="544" height="88" rx="9" class="node"/>
+      <text x="386" y="426" class="head">H 双手轨迹　τ 内部力矩　A、B 接触系数</text>
+      <text x="386" y="456" class="body">A 对应身体与场景，B 对应手与物体，逐点逐帧预测。</text></g>
+  </g>
+  <path d="M480 502 V525" class="arrow"/>
+  <g aria-label="第二阶段的全身动作生成">
+    <rect x="23" y="529" width="914" height="151" rx="14" fill="#edf6f1" stroke="#bdd2c8"/>
+    <text x="45" y="564" class="section green">第二级扩散 · 把中间预测变成整段人体姿态</text>
+    <g><rect x="45" y="583" width="433" height="80" rx="9" class="node"/>
+      <text x="60" y="613" class="head">另一套 Transformer 去噪</text>
+      <text x="60" y="642" class="body">场景、物体、H、τ、A、B 以及带噪动作 Qₙ</text></g>
+    <path d="M480 623 H517" class="arrow"/>
+    <g><rect x="523" y="583" width="392" height="80" rx="9" class="node"/>
+      <text x="538" y="613" class="head green">输出　Q · T × 75</text>
+      <text x="538" y="642" class="body">各关节旋转、根朝向与根平移</text></g>
+  </g>
+
+  <g aria-label="连续接触模型与训练损失">
+    <rect x="23" y="704" width="914" height="247" rx="14" fill="#f8f2e9" stroke="#d9c7ae"/>
+    <text x="45" y="740" class="section brown">怎样从 A、B 和动作算出接触力？</text>
+    <g aria-label="示意局部表面坐标系和动摩擦方向">
+      <rect x="45" y="759" width="269" height="172" rx="9" class="node"/>
+      <path d="M66 877 L278 822 L281 836 L72 890 Z" fill="#d6e6e0" stroke="#94afa5"/>
+      <path d="M163 850 L146 784" fill="none" stroke="#327a68" stroke-width="3" marker-end="url(#normal)"/>
+      <path d="M163 850 L227 833" fill="none" stroke="#966032" stroke-width="3" marker-end="url(#slide)"/>
+      <circle cx="163" cy="850" r="4.6" fill="#254e49"/>
+      <text x="61" y="788" class="fine green">局部法向</text>
+      <text x="215" y="810" class="fine brown">切向</text>
+      <text x="61" y="913" class="fine">取候选接触点附近的表面</text>
+    </g>
+    <text x="337" y="782" class="body">距离与穿透深度控制接触强度。局部法线决定弹簧阻尼的方向。</text>
+    <text x="337" y="818" class="body">切向含静摩擦和动摩擦，动摩擦大小随法向力变化。</text>
+    <text x="337" y="854" class="body">同一组手物作用力在人体与物体方程中方向相反。</text>
+    <text x="337" y="894" class="head brown">第二级的训练目标</text>
+    <text x="337" y="921" class="body">动作重建误差 + 加权人体动力学残差，鼓励受力与动作相符。</text>
+  </g>
+
+  <g aria-label="训练前的监督构造">
+    <rect x="23" y="975" width="914" height="183" rx="14" fill="#f8f2e9" stroke="#d9c7ae"/>
+    <text x="45" y="1011" class="section brown">训练前 · 从记录的动作反求第一级的监督量</text>
+    <g><rect x="45" y="1031" width="238" height="107" rx="9" class="node"/>
+      <text x="59" y="1060" class="head">已知人体与物体运动</text>
+      <text x="59" y="1089" class="body">配合质量、惯量、几何</text>
+      <text x="59" y="1115" class="body">和候选接触点。</text></g>
+    <path d="M285 1083 H309" class="arrow"/>
+    <g><rect x="315" y="1031" width="268" height="107" rx="9" class="node"/>
+      <text x="330" y="1060" class="head">先按物体动力学拟合</text>
+      <text x="330" y="1089" class="body">求手与物体的系数 B，</text>
+      <text x="330" y="1115" class="body">据此计算手物接触力。</text></g>
+    <path d="M585 1083 H609" class="arrow"/>
+    <g><rect x="615" y="1031" width="300" height="107" rx="9" class="node"/>
+      <text x="630" y="1060" class="head">再按人体动力学拟合</text>
+      <text x="630" y="1089" class="body">代入已求的手物力，估计</text>
+      <text x="630" y="1115" class="body">身体系数 A 与关节力矩 τ。</text></g>
+  </g>
+  <text x="34" y="1194" class="fine" fill="#566b70">据 InterPhys 图 2（接触模型）、图 3（生成流程）及补充材料第 4 节（动力学优化）整理。</text>
+</svg>
