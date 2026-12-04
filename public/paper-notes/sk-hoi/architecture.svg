@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1198" viewBox="0 0 960 1198" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">SK-HOI · 打开抽屉时，物体和人体怎样一起动？</title>
+  <desc id="desc">图解对象是一个柜体和一个抽屉。第一阶段生成每个刚性构件的三点轨迹，Kabsch 恢复各自的刚体位姿。预测出的物体运动分别供第二阶段预测接近程度、第三阶段生成初始人体标记运动。接触距离场只在后续噪声优化中引导人体靠近目标部位，最后从一百三十八个标记拟合 SMPL-X 人体。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203942}
+      .title{font-size:31px;font-weight:700}.lead{font-size:18px;fill:#4a626c}.section{font-size:22px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:17px}.fine{font-size:15px}
+      .blue{fill:#285b77}.green{fill:#236956}.brown{fill:#805833}.node{fill:white;stroke:#beccce;stroke-width:1.3}
+      .wire,.arrow{fill:none;stroke:#4c6e78;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.arrow{marker-end:url(#arr)}
+      .frame{stroke:#526f79;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+      .pc{fill:#397d9a;stroke:#fff;stroke-width:1.4}.pd{fill:#b97538;stroke:#fff;stroke-width:1.4}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10z" fill="#4c6e78"/></marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="1198" rx="16" fill="#fbfaf7"/>
+  <text x="32" y="51" class="title">SK-HOI · 打开抽屉时，物体和人体怎样一起动？</text>
+  <text x="33" y="85" class="lead">先生成物体运动，再预测接触位置，用接触误差修正人体动作。</text>
+
+  <g aria-label="输入以及柜体和抽屉的稀疏关键点示例">
+    <rect x="24" y="108" width="912" height="229" rx="14" fill="#eef5f9" stroke="#bfd2dd"/>
+    <text x="45" y="145" class="section blue">输入与表示</text>
+    <g aria-label="蓝点标出柜体，棕点标出抽屉">
+      <rect x="45" y="163" width="318" height="155" rx="9" class="node"/>
+      <path d="M81 195 L166 178 L256 196 L171 215 Z" fill="#e7eff1" class="frame"/>
+      <path d="M81 195 L171 215 L171 265 L81 243 Z" fill="#d2e0e6" class="frame"/>
+      <path d="M171 215 L256 196 L256 242 L171 265 Z" fill="#e0eaee" class="frame"/>
+      <path d="M174 229 L239 214 L275 227 L209 245 Z" fill="#f9eddb" class="frame"/>
+      <path d="M174 230 L209 245 L209 264 L174 249 Z" fill="#e4c19a" class="frame"/>
+      <path d="M209 245 L275 227 L275 247 L209 264 Z" fill="#eedbc2" class="frame"/>
+      <circle cx="81" cy="195" r="5" class="pc"/><circle cx="166" cy="178" r="5" class="pc"/><circle cx="81" cy="243" r="5" class="pc"/>
+      <circle cx="174" cy="229" r="5" class="pd"/><circle cx="209" cy="245" r="5" class="pd"/><circle cx="275" cy="247" r="5" class="pd"/>
+      <circle cx="83" cy="293" r="5" class="pc"/><text x="94" y="299" class="fine">柜体上的点</text>
+      <circle cx="211" cy="293" r="5" class="pd"/><text x="222" y="299" class="fine">抽屉上的点</text>
+    </g>
+    <text x="389" y="185" class="head">每个刚性构件自成一组</text>
+    <text x="389" y="217" class="body">从标准网格上采样 3 个不共线点，跟踪其世界坐标。</text>
+    <text x="389" y="246" class="body">柜体与抽屉分组，在预设容量内屏蔽空构件槽位。</text>
+    <text x="389" y="282" class="head blue">生成条件</text>
+    <text x="389" y="310" class="body">文本或稀疏航点、物体几何，以及人和物体的前 4 帧。</text>
+  </g>
+  <path d="M480 338 V357" class="arrow"/>
+
+  <g aria-label="第一阶段生成物体关键点与恢复刚体位姿">
+    <rect x="24" y="362" width="912" height="143" rx="14" fill="#eef5f9" stroke="#bfd2dd"/>
+    <text x="45" y="399" class="section blue">阶段 I · 生成各构件的物体运动</text>
+    <text x="46" y="433" class="body">物体流匹配模型输出逐帧关键点轨迹。</text>
+    <text x="46" y="463" class="body">用 Kabsch 将标准三点对齐到预测三点，</text>
+    <text x="46" y="489" class="body">得到各构件该帧最贴合的旋转和平移。</text>
+    <g><rect x="524" y="387" width="385" height="91" rx="9" class="node"/>
+      <text x="545" y="423" class="head blue">如果已有完整物体运动</text>
+      <text x="545" y="455" class="body">直接用给定轨迹驱动后面两条分支。</text></g>
+  </g>
+  <path d="M480 505 V522 M251 522 H709" class="wire"/>
+  <path d="M709 522 V545" class="arrow"/>
+  <path d="M251 522 V545" class="arrow"/>
+
+  <g aria-label="第二阶段预测接触距离场">
+    <rect x="24" y="551" width="445" height="178" rx="14" fill="#f8f2e9" stroke="#d8c7af"/>
+    <text x="45" y="588" class="section brown">阶段 II · 哪些部位会接近？</text>
+    <text x="45" y="623" class="body">接触模型读取物体轨迹、指令和几何。</text>
+    <text x="45" y="655" class="body">每帧估计 47 个人体标记到每个构件上</text>
+    <text x="45" y="683" class="body">384 个稠密表面点的接近程度。</text>
+    <text x="45" y="712" class="fine brown">输出随时间变化的接触距离场 D。</text>
+
+  </g>
+  <g aria-label="第三阶段生成人体初稿">
+    <rect x="491" y="551" width="445" height="178" rx="14" fill="#edf6f1" stroke="#bbd2c6"/>
+    <text x="512" y="588" class="section green">阶段 III · 人体怎样跟随？</text>
+    <text x="512" y="623" class="body">人体模型读取物体轨迹、指令、几何和初态。</text>
+    <text x="512" y="655" class="body">从人体初始噪声生成 138 个全身表面标记</text>
+    <text x="512" y="683" class="body">的三维轨迹，双手各有 40 个标记。</text>
+    <text x="512" y="712" class="fine green">输出待细化的人体运动 H。</text>
+  </g>
+  <path d="M251 729 V749 H709 V729" class="wire"/><path d="M480 749 V771" class="arrow"/>
+
+  <g aria-label="接触引导的噪声优化与网格拟合">
+    <rect x="24" y="777" width="912" height="228" rx="14" fill="#edf6f1" stroke="#bbd2c6"/>
+    <text x="45" y="814" class="section green">阶段 III · 用接触误差反推人体应怎样调整</text>
+    <g>
+      <rect x="45" y="839" width="256" height="84" rx="9" class="node"/>
+      <text x="173" y="873" class="head" text-anchor="middle">更新人体初始噪声</text>
+      <text x="173" y="903" class="fine" text-anchor="middle">物体轨迹保持给定值</text>
+    </g>
+    <path d="M302 881 H335" class="arrow"/>
+    <g>
+      <rect x="340" y="839" width="217" height="84" rx="9" class="node"/>
+      <text x="449" y="873" class="head" text-anchor="middle">重新生成人体标记</text>
+      <text x="449" y="903" class="fine" text-anchor="middle">穿过人体生成网络求梯度</text>
+    </g>
+    <path d="M558 881 H591" class="arrow"/>
+    <g>
+      <rect x="596" y="839" width="319" height="84" rx="9" class="node"/>
+      <text x="755" y="873" class="head" text-anchor="middle">计算两项几何误差</text>
+      <text x="755" y="903" class="fine" text-anchor="middle">预测接触点对的间距 + SDF 穿透惩罚</text>
+    </g>
+    <path d="M755 924 V945 H173 V925" class="arrow"/>
+    <text x="46" y="982" class="body">最终输出物体位姿和人体动作。为恢复人体网格，再用回归器和标记对齐优化拟合 SMPL-X。</text>
+  </g>
+
+  <g aria-label="训练配置和消融证据">
+    <rect x="24" y="1025" width="912" height="124" rx="14" fill="#f3f3f0" stroke="#cecfca"/>
+    <text x="45" y="1060" class="head">三个生成阶段分别学习什么？</text>
+    <text x="45" y="1091" class="body">物体、接触、人体各有独立自编码器；时间压缩 4 倍，在 64 维潜空间分别学习流匹配速度。</text>
+    <text x="45" y="1124" class="body">附录消融：ParaHome 双构件设置中，加入接触优化使时间接触准确率由 0.613 提至 0.669。</text>
+  </g>
+  <text x="33" y="1181" class="fine">据正文图 2–4、式 1–6 与附录 D、附录的消融表 1 整理。示意图以柜体和抽屉为例。</text>
+</svg>

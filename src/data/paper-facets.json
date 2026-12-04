@@ -3866,6 +3866,20 @@
       "style"
     ]
   },
+  "sk-hoi-paper-notes": {
+    "topics": [
+      "generation",
+      "representation",
+      "character"
+    ],
+    "methods": [
+      "flow"
+    ],
+    "controls": [
+      "interaction",
+      "space"
+    ]
+  },
   "skel-betweener-paper-notes": {
     "topics": [
       "editing",
