@@ -3706,6 +3706,20 @@
       "parts"
     ]
   },
+  "scenemi-paper-notes": {
+    "topics": [
+      "editing",
+      "generation",
+      "video"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "space",
+      "interaction"
+    ]
+  },
   "seeg-paper-notes": {
     "topics": [
       "gesture"
@@ -3978,6 +3992,19 @@
       "time",
       "space",
       "parts"
+    ]
+  },
+  "ssomotion-paper-notes": {
+    "topics": [
+      "generation"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "space",
+      "interaction",
+      "time"
     ]
   },
   "stickfree-paper-notes": {

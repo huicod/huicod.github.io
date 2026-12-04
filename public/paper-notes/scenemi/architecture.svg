@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1024" viewBox="0 0 960 1024" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">SceneMI · 如何补出家具之间的动作？</title><desc id="desc">静态场景提供全局占据和关键姿态附近的局部距离向量；已知姿态与掩码、体形、扩散步一起输入时间 U-Net。干净关键帧与噪声关键帧采用不同的回填时段。</desc>
+<defs><style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .title{font-weight:700} .hdr{font-weight:700} path{stroke-linejoin:round;stroke-linecap:round}</style>
+<marker id="ar" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#265d7a"/></marker>
+<marker id="green" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#256555"/></marker>
+<marker id="gold" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#865927"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="1024" rx="15" fill="#fbfaf7" stroke="none" stroke-width="1.3"/>
+<text x="32" y="51" font-size="31" fill="#193842" class="hdr">SceneMI · 如何补出家具之间的动作？</text>
+<text x="33" y="84" font-size="18" fill="#47616b">给定房间、几帧已摆好的姿态及其时间，预测其余时刻的人体运动。</text>
+<rect x="24" y="107" width="912" height="257" rx="13" fill="#edf4f8" stroke="#bed1dc" stroke-width="1.3"/>
+<text x="47" y="144" font-size="22" fill="#265d7a" class="hdr">房间提供两种尺度的几何条件</text>
+<g data-card="48 164 421 175">
+<rect x="48" y="164" width="421" height="175" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="66" y="194" font-size="19" fill="#265d7a" class="hdr">全局 · 人和家具在哪里？</text>
+<text x="66" y="225" font-size="17" fill="#193842">按首帧骨盆位置与朝向对齐房间，</text>
+<text x="66" y="252" font-size="17" fill="#193842">划成 48 × 24 × 48 个占据体素。</text>
+<text x="66" y="279" font-size="17" fill="#193842">每格边长 10 厘米，ViT 编码成</text>
+<text x="66" y="306" font-size="17" fill="#193842">512 维场景向量。</text>
+</g>
+<g data-card="492 164 419 175">
+<rect x="492" y="164" width="419" height="175" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="510" y="194" font-size="19" fill="#256555" class="hdr">局部 · 身体离家具还有多远？</text>
+<text x="510" y="225" font-size="17" fill="#193842">在标准人体表面固定 64 个锚点。</text>
+<text x="510" y="252" font-size="17" fill="#193842">对每个已知姿态，从锚点指向场景</text>
+<text x="510" y="279" font-size="17" fill="#193842">最近点，得到 64 × 3 个偏移分量。</text>
+<text x="510" y="306" font-size="17" fill="#193842">用 MLP 编码，仅在关键帧提供。</text>
+</g>
+<rect x="24" y="390" width="912" height="331" rx="13" fill="#edf5f1" stroke="#bfd5c8" stroke-width="1.3"/>
+<text x="47" y="427" font-size="22" fill="#256555" class="hdr">关键姿态和场景如何进入去噪器</text>
+<path d="M255 340 V382 H35 V540 H48" fill="none" stroke="#265d7a" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M704 340 V382 H924 V486 H910" fill="none" stroke="#256555" stroke-width="2" marker-end="url(#green)"/>
+<g data-card="48 448 421 119">
+<rect x="48" y="448" width="421" height="119" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="66" y="478" font-size="19" fill="#265d7a" class="hdr">全局条件</text>
+<text x="66" y="509" font-size="17" fill="#193842">体形的 7 个尺度与全局场景向量</text>
+<text x="66" y="534" font-size="17" fill="#193842">沿时间维拼接，加入扩散步 t 的嵌入。</text>
+</g>
+<g data-card="492 448 419 119">
+<rect x="492" y="448" width="419" height="119" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="510" y="478" font-size="19" fill="#256555" class="hdr">逐帧条件</text>
+<text x="510" y="509" font-size="17" fill="#193842">在掩码标记处回填关键姿态；将动作、</text>
+<text x="510" y="534" font-size="17" fill="#193842">该帧的局部几何和掩码沿特征维拼接。</text>
+</g>
+<path d="M257 568 V585 H417 V602" fill="none" stroke="#265d7a" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M701 568 V585 H551 V602" fill="none" stroke="#256555" stroke-width="2" marker-end="url(#green)"/>
+<g data-card="210 606 541 94">
+<rect x="210" y="606" width="541" height="94" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="228" y="636" font-size="19" fill="#256555" class="hdr">时间 U-Net · 逐步预测干净动作</text>
+<text x="228" y="667" font-size="17" fill="#193842">1D 卷积与自适应分组归一化处理整段序列。</text>
+</g>
+<rect x="24" y="743" width="912" height="228" rx="13" fill="#fbf2e7" stroke="#dfcdb6" stroke-width="1.3"/>
+<text x="47" y="780" font-size="22" fill="#865927" class="hdr">同一个补间任务，怎样处理带噪声的姿态？</text>
+<text x="49" y="815" font-size="18" fill="#865927" class="hdr">干净关键帧</text>
+<text x="197" y="815" font-size="17" fill="#193842">从第 1000 步到第 1 步，在已知位置持续回填用户给的姿态。</text>
+<text x="49" y="855" font-size="18" fill="#865927" class="hdr">带噪关键帧</text>
+<text x="197" y="855" font-size="17" fill="#193842">第 1000–21 步用观测姿态定住大致动作；最后 20 步放开它，</text>
+<text x="197" y="882" font-size="17" fill="#193842">让关键帧与缺失帧一起去噪。输出允许修正观测的偏差。</text>
+<rect x="48" y="910" width="863" height="41" rx="6" fill="#f4e6d3" stroke="none" stroke-width="1.3"/>
+<text x="64" y="937" font-size="16" fill="#865927">训练监督来自干净动作，并检查正向运动学得到的关节位置与速度。</text>
+<text x="32" y="1000" font-size="15" fill="#47616b">据论文图 2、方法 §3.1–3.2 与补充材料重绘。1000 步和噪声阈值 20 为论文实验设置。</text>
+</svg>

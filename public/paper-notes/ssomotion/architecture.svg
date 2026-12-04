@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1220" viewBox="0 0 960 1220" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">SSOMotion · 如何让人物走到椅子旁再坐下？</title><desc id="desc">动作和目标定义子任务。局部场景转成五面语义占据图。动作特征逐帧先查询方向、再查询场景。控制分支经零初始化线性层调制动作扩散主干；前后两段动作在历史帧位置融合。</desc>
+<defs><style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .title{font-weight:700} .hdr{font-weight:700} path{stroke-linejoin:round;stroke-linecap:round}</style>
+<marker id="ar" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#265d7a"/></marker>
+<marker id="green" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#256555"/></marker>
+<marker id="gold" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#865927"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="1220" rx="15" fill="#fbfaf7" stroke="none" stroke-width="1.3"/>
+<text x="32" y="50" font-size="30" fill="#193842" class="hdr">SSOMotion · 如何让人物走到椅子旁再坐下？</text>
+<text x="33" y="83" font-size="18" fill="#47616b">把每个子任务写成一对条件：要做的动作，以及要到达的位置或交互物体。</text>
+<rect x="24" y="104" width="912" height="278" rx="13" fill="#edf4f8" stroke="#bed1dc" stroke-width="1.3"/>
+<text x="47" y="141" font-size="22" fill="#265d7a" class="hdr">生成一段动作前 · 当前身体能感知什么？</text>
+<g data-card="47 163 414 191">
+<rect x="47" y="163" width="414" height="191" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="65" y="193" font-size="19" fill="#265d7a" class="hdr">场景观测 · 以本段起始骨盆为原点</text>
+<text x="65" y="224" font-size="17" fill="#193842">在身体周围 4 × 4 × 3.2 米的网格</text>
+<text x="65" y="251" font-size="17" fill="#193842">读取已标注的三维语义占据。</text>
+<text x="65" y="278" font-size="17" fill="#193842">沿三轴向两侧投影，实际保留五面，</text>
+<text x="65" y="305" font-size="17" fill="#193842">省去朝向天花板的一面。</text>
+</g>
+<path d="M462 261 H486" fill="none" stroke="#265d7a" stroke-width="2" marker-end="url(#ar)"/>
+<g data-card="492 163 420 191">
+<rect x="492" y="163" width="420" height="191" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="510" y="193" font-size="19" fill="#265d7a" class="hdr">每一面编码语义、距离和颜色</text>
+<text x="510" y="224" font-size="17" fill="#193842">类别名 → CLIP → 共享线性降维，</text>
+<text x="510" y="251" font-size="17" fill="#193842">再把类别特征填回语义图。</text>
+<text x="510" y="278" font-size="17" fill="#193842">深度用高斯函数强调近处物体，</text>
+<text x="510" y="305" font-size="17" fill="#193842">RGB 归一化，得到场景特征。</text>
+</g>
+<rect x="24" y="403" width="912" height="391" rx="13" fill="#edf5f1" stroke="#bfd5c8" stroke-width="1.3"/>
+<text x="47" y="440" font-size="22" fill="#256555" class="hdr">控制分支 · 让每个动作帧依次查询方向和场景</text>
+<g data-card="48 460 415 110">
+<rect x="48" y="460" width="415" height="110" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="66" y="490" font-size="19" fill="#256555" class="hdr">子任务给出方向</text>
+<text x="66" y="521" font-size="17" fill="#193842">走过去：目标位置减去当前骨盆位置。</text>
+<text x="66" y="544" font-size="17" fill="#193842">坐下：采样目标姿态，求逐关节位移。</text>
+</g>
+<g data-card="492 460 420 110">
+<rect x="492" y="460" width="420" height="110" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="510" y="490" font-size="19" fill="#265d7a" class="hdr">已知及待生成的动作</text>
+<text x="510" y="521" font-size="17" fill="#193842">主干读入带噪动作、扩散步、动作标签</text>
+<text x="510" y="544" font-size="17" fill="#193842">及带掩码的关节提示，提取逐帧特征。</text>
+</g>
+<path d="M259 572 V602" fill="none" stroke="#256555" stroke-width="2" marker-end="url(#green)"/>
+<path d="M702 572 V587 H430 V602" fill="none" stroke="#265d7a" stroke-width="2" marker-end="url(#ar)"/>
+<g data-card="48 607 415 111">
+<rect x="48" y="607" width="415" height="111" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="66" y="637" font-size="19" fill="#256555" class="hdr">第 1 次交叉注意力</text>
+<text x="66" y="668" font-size="17" fill="#193842">Q = 逐帧动作特征</text>
+<text x="66" y="691" font-size="17" fill="#193842">K、V = 子任务的目标方向特征</text>
+</g>
+<path d="M464 658 H486" fill="none" stroke="#256555" stroke-width="2" marker-end="url(#green)"/>
+<g data-card="492 607 420 111">
+<rect x="492" y="607" width="420" height="111" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="510" y="637" font-size="19" fill="#256555" class="hdr">第 2 次交叉注意力</text>
+<text x="510" y="668" font-size="17" fill="#193842">Q = 已融入目标方向的逐帧特征</text>
+<text x="510" y="691" font-size="17" fill="#193842">K、V = 五面语义占据图的场景特征</text>
+</g>
+<path d="M913 259 H925 V664 H913" fill="none" stroke="#265d7a" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M703 719 V736" fill="none" stroke="#256555" stroke-width="2" marker-end="url(#green)"/>
+<rect x="48" y="741" width="864" height="37" rx="6" fill="#daeae2" stroke="none" stroke-width="1.3"/>
+<text x="64" y="765" font-size="16" fill="#256555">动作帧随目标与附近家具而变化，其特征经控制分支变成逐层注入主干的信号。</text>
+<rect x="24" y="815" width="912" height="223" rx="13" fill="#edf4f8" stroke="#bed1dc" stroke-width="1.3"/>
+<text x="47" y="852" font-size="22" fill="#265d7a" class="hdr">生成与续接 · 怎样走完，再开始坐？</text>
+<g data-card="48 875 415 125">
+<rect x="48" y="875" width="415" height="125" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="66" y="905" font-size="19" fill="#265d7a" class="hdr">动作扩散主干预测干净运动</text>
+<text x="66" y="936" font-size="16" fill="#193842">控制分支通过零初始化线性层，</text>
+<text x="66" y="958" font-size="16" fill="#193842">逐层把控制信号加回主干。</text>
+<text x="66" y="980" font-size="16" fill="#193842">通过多步去噪得到当前动作片段。</text>
+</g>
+<path d="M465 941 H486" fill="none" stroke="#265d7a" stroke-width="2" marker-end="url(#ar)"/>
+<g data-card="492 875 420 125">
+<rect x="492" y="875" width="420" height="125" rx="9" fill="#fff" stroke="#bfced2" stroke-width="1.3"/>
+<text x="510" y="905" font-size="19" fill="#256555" class="hdr">重叠 H 帧，接下一段</text>
+<text x="510" y="936" font-size="16" fill="#193842">把生成片段与历史的重叠帧融合。</text>
+<text x="510" y="958" font-size="16" fill="#193842">更新身体位置、局部占据和当前目标，</text>
+<text x="510" y="980" font-size="16" fill="#193842">继续处理本任务或进入下一子任务。</text>
+</g>
+<rect x="24" y="1062" width="912" height="108" rx="13" fill="#fbf2e7" stroke="#dfcdb6" stroke-width="1.3"/>
+<text x="47" y="1099" font-size="22" fill="#865927" class="hdr">训练分为两步</text>
+<text x="49" y="1130" font-size="17" fill="#193842">先用动捕预训练无场景主干，再用 HUMANISE 的动作–场景配对共同更新主干与控制分支。</text>
+<text x="32" y="1196" font-size="15" fill="#47616b">据论文图 2、图 3、方法与附录 A 重绘。方向和场景是两次查询的不同信息源。</text>
+</svg>
