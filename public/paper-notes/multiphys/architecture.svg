@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1000" viewBox="0 0 960 1000" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MultiPhys 怎样把视频中的多人动作校正到同一个物理世界？</title>
+  <desc id="desc">SLAHMR 从整段单目视频估计相机、各人的姿态、根轨迹和体型。对一个视频目标帧，所有人分别使用同一个 UHC 策略，根据本人的状态、目标姿态和体型产生动作。在同一个 MuJoCo 场景中同步施加动作，以新的状态重新计算动作，保持目标帧固定。默认两轮后，只记录最后的姿态，再切换目标帧。输出为各人在世界坐标中的三维动作。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253841}
+      .h1{font-size:32px;font-weight:700}.h2{font-size:24px;font-weight:700}.h3{font-size:21px;font-weight:700}
+      .p{font-size:18px}.small{font-size:16px}.muted{fill:#465e67}.blue{fill:#255f7a}.teal{fill:#246650}.gold{fill:#895821}
+      .line,.arrow,.inner,.outer{fill:none;stroke-linejoin:round;stroke-linecap:round}
+      .line,.arrow{stroke:#526e79;stroke-width:2}.arrow{marker-end:url(#grayTip)}
+      .inner{stroke:#42806a;stroke-width:2.3;stroke-dasharray:6 5;marker-end:url(#greenTip)}
+      .outer{stroke:#996c35;stroke-width:2.3;stroke-dasharray:9 5;marker-end:url(#goldTip)}
+    </style>
+    <marker id="grayTip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#526e79"/></marker>
+    <marker id="greenTip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#42806a"/></marker>
+    <marker id="goldTip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#996c35"/></marker>
+    <g id="body" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="-22" r="6.5" stroke-width="3"/><path d="M0-11 0 12m0-19 11 7 15-7m-26 0-9 9-6 9m15 1 8 16 6 14m-14-30-8 16-4 14"/>
+    </g>
+  </defs>
+  <rect width="960" height="1000" fill="#fbfcfc"/>
+  <text x="28" y="49" class="h1">MultiPhys 怎样从视频恢复两个人的三维动作？</text>
+  <text x="30" y="82" class="p muted">先估计两个人在哪里、怎样移动，再把这两条轨迹放入同一个物理场景校正。</text>
+
+  <rect x="26" y="105" width="879" height="147" rx="15" fill="#eff5f8" stroke="#a4c6d5"/>
+  <text x="46" y="140" class="h2 blue">整段视频 · 估计运动学参考</text>
+  <rect x="47" y="157" width="262" height="76" rx="9" fill="white" stroke="#bed3dd"/>
+  <text x="64" y="187" class="h3 blue">单目 RGB 视频</text>
+  <text x="64" y="215" class="small muted">同一镜头内的多人交互</text>
+  <path class="arrow" d="M310 196H344"/>
+  <rect x="346" y="157" width="537" height="76" rx="9" fill="white" stroke="#bed3dd"/>
+  <text x="364" y="187" class="h3 blue">SLAHMR 联合估计相机与三维人体</text>
+  <text x="364" y="215" class="small muted">得到世界坐标中的姿态、根轨迹，以及每人的体型 β。</text>
+  <path class="arrow" d="M469 253v22"/>
+
+  <rect x="26" y="278" width="879" height="75" rx="11" fill="#fbf5ec" stroke="#ddc29d"/>
+  <text x="46" y="308" class="h3 gold">外层 · 取下一个视频目标帧</text>
+  <text x="46" y="335" class="p">取 A 和 B 在同一时刻的参考姿态。校正这一帧期间，两人的目标保持固定。</text>
+  <path class="arrow" d="M469 354v23"/>
+
+  <rect x="26" y="381" width="879" height="388" rx="15" fill="#f0f6f3" stroke="#a7c9ba"/>
+  <text x="46" y="417" class="h2 teal">内层 · loop-N 在同一个目标帧上重复控制</text>
+  <rect x="47" y="435" width="807" height="44" rx="8" fill="white" stroke="#bad1c5"/>
+  <text x="64" y="464" class="p">读各人当前仿真状态（姿态与速度），与各自的目标姿态和体型一起输入策略。</text>
+  <path class="line" d="M451 480v12M240 492h421"/>
+  <path class="arrow" d="M240 492v14"/><path class="arrow" d="M661 492v14"/>
+  <rect x="47" y="509" width="383" height="77" rx="9" fill="white" stroke="#bad1c5"/>
+  <text x="64" y="539" class="h3 teal">角色 A · UHC 策略</text>
+  <text x="64" y="566" class="small muted">用 A 的输入，计算 A 的控制动作。</text>
+  <rect x="471" y="509" width="383" height="77" rx="9" fill="white" stroke="#bad1c5"/>
+  <text x="488" y="539" class="h3 teal">角色 B · 同一套 UHC 策略</text>
+  <text x="488" y="566" class="small muted">用 B 的输入，计算 B 的控制动作。</text>
+  <path class="line" d="M240 588v12h421v-12"/>
+  <path class="arrow" d="M451 600v13"/>
+  <rect x="47" y="616" width="807" height="111" rx="9" fill="white" stroke="#a8c6b7"/>
+  <text x="64" y="648" class="h3 teal">MuJoCo · 两人的动作同时执行</text>
+  <text x="64" y="678" class="p">人体与地面、人体与人体的碰撞共同影响运动。</text>
+  <text x="64" y="706" class="small muted">仿真返回每个人更新后的姿态与速度。</text>
+  <g transform="translate(701 665)" aria-hidden="true">
+    <path d="M-34 44h122" stroke="#cbd5d5" stroke-width="2"/>
+    <use href="#body" color="#367c97"/><use href="#body" color="#42856e" transform="translate(53 0) scale(-1 1)"/>
+    <circle cx="26.5" cy="-7" r="5.5" fill="none" stroke="#dc934b" stroke-width="2"/>
+  </g>
+  <path class="inner" d="M855 675h28V457h-26"/>
+  <text x="48" y="751" class="small teal">尚有内层迭代时，沿绿色虚线用新状态重新计算两人的动作。</text>
+  <path class="arrow" d="M469 770v23"/>
+
+  <rect x="26" y="796" width="879" height="74" rx="11" fill="#fbf5ec" stroke="#ddc29d"/>
+  <text x="46" y="827" class="h3 gold">记录此帧 · 只保留最后一次更新</text>
+  <text x="46" y="853" class="p">主实验每个目标帧运行两轮。保留两人的末状态，作为跟踪下一帧的起点。</text>
+  <path class="outer" d="M907 833h28V315h-27"/>
+  <path class="arrow" d="M469 871v23"/>
+  <rect x="26" y="896" width="879" height="77" rx="11" fill="#eff5f8" stroke="#a4c6d5"/>
+  <text x="46" y="928" class="h3 blue">视频结束 · 输出每个人的三维动作序列</text>
+  <text x="46" y="955" class="p">把校正后的逐帧人体姿态和根轨迹转回 SMPL 表示，保留初估的体型。</text>
+</svg>

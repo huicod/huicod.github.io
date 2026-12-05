@@ -2993,6 +2993,11 @@
     ],
     "controls": []
   },
+  "multiphys-paper-notes": {
+    "topics": ["video", "character"],
+    "methods": ["physics"],
+    "controls": ["interaction"]
+  },
   "munite-paper-notes": {
     "topics": ["multimodal", "video"],
     "methods": ["flow"],
