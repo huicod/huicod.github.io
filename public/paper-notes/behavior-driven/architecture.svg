@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1180" viewBox="0 0 960 1180" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">Behavior-Driven Synthesis 怎样把行为换到另一个起始姿态？</title>
+  <desc id="desc">训练时，LSTM 从整段三维姿态编码行为。主解码器从该序列的首帧重建后续动作；辅助解码器仅凭行为码猜源姿态，交替训练让编码器减少姿态泄漏。可逆流在行为模型训练结束后另行学习后验编码到标准高斯的映射。推理时，从源动作编码得到行为码，或把高斯噪声经逆流变成行为码，两条路径都与给定起始姿态一起驱动同一个三维姿态解码器。可选的二维投影与外观网络再把骨架逐帧绘制成视频。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253841}
+      .title{font-size:31px;font-weight:700}.heading{font-size:23px;font-weight:700}.name{font-size:20px;font-weight:700}
+      .body{font-size:17px}.small{font-size:16px}.muted{fill:#49606a}.blue{fill:#285f79}.green{fill:#24664e}.gold{fill:#875b29}
+      .panel{stroke-width:1.3}.box{fill:#fff;stroke:#bdcfd5;stroke-width:1.2}
+      .arrow,.more{fill:none;stroke:#526d77;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#head)}
+      .more{stroke-dasharray:6 5}
+    </style>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 9 5 1 9Z" fill="#526d77"/>
+    </marker>
+  </defs>
+  <rect width="960" height="1180" fill="#fbfcfc"/>
+  <text x="28" y="45" class="title">怎样让同一段行为从另一种姿态开始？</text>
+  <text x="30" y="76" class="body muted">行为码决定怎样动，起始姿态决定从哪里开始；人物外观在生成视频时单独给出。</text>
+
+  <rect x="24" y="98" width="912" height="392" rx="15" fill="#eff5f8" stroke="#aac8d5" class="panel"/>
+  <text x="44" y="134" class="heading blue">训练行为模型 · 让首帧和行为码各有分工</text>
+  <rect x="44" y="154" width="235" height="88" rx="9" class="box"/>
+  <text x="59" y="184" class="name blue">源三维姿态序列 x</text>
+  <text x="59" y="213" class="body">50 帧 × 17 关节 × 3 坐标</text>
+  <path d="M282 198h43" class="arrow"/>
+  <rect x="328" y="154" width="264" height="88" rx="9" class="box"/>
+  <text x="343" y="184" class="name blue">LSTM 编码整段动作</text>
+  <text x="343" y="213" class="body">用末状态预测均值和方差</text>
+  <path d="M595 198h43" class="arrow"/>
+  <rect x="641" y="154" width="274" height="88" rx="9" class="box"/>
+  <text x="657" y="184" class="name blue">后验采样 · 行为码 zβ</text>
+  <text x="657" y="213" class="body">整段序列对应一个 1024 维向量</text>
+
+  <path d="M128 244v67" class="arrow"/>
+  <text x="141" y="281" class="small muted">取本序列首帧</text>
+  <path d="M723 244v18H442v49" class="arrow"/>
+  <text x="454" y="289" class="small muted">zβ 初始化隐状态</text>
+  <path d="M804 244v67" class="arrow"/>
+  <text x="815" y="283" class="small muted">仅给 zβ</text>
+
+  <rect x="44" y="315" width="510" height="97" rx="9" class="box"/>
+  <text x="60" y="345" class="name blue">主解码器 · 从首帧逐帧重建</text>
+  <text x="60" y="373" class="body">LSTM 每次输入上一姿态，预测下一步的姿态增量。</text>
+  <text x="60" y="396" class="small muted">训练目标：还原这段源动作。</text>
+  <rect x="586" y="315" width="329" height="97" rx="9" class="box"/>
+  <text x="602" y="345" class="name blue">辅助解码器 · 猜源姿态</text>
+  <text x="602" y="373" class="body">三层 MLP 尝试从 zβ 还原姿态。</text>
+  <text x="602" y="396" class="small muted">只在训练时提供姿态泄漏信号。</text>
+  <text x="47" y="446" class="body">交替更新：辅助网络学着猜准，编码器让它更难猜，同时保留主解码器需要的运动信息。</text>
+  <text x="47" y="473" class="small muted">KL 项使用信息预算，避免压缩过强，丢掉行为细节。</text>
+
+  <rect x="24" y="508" width="912" height="132" rx="15" fill="#fbf5ec" stroke="#d8bf9b" class="panel"/>
+  <text x="44" y="543" class="heading gold">随后单独训练可逆流 · 让随机采样落在常见行为码所在的区域</text>
+  <text x="50" y="585" class="name">已训练编码器的行为码 zβ</text>
+  <path d="M305 578h81" class="arrow"/>
+  <text x="405" y="585" class="name gold">可逆映射 Tξ</text>
+  <path d="M553 578h68" class="arrow"/>
+  <text x="641" y="585" class="name">映到标准高斯空间 u</text>
+  <text x="47" y="619" class="small muted">放宽 KL 后，后验编码与标准高斯可能有差距。流学习这两个分布之间的映射。</text>
+
+  <rect x="24" y="659" width="912" height="327" rx="15" fill="#f0f6f3" stroke="#accbbd" class="panel"/>
+  <text x="44" y="695" class="heading green">推理 · 两种取得行为码的方式，共用一个解码器</text>
+  <rect x="44" y="715" width="421" height="90" rx="9" class="box"/>
+  <text x="60" y="746" class="name green">行为迁移 · 给定源动作</text>
+  <text x="60" y="778" class="body">源三维序列 → 已训练编码器 → 源行为码 zβ</text>
+  <rect x="495" y="715" width="420" height="90" rx="9" class="box"/>
+  <text x="511" y="746" class="name green">随机合成 · 给定噪声</text>
+  <text x="511" y="778" class="body">标准高斯采样 u → 逆映射 Tξ⁻¹ → 新行为码 zβ</text>
+  <path d="M257 807v21h222v25" class="arrow"/>
+  <path d="M705 807v21H479" fill="none" stroke="#526d77" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="44" y="858" width="228" height="78" rx="9" class="box"/>
+  <text x="60" y="888" class="name green">目标起始姿态</text>
+  <text x="60" y="915" class="small muted">可取自另一个人或片段</text>
+  <path d="M275 897h47" class="arrow"/>
+  <rect x="326" y="858" width="307" height="78" rx="9" class="box"/>
+  <text x="342" y="888" class="name green">自回归 LSTM 解码器</text>
+  <text x="342" y="915" class="small muted">从给定姿态开始，按 zβ 逐步生成</text>
+  <path d="M636 897h39" class="arrow"/>
+  <rect x="679" y="858" width="236" height="78" rx="9" class="box"/>
+  <text x="695" y="888" class="name green">新的三维姿态序列</text>
+  <text x="695" y="915" class="small muted">每帧输出一组人体关节</text>
+  <text x="46" y="966" class="small muted">迁移时走左路，随机采样时走右路；两条路径都由目标姿态启动动作。</text>
+  <path d="M866 938v70" class="more"/>
+
+  <rect x="24" y="1012" width="912" height="145" rx="15" fill="#f1f4f6" stroke="#c0ccd3" class="panel"/>
+  <text x="44" y="1047" class="heading">可选 · 把三维姿态序列呈现成 RGB 视频</text>
+  <text x="48" y="1085" class="body">逐帧投影三维关节 → 二维骨架</text>
+  <text x="48" y="1124" class="body">一张人物图像 → 外观编码</text>
+  <path d="M327 1080h48v14h44" fill="none" stroke="#526d77" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M285 1119h90v-25h44" class="arrow"/>
+  <text x="437" y="1102" class="name">姿态与外观 U-Net</text>
+  <path d="M626 1094h48" class="arrow"/>
+  <text x="693" y="1102" class="name">逐帧生成 RGB 图像</text>
+</svg>

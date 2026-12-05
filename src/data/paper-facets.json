@@ -194,6 +194,11 @@
       "style"
     ]
   },
+  "behavior-driven-paper-notes": {
+    "topics": ["representation", "generation", "editing"],
+    "methods": [],
+    "controls": []
+  },
   "bimogen-paper-notes": {
     "topics": [
       "generation",
