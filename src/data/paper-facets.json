@@ -1779,6 +1779,17 @@
       "streaming"
     ]
   },
+  "interaction-tracking-paper-notes": {
+    "topics": [
+      "character"
+    ],
+    "methods": [
+      "physics"
+    ],
+    "controls": [
+      "interaction"
+    ]
+  },
   "interphys-paper-notes": {
     "topics": [
       "generation",

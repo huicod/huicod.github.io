@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1290" viewBox="0 0 1024 1290" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">双人接触动作怎样在物理仿真中连续跟踪</title>
+  <desc id="desc">给定一对同步的参考动作，每人根据本人的实际状态和下一参考帧使用同一策略。评估时门控预测各专家的回报并选择一支，该分支含前序专家的动作与增量校正。控制器驱动两个物理角色，接触影响下一步的观测。训练时低回报片段被更频繁地抽取，渐进网络将旧专家较难跟踪的样本交给新专家。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253841}
+      .h1{font-size:32px;font-weight:700}.h2{font-size:23px;font-weight:700}.h3{font-size:19px;font-weight:700}
+      .p{font-size:17px}.small{font-size:15px}.b{font-weight:700}.muted{fill:#465e67}
+      .blue{fill:#255f7a}.teal{fill:#246650}.gold{fill:#895821}
+      .line,.arrow,.feedback{fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .line{stroke:#79929c;stroke-width:1.8}.arrow{stroke:#526e79;stroke-width:2;marker-end:url(#arrow)}
+      .feedback{stroke:#42806a;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#return)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#526e79"/></marker>
+    <marker id="return" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#42806a"/></marker>
+    <g id="standing" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="5">
+      <circle cx="0" cy="-22" r="8" stroke-width="3"/>
+      <path d="M-1-9 0 23M-1-5 14 2 30-13M-1-5 -14 8 -20 20M0 23 13 44 24 65M0 23 -11 43 -15 65"/>
+      <circle cx="30" cy="-13" r="2.2" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="1024" height="1290" fill="#fbfcfc"/>
+  <text class="h1" x="28" y="49">两人击掌时，角色怎样跟住参考动作？</text>
+  <text class="p muted" x="30" y="79">参考给出两只手接下来要去哪里，接触产生的实际运动由物理仿真计算。</text>
+
+  <rect x="27" y="102" width="947" height="515" rx="15" fill="#eff5f8" stroke="#a4c6d5"/>
+  <text class="h2 blue" x="48" y="139">每个控制步 · 从参考帧到执行结果</text>
+  <rect x="47" y="157" width="441" height="130" rx="9" fill="white" stroke="#bed3dd"/>
+  <text class="h3 blue" x="65" y="187">一对同步的参考动作</text>
+  <text class="p" x="65" y="219">取 A 与 B 各自的下一参考帧。</text>
+  <text class="p" x="65" y="246">例如，双方在同一时刻抬手靠近。</text>
+  <text class="small muted" x="65" y="271">目标提供参考位姿及运动速度。</text>
+  <rect x="513" y="157" width="441" height="130" rx="9" fill="white" stroke="#bed3dd"/>
+  <text class="h3 blue" x="531" y="187">两名仿真角色此刻的状态</text>
+  <text class="p" x="531" y="219">各自的局部身体位置、线速度等。</text>
+  <text class="p" x="531" y="246">发生接触后，双手实际位置可能偏移。</text>
+  <text class="small muted" x="531" y="271">每个角色 24 个刚体、69 个自由度。</text>
+  <path class="line" d="M267 288v12h466v-12"/><path class="arrow" d="M500 300v16"/>
+  <rect x="47" y="317" width="907" height="96" rx="9" fill="#fff" stroke="#aec9d4"/>
+  <text class="h3 blue" x="65" y="348">同一套策略分别接收两个角色的观测</text>
+  <text class="p" x="65" y="376">每人读取自身状态，以及相对下一参考帧的位置、旋转和速度差等目标信息。</text>
+  <text class="small muted" x="65" y="399">A、B 分别得到关节控制目标。专家如何选择、如何积累动作修正，见图中部。</text>
+  <path class="arrow" d="M501 414v20"/>
+  <rect x="47" y="437" width="907" height="138" rx="9" fill="#fff" stroke="#adcac0"/>
+  <text class="h3 teal" x="65" y="470">关节目标 → PD 控制器 → 力矩 → 双人物理仿真</text>
+  <text class="p" x="65" y="503">两名角色在同一环境中推进一个时间步。</text>
+  <text class="p" x="65" y="530">双掌接触时，碰撞响应会影响双方后续的姿态和速度。</text>
+  <text class="small muted" x="65" y="557">下一步将新的身体状态与后续参考帧比较，继续跟踪。</text>
+  <g transform="translate(801 493)" aria-hidden="true">
+    <path d="M-50 62H116" stroke="#cbd5d5" stroke-width="2"/>
+    <use href="#standing" transform="scale(.83)" color="#367c97"/>
+    <use href="#standing" transform="translate(51 0) scale(-.83 .83)" color="#42856e"/>
+    <circle cx="25.5" cy="-10.8" r="8" fill="none" stroke="#dc934b" stroke-width="2"/>
+    <text x="-11" y="79" class="small blue">A</text><text x="57" y="79" class="small teal">B</text>
+  </g>
+  <path class="feedback" d="M954 505h41V225h-38"/>
+  <text class="small teal b" x="50" y="601">虚线箭头表示物理执行后的状态反馈。</text>
+
+  <rect x="27" y="638" width="947" height="233" rx="15" fill="#f0f6f3" stroke="#a7c9ba"/>
+  <text class="h2 teal" x="48" y="676">策略内部 · 门控预测回报，专家逐级修正动作</text>
+  <rect x="47" y="695" width="439" height="146" rx="9" fill="#fff" stroke="#bcd2c7"/>
+  <text class="h3 teal" x="64" y="725">门控怎样选择分支？</text>
+  <text class="p" x="64" y="756">同一观测 → 各启用专家的预测回报。</text>
+  <text class="p" x="64" y="785">公开评估代码选择预测值最高的一支。</text>
+  <text class="small muted" x="64" y="816">训练时，用仿真实际给出的回报监督预测值。</text>
+  <path class="arrow" d="M487 770h23"/>
+  <rect x="513" y="695" width="441" height="146" rx="9" fill="#fff" stroke="#bcd2c7"/>
+  <text class="h3 teal" x="530" y="725">选中的分支给出什么？</text>
+  <text class="p" x="530" y="756">第一支给基础动作，后续分支叠加修正。</text>
+  <text class="p" x="530" y="785">若选第三支，动作均值为 a₁ + Δa₂ + Δa₃。</text>
+  <text class="small muted" x="530" y="816">侧向适配器传递早期专家的隐藏特征。</text>
+
+  <rect x="27" y="893" width="947" height="369" rx="15" fill="#fbf5ec" stroke="#ddc29d"/>
+  <text class="h2 gold" x="48" y="930">训练如何把难样本交给后来的专家？</text>
+  <rect x="48" y="949" width="907" height="63" rx="9" fill="#fff" stroke="#e1cfb5"/>
+  <text class="p b gold" x="65" y="976">先抽参考片段</text>
+  <text class="p" x="247" y="976">记录每段最近的平均跟踪回报，回报越低，被抽取的机会越大。</text>
+  <text class="small muted" x="247" y="998">从抽中的片段取随机起始帧，开始本次仿真。</text>
+  <path class="arrow" d="M501 1013v15"/>
+  <rect x="48" y="1031" width="907" height="67" rx="9" fill="#fff" stroke="#e1cfb5"/>
+  <text class="p b gold" x="65" y="1059">逐个训练专家</text>
+  <text class="p" x="247" y="1059">首个专家在全数据上训练。回报增长停滞时冻结它并启用下一支。</text>
+  <text class="small muted" x="247" y="1084">新专家优先学习旧专家预测回报较低的样本，通过动作增量补偿跟踪误差。</text>
+  <path class="arrow" d="M501 1099v15"/>
+  <rect x="48" y="1117" width="907" height="68" rx="9" fill="#fff" stroke="#e1cfb5"/>
+  <text class="p b gold" x="65" y="1145">在仿真中更新</text>
+  <text class="p" x="247" y="1145">PPO 更新当前专家，用适配器复用前序特征。主要实验采用四个专家。</text>
+  <text class="small muted" x="247" y="1170">回报来自刚体和关节的跟踪质量，并计入能耗项，用于约束高频抖动。</text>
+  <text class="small gold b" x="50" y="1221">片段抽样用过去测得的回报，专家分配用当前观测的预测回报。</text>
+  <text class="small muted" x="50" y="1244">这里的“难”由跟踪表现定义。策略观测中列出了姿态与速度，接触力由物理引擎产生。</text>
+</svg>
