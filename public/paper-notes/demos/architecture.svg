@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">DEMOS 怎样随场景变化更新下一步动作</title>
+  <desc id="desc">当前点云在人体根节点周围生成球面方向深度和鸟瞰高程，两种特征与点特征一起输入目标、路线和姿态网络。新预测的六十帧与向前错开一帧的旧窗口按时间融合，结合 A 星路线的低频速度与接触锚点修正。每次只执行首帧，然后再次观察场景。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#20343c}
+      .title{font-size:33px;font-weight:700}.section{font-size:23px;font-weight:700}.sub{font-size:20px;font-weight:700}
+      .p{font-size:17px}.s{font-size:15px}.tiny{font-size:14px}.strong{font-weight:700}
+      .blue{fill:#225e77}.green{fill:#206451}.amber{fill:#875100}.muted{fill:#465e67}
+      .arrow,.link{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+      .arrow{stroke:#526d76;marker-end:url(#end)}.link{stroke:#7b939a}
+    </style>
+    <marker id="end" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L9 5 1 9Z" fill="#526d76"/></marker>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#a3bfba" stroke-width="1.4"/></pattern>
+  </defs>
+  <rect width="1024" height="1536" fill="#fbfcfc"/>
+  <text class="title" x="30" y="48">DEMOS 怎样在有人横穿时调整脚下的路线？</text>
+  <text class="p muted" x="31" y="80">从当前点云预测接下来两秒，将预测与上一轮计划对齐，每次只执行一帧。</text>
+
+  <rect x="28" y="105" width="968" height="74" rx="13" fill="#edf2f4" stroke="#c5d2d6"/>
+  <text class="section" x="48" y="137">时刻 T 的输入</text>
+  <text class="p" x="49" y="162">人体当前根位置、朝向与姿态 ＋ 当前场景点云（含此刻行人或车辆的位置）</text>
+  <path class="arrow" d="M513 179v19"/>
+
+  <rect x="28" y="202" width="968" height="372" rx="15" fill="#edf5f9" stroke="#a7c9d9"/>
+  <text class="section blue" x="48" y="238">用身体周围的点构造两张二维图</text>
+  <rect x="47" y="256" width="453" height="222" rx="9" fill="#fff" stroke="#bfd5df"/>
+  <text class="sub blue" x="63" y="288">球面角深度 · 哪个方向离障碍近？</text>
+  <g transform="translate(125 363)" fill="none" stroke="#8cbdce" stroke-width="1.4">
+    <circle r="47" fill="#f1f7fa"/><ellipse rx="20" ry="47"/><ellipse rx="47" ry="14"/>
+    <path d="M0-47v94M-47 0h94" stroke-dasharray="3 3"/>
+    <path d="M0 0l30-28M0 0l-13-17M0 0l-39 13M0 0l12 34" stroke="#43839a" stroke-width="2"/>
+    <g fill="#225e77" stroke="none"><circle cx="30" cy="-28" r="4"/><circle cx="-13" cy="-17" r="4"/><circle cx="-39" cy="13" r="4"/><circle cx="12" cy="34" r="4"/></g>
+    <circle r="4" fill="#cf733b" stroke="none"/>
+  </g>
+  <text class="p" x="200" y="331">以根为中心取最近 2,500 点。</text>
+  <text class="p" x="200" y="361">按方向分到 36 × 18 个角格，</text>
+  <text class="p" x="200" y="391">每格取到根的最短距离。</text>
+  <path d="M63 427h418" stroke="#d6e4eb"/>
+  <text class="p blue" x="63" y="457">经度循环卷积 ＋ 纬度卷积 → 256 维</text>
+  <rect x="521" y="256" width="455" height="222" rx="9" fill="#fff" stroke="#b6d2cb"/>
+  <text class="sub green" x="537" y="288">鸟瞰高程 · 附近表面有多高？</text>
+  <g transform="translate(544 317)">
+    <rect width="96" height="96" fill="#f6faf8" stroke="#a5bdb5"/>
+    <path d="M12 12h36v24H36v12H12z" fill="#8ab5a7"/><path d="M72 24h12v48H72z" fill="#607e72"/>
+    <rect width="96" height="96" fill="url(#grid)"/><circle cx="48" cy="48" r="4.5" fill="#cf733b"/>
+  </g>
+  <text class="p" x="663" y="331">取最近 20,000 点作俯视投影。</text>
+  <text class="p" x="663" y="361">8.2 米见方分成 41 × 41 格，</text>
+  <text class="p" x="663" y="391">由各格最近俯视深度得到高程。</text>
+  <path d="M537 427h420" stroke="#d2e3dd"/>
+  <text class="p green" x="537" y="457">二维卷积 ＋ 池化 → 128 维</text>
+  <path class="link" d="M273 479v13h480v-13"/><path class="arrow" d="M513 492v12"/>
+  <rect x="47" y="510" width="929" height="48" rx="7" fill="#fff" stroke="#b6d0d6"/>
+  <text class="p strong" x="63" y="541">场景特征 fₛ = 原始点的 MLP 特征 ⊕ 球面深度特征 ⊕ 鸟瞰高程特征</text>
+  <path class="arrow" d="M513 574v20"/>
+
+  <rect x="28" y="598" width="968" height="372" rx="15" fill="#edf5f1" stroke="#a8cbbf"/>
+  <text class="section green" x="48" y="634">从目的地，到根轨迹，再到全身姿态</text>
+  <rect x="47" y="652" width="929" height="64" rx="7" fill="#fff" stroke="#c0d7ce"/>
+  <text class="sub green" x="63" y="680">GoalNet · 采样目标</text>
+  <text class="s muted" x="63" y="702">条件变分自编码器（CVAE）</text>
+  <text class="p" x="360" y="679">起始人体 ＋ 场景 → 目标位置和朝向分布。</text>
+  <text class="p" x="360" y="702">用高程图过滤候选位置，并调整目标高度和朝向。</text>
+  <path class="arrow" d="M513 717v13"/>
+  <rect x="47" y="734" width="929" height="61" rx="7" fill="#fff" stroke="#c0d7ce"/>
+  <text class="sub green" x="63" y="770">RouteNet · 预测根路线</text>
+  <text class="p" x="360" y="761">输入起始姿态、起终点与当前场景，</text>
+  <text class="p" x="360" y="783">输出未来 60 帧的根位置与 6D 朝向。</text>
+  <path class="arrow" d="M513 796v13"/>
+  <rect x="47" y="813" width="929" height="83" rx="7" fill="#fff" stroke="#c0d7ce"/>
+  <text class="sub green" x="63" y="849">PoseNet · 生成身体与手姿</text>
+  <text class="s muted" x="63" y="875">CVAE ＋ 按状态混合的专家网络</text>
+  <text class="p" x="360" y="840">在场景、起始人体、目标和路线条件下逐帧预测状态。</text>
+  <text class="p" x="360" y="862">由根的相对运动估计步态相位变化，按状态概率混合专家权重，</text>
+  <text class="p" x="360" y="884">结合相位生成身体与手的姿态编码。</text>
+  <text class="p strong green" x="49" y="928">本轮候选窗口 = 60 帧根路线 ＋ 对应的 60 帧姿态</text>
+  <text class="s muted" x="49" y="953">训练时三网各自接受目标、路线和姿态监督。用脚／臀／背的静止接触标四类状态，以脚部锚点标行走相位。</text>
+  <path class="arrow" d="M513 970v20"/>
+
+  <rect x="28" y="994" width="968" height="381" rx="15" fill="#faf4e9" stroke="#d9c299"/>
+  <text class="section amber" x="48" y="1030">滑动窗口融合 · 对齐同一未来时刻</text>
+  <text class="p" x="48" y="1063">更新第 τ 项 = w × 旧窗口第 τ+1 项 ＋ (1−w) × 新窗口第 τ 项</text>
+  <text class="s muted" x="48" y="1090">w = [(59−τ)/60]⁴，τ 从 0 到 59。越靠近执行时刻，上一轮连续运动保留越多。</text>
+  <g transform="translate(54 1114)">
+    <circle cx="6" cy="9" r="6" fill="#56837c"/><text class="s" x="20" y="14">上一轮对齐后的预测</text>
+    <circle cx="6" cy="38" r="6" fill="#d1994f"/><text class="s" x="20" y="44">根据当前场景的新预测</text>
+  </g>
+  <g transform="translate(311 1107)">
+    <text class="s" x="0" y="14">首帧</text><text class="s" x="222" y="14">第 30 帧</text><text class="s" x="448" y="14">第 60 帧</text>
+    <rect x="0" y="25" width="185" height="16" rx="3" fill="#d1994f"/><rect x="0" y="25" width="173" height="16" rx="3" fill="#56837c"/>
+    <rect x="222" y="25" width="185" height="16" rx="3" fill="#d1994f"/><rect x="222" y="25" width="12" height="16" rx="3" fill="#56837c"/>
+    <rect x="448" y="25" width="185" height="16" rx="3" fill="#d1994f"/>
+    <text class="s muted" x="0" y="65">旧约 93.5%</text><text class="s muted" x="222" y="65">旧 6.25%</text><text class="s muted" x="448" y="65">全部取新预测</text>
+  </g>
+  <path d="M48 1191h928" stroke="#decbac"/>
+  <text class="p strong amber" x="48" y="1222">路线怎样跟随新出现的障碍？</text>
+  <text class="p" x="48" y="1251">取 A* 路径速度的低频分量，保留融合路线速度的高频分量。积分得到参考轨迹，</text>
+  <text class="p" x="48" y="1278">以未来第 15 帧的水平偏角旋转当前路线。姿态编码沿用前述时间权重。</text>
+  <text class="p strong amber" x="48" y="1314">怎样减轻脚或身体的接触滑动？</text>
+  <text class="p" x="48" y="1344">由状态与相位选接触锚点，将窗口平移上一帧与当前帧锚点平均位置差的 0.6 倍。</text>
+  <path class="arrow" d="M513 1375v19"/>
+
+  <rect x="28" y="1398" width="968" height="109" rx="13" fill="#eaf3f0" stroke="#a7c7b9"/>
+  <text class="section green" x="48" y="1435">执行融合窗口的首帧，下一帧重新读取点云</text>
+  <text class="p" x="48" y="1466">把本轮整段窗口留给下一轮，以新的人体位置重新感知。各轮实际执行的首帧串成长动作。</text>
+  <text class="s muted" x="48" y="1490">首轮以第一次预测初始化。未到达目标时沿用目标并重算路线和姿态，到达后可结束或再采一个目标。</text>
+  <path class="arrow" d="M996 1449h14V143H998" stroke-dasharray="5 5"/>
+</svg>

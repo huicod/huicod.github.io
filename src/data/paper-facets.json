@@ -675,6 +675,20 @@
     ],
     "controls": []
   },
+  "demos-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "phase-frequency"
+    ],
+    "controls": [
+      "space",
+      "interaction",
+      "streaming"
+    ]
+  },
   "dialogue-gesture-representations-paper-notes": {
     "topics": [
       "gesture",
