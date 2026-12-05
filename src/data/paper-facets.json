@@ -3790,6 +3790,21 @@
     ],
     "controls": []
   },
+  "semgeomo-paper-notes": {
+    "topics": [
+      "generation",
+      "representation"
+    ],
+    "methods": [
+      "diffusion",
+      "language"
+    ],
+    "controls": [
+      "interaction",
+      "space",
+      "parts"
+    ]
+  },
   "semges-paper-notes": {
     "topics": [
       "gesture"

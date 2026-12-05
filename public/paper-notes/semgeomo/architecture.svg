@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1300" viewBox="0 0 980 1300" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">SemGeoMo 如何从运动中的物体推断与之配合的人体动作</title>
+  <desc id="desc">目标的逐帧点云分别产生粗语言和几何特征。第一次扩散联合预测两手的位置及两手对物体表面的连续接近度。由手和物体的距离、方位生成细语言。第二次扩散用两类文字和几何关系控制冻结的预训练 MDM，在采样时以关节和脚部约束修正全身动作。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#20303c}
+      .title{font-size:31px;font-weight:700}.section{font-size:23px;font-weight:700}.sub{font-size:19px;font-weight:700}
+      .p{font-size:17px}.note{font-size:15.5px}.blue{fill:#265c7b}.green{fill:#246451}.amber{fill:#81501d}.light{fill:#475964}
+      path,polyline,line{stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#536c76"/></marker>
+    <g id="target">
+      <rect width="48" height="32" rx="3" fill="#e0ecf2" stroke="#406479" stroke-width="2.2"/>
+      <path d="M5 5h38v21H5z" fill="#f5fafb" stroke="#96b2bf" stroke-width="1.4"/>
+      <path d="M24 32v7m-9 1h18" fill="none" stroke="#406479" stroke-width="2.6"/>
+    </g>
+    <g id="person" fill="none" stroke="#286553" stroke-width="3.5">
+      <circle cx="0" cy="0" r="6" fill="#e8f4ed"/><path d="M0 7l2 24m0 0-11 17-4 13m15-30 12 16 6 14m-20-47 11 8 11-6m-20-1 7 12 13-4"/>
+    </g>
+  </defs>
+  <rect width="980" height="1300" fill="#fbfcfc"/>
+  <text class="title" x="30" y="48">SemGeoMo 如何从物体轨迹生成全身动作？</text>
+  <text class="p light" x="32" y="79">以抬显示器为例。已知显示器怎样移动，模型需要推断双手何时托住它，以及身体如何配合。</text>
+
+  <rect x="26" y="102" width="928" height="122" rx="15" fill="#f0f4f6" stroke="#bdcbd1"/>
+  <text class="section" x="49" y="140">已知输入 · 运动目标的逐帧点云</text>
+  <text class="p" x="49" y="175">每帧采样 1,024 个点，保留表面形状和空间轨迹。</text>
+  <text class="note light" x="49" y="202">同一段点云保留两种信息：物体怎样移动，以及手可能接触哪一侧。</text>
+  <g aria-label="显示器逐步上升的示意">
+    <path d="M671 179Q753 178 859 142" fill="none" stroke="#7e98a2" stroke-width="2.2" stroke-dasharray="4 6" marker-end="url(#arrow)"/>
+    <use href="#target" x="626" y="165"/><use href="#target" x="739" y="145"/><use href="#target" x="857" y="120"/>
+    <text class="note light" x="805" y="202">目标运动已给定</text>
+  </g>
+  <path d="M490 225v18" fill="none" stroke="#536c76" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <rect x="26" y="249" width="928" height="342" rx="15" fill="#eef5fa" stroke="#aac4d4"/>
+  <text class="section blue" x="49" y="287">第一阶段 · 从轨迹推断双手位置与物体接触区域</text>
+  <rect x="48" y="307" width="430" height="86" rx="9" fill="#fff9ed" stroke="#d8bd88"/>
+  <text class="sub amber" x="64" y="335">语义条件 · 这可能是什么动作？</text>
+  <text class="p" x="64" y="361">物体类别、包围盒、轨迹与候选动作</text>
+  <text class="p" x="64" y="383">→ 粗粒度 LLaMA 注释 → CLIP 编码</text>
+  <rect x="501" y="307" width="430" height="86" rx="9" fill="#fff" stroke="#afc6d5"/>
+  <text class="sub blue" x="517" y="335">几何条件 · 表面在哪里？</text>
+  <text class="p" x="517" y="361">用固定基点到表面的距离表示形状（BPS），</text>
+  <text class="p" x="517" y="383">结合目标中心，经 MLP 得到逐帧点云特征。</text>
+  <path d="M262 394v7h455v-7m-227 7v11" fill="none" stroke="#536c76" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="48" y="418" width="883" height="101" rx="9" fill="#fff" stroke="#afc6d5"/>
+  <path d="M488 430v74" stroke="#c6d8e1" stroke-width="1.2"/>
+  <text class="sub blue" x="65" y="447">关节分支 · JointTransformer</text>
+  <text class="p" x="65" y="475">读取条件和带噪输入，以自注意力更新关节，</text>
+  <text class="p" x="65" y="500">再用关节特征查询右侧的表面特征。</text>
+  <text class="sub blue" x="509" y="447">表面分支 · AffordanceTransformer</text>
+  <text class="p" x="509" y="475">粗文本与扩散步查询点云和带噪接近度，</text>
+  <text class="p" x="509" y="500">逐点估计表面与左右手的远近。</text>
+  <text class="p blue" x="65" y="549" font-weight="700">联合去噪，得到两种逐帧预测</text>
+  <text class="p" x="65" y="575">双手三维位置 J′（L × 2 × 3）</text>
+  <text class="p" x="508" y="575">表面接近度 A′（L × 1,024 × 2）</text>
+  <path d="M490 592v18" fill="none" stroke="#536c76" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <rect x="26" y="616" width="928" height="145" rx="15" fill="#fff8e9" stroke="#d5bc8d"/>
+  <text class="section amber" x="49" y="651">补充细粒度语言 · 手托在哪里、接触何时改变？</text>
+  <text class="p" x="49" y="684">双手预测位置 J′ + 目标点云 → 计算距离、相对方位及接触变化 → 细粒度 LLM 注释。</text>
+  <text class="p" x="49" y="713">注释器将过程划为三段，描述左右手接触的部位，并推断手臂、躯干和腿的配合。</text>
+  <text class="note amber" x="49" y="741">训练时用成对样本微调粗注释器（LoRA）。推理时可自动生成描述，实验另比较使用真值文本的结果。</text>
+  <g transform="translate(845 674)" aria-label="显示器下沿靠近手的位置，橙色表示左右手与表面的接近区域">
+    <use href="#target"/>
+    <g fill="#ebaa4e"><circle cx="8" cy="27" r="6"/><circle cx="40" cy="27" r="6"/></g>
+    <g fill="#904f1c"><circle cx="8" cy="30" r="2.8"/><circle cx="40" cy="30" r="2.8"/></g>
+    <path d="m-4 38 9-4m47 4-9-4" fill="none" stroke="#81501d" stroke-width="2"/>
+  </g>
+  <text class="note amber" x="812" y="739">接近区域示意</text>
+  <path d="M490 762v18" fill="none" stroke="#536c76" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <rect x="26" y="786" width="928" height="323" rx="15" fill="#edf6f1" stroke="#a6c4b6"/>
+  <text class="section green" x="49" y="823">第二阶段 · 用语言与几何控制全身动作扩散</text>
+  <rect x="48" y="841" width="335" height="106" rx="9" fill="#fffaf1" stroke="#d8bd88"/>
+  <text class="sub amber" x="64" y="871">两级语言</text>
+  <text class="p" x="64" y="902">粗描述 → CLIP</text>
+  <text class="p" x="64" y="927">三段细描述 → LongCLIP</text>
+  <rect x="403" y="841" width="528" height="106" rx="9" fill="#fff" stroke="#abcbba"/>
+  <text class="sub green" x="419" y="871">几何条件沿用第一阶段预测</text>
+  <text class="p" x="419" y="902">点云特征 + A′ → MLP 与时序 Transformer → K、V</text>
+  <text class="p" x="419" y="927">J′ → MLP → Q，以双手位置查询表面特征</text>
+  <path d="M215 948v15h275m177-15v15H490v14" fill="none" stroke="#536c76" stroke-width="2.1" marker-end="url(#arrow)"/>
+  <rect x="48" y="984" width="883" height="104" rx="9" fill="#fff" stroke="#abcbba"/>
+  <text class="sub green" x="64" y="1015">拼接两级文本特征与几何特征 → Motion ControlNet</text>
+  <text class="p" x="64" y="1045">两条网络均从预训练 MDM 初始化。训练 ControlNet，各层经零初始化线性层注入冻结的 MDM。</text>
+  <text class="p" x="64" y="1072">MDM 接收带噪人体动作，在条件引导下逐步还原整段全身运动。</text>
+  <path d="M490 1110v18" fill="none" stroke="#536c76" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <rect x="26" y="1134" width="928" height="141" rx="15" fill="#f1f6f5" stroke="#adc3bb"/>
+  <text class="section green" x="49" y="1171">采样修正与输出</text>
+  <text class="p" x="49" y="1202">每个去噪步用 L-BFGS 修正后验均值，接触时约束手的位置，并抑制脚部漂浮与滑动。</text>
+  <text class="p" x="49" y="1234" font-weight="700">输出 L × 263 的连续全身动作序列</text>
+  <text class="note light" x="49" y="1259">可由运动特征恢复人体骨架，再与输入的目标轨迹一同播放。L 表示帧数。</text>
+  <g transform="translate(845 1212)" aria-label="人托起显示器的动作示意">
+    <use href="#person"/><g transform="translate(22 6) scale(.67)"><use href="#target"/></g>
+  </g>
+</svg>
