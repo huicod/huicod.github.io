@@ -1779,6 +1779,20 @@
       "interaction"
     ]
   },
+  "interweave-paper-notes": {
+    "topics": [
+      "generation",
+      "character"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "interaction",
+      "space",
+      "parts"
+    ]
+  },
   "jca-paper-notes": {
     "topics": [
       "generation",

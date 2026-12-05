@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1354" viewBox="0 0 980 1354" role="img" aria-labelledby="title desc" xml:lang="zh-CN"><title id="title">InterWeave：从房间中的搬运路线到双手的接触位置</title><desc id="desc">文字、目标、房间和物体形状输入场景级生成器。物体和人的根轨迹引导局部身体运动，两帧前缀衔接相邻窗口。第二阶段在物体坐标中联合生成手指、上身修正、物体残差及手与物体表面的关系场，保留根与下肢动作。下框单独描述训练样本和监督。</desc>
+<defs><style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .bold{font-weight:700}path{stroke-linecap:round;stroke-linejoin:round}</style>
+<marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#285e7a"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#25695a"/></marker>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9Z" fill="#885c28"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="979" height="1353" rx="14" fill="#fcfbf8" stroke="#ced8d6" stroke-width="1.3"/>
+<text x="33" y="48" font-size="31" fill="#223c45" class="bold">InterWeave · 人搬着椅子时，路线与抓握怎样配合？</text>
+<text x="34" y="80" font-size="18" fill="#516871" class="txt">同一段动作先按房间尺度生成，再转到椅子自身的坐标系修整双手。</text>
+<rect x="25" y="103" width="930" height="135" rx="12" fill="#f5f5ed" stroke="#d8d9c9" stroke-width="1.3"/>
+<text x="46" y="133" font-size="21" fill="#223c45" class="bold">推理输入</text>
+<text x="47" y="165" font-size="17" fill="#223c45" class="txt">指令，例如“提起椅子，向前走，再放下”；房间几何和椅子的标准形状。</text>
+<text x="47" y="195" font-size="17" fill="#223c45" class="txt">人的终点是地面上的二维骨盆目标，椅子的终点是三维位置。</text>
+<text x="47" y="220" font-size="15" fill="#516871" class="txt">首个动作窗给定两帧起始状态，用来确定人和椅子从哪里出发。</text>
+<g aria-label="示例房间的俯视图，分别标出人体和椅子的目标位置。"><rect x="735" y="114" width="197" height="112" rx="5" fill="#fffef9" stroke="#d4d6c9"/>
+<text x="747" y="136" font-size="14" fill="#53615c">房间俯视 · 目标示意</text>
+<path d="M748 211V148H918V211H833 M806 211H748" fill="none" stroke="#c2c7be" stroke-width="2"/>
+<rect x="764" y="160" width="39" height="26" rx="3" fill="#e8e6db" stroke="#b3b2a8"/>
+<text x="770" y="180" font-size="13" fill="#656656">桌子</text>
+<circle cx="829" cy="165" r="4" fill="#285e7a"/><text x="841" y="171" font-size="14" fill="#285e7a">人</text>
+<path d="M858 179l5 5-5 5-5-5Z" fill="#a26b29"/><text x="869" y="190" font-size="14" fill="#845a2d">椅子</text></g>
+<path d="M490 239 V250" fill="none" stroke="#285e7a" stroke-width="2" marker-end="url(#b)"/>
+<rect x="25" y="254" width="930" height="335" rx="12" fill="#edf4f8" stroke="#bbcfdb" stroke-width="1.3"/>
+<text x="46" y="292" font-size="22" fill="#285e7a" class="bold">阶段一 · 先安排人和椅子怎样通过房间</text>
+<g data-card="47 314 352 193">
+<rect x="47" y="314" width="352" height="193" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="63" y="342" font-size="18" fill="#285e7a" class="bold">随去噪更新的场景观察</text>
+<text x="63" y="369" font-size="16" fill="#223c45" class="txt">从房间的 2 厘米网格中裁出局部体素，</text>
+<text x="63" y="394" font-size="16" fill="#223c45" class="txt">标出空处、障碍、椅子及二者重叠。</text>
+<text x="63" y="419" font-size="16" fill="#223c45" class="txt">上一去噪步预测的物体轨迹用于更新</text>
+<text x="63" y="444" font-size="16" fill="#223c45" class="txt">中间帧场景块。ViT 编码场景；文本、</text>
+<text x="63" y="469" font-size="16" fill="#223c45" class="txt">物体形状与目标作为共享条件。</text>
+</g>
+<g data-card="456 314 474 77">
+<rect x="456" y="314" width="474" height="77" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="472" y="342" font-size="18" fill="#285e7a" class="bold">全局 Transformer</text>
+<text x="472" y="369" font-size="16" fill="#223c45" class="txt">从整段带噪动作预测人体根节点与物体的位姿（18 维）。</text>
+</g>
+<g data-card="456 440 474 77">
+<rect x="456" y="440" width="474" height="77" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="472" y="468" font-size="18" fill="#285e7a" class="bold">局部 Transformer</text>
+<text x="472" y="495" font-size="16" fill="#223c45" class="txt">读取轨迹描述与带噪局部动作，生成身体姿态与双手接触。</text>
+</g>
+<path d="M400 383 H428 V355 H452" fill="none" stroke="#285e7a" stroke-width="2" marker-end="url(#b)"/>
+<path d="M428 383 V473 H452" fill="none" stroke="#285e7a" stroke-width="2" marker-end="url(#b)"/>
+<path d="M470 392 V435" fill="none" stroke="#285e7a" stroke-width="2" marker-end="url(#b)"/>
+<text x="482" y="420" font-size="15" fill="#285e7a" class="txt">转为 14 维根坐标描述，包含物体相对人体的位置与朝向</text>
+<path d="M694 518 V532" fill="none" stroke="#285e7a" stroke-width="2" marker-end="url(#b)"/>
+<rect x="47" y="535" width="883" height="36" rx="6" fill="#dcebf2" stroke="none" stroke-width="1.3"/>
+<text x="62" y="559.0" font-size="17" fill="#285e7a" class="bold">粗动作 · 10 Hz，每窗 16 帧；用末两帧续接下窗。此时已有搬运过程和接触提示，手指尚待生成。</text>
+<rect x="25" y="614" width="930" height="457" rx="12" fill="#edf5f0" stroke="#bfd7c9" stroke-width="1.3"/>
+<path d="M490 574 V609" fill="none" stroke="#25695a" stroke-width="2" marker-end="url(#g)"/>
+<text x="46" y="650" font-size="22" fill="#25695a" class="bold">阶段二 · 在物体坐标中同时修整手势与手掌、指尖的接触</text>
+<g data-card="47 670 423 147">
+<rect x="47" y="670" width="423" height="147" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="63" y="698" font-size="18" fill="#25695a" class="bold">从粗动作找持续接触的表面锚点</text>
+<text x="63" y="725" font-size="16" fill="#223c45" class="txt">检测一次持续接触，在最靠近物体的时刻，</text>
+<text x="63" y="750" font-size="16" fill="#223c45" class="txt">把活跃的掌心或指尖对应到最近表面点。</text>
+<text x="63" y="775" font-size="16" fill="#223c45" class="txt">同一次接触跨帧、跨重叠窗口沿用这个点。</text>
+</g>
+<g data-card="497 670 433 147">
+<rect x="497" y="670" width="433" height="147" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="513" y="698" font-size="18" fill="#25695a" class="bold">以椅子为坐标系表达每一帧的接触</text>
+<text x="513" y="725" font-size="16" fill="#223c45" class="txt">双掌和十个指尖，对应 256 个物体表面点。</text>
+<text x="513" y="750" font-size="16" fill="#223c45" class="txt">每对点记三维偏移、有符号法向位移和接近度，</text>
+<text x="513" y="775" font-size="16" fill="#223c45" class="txt">组成 12 × 256 × 5 的关系场。</text>
+</g>
+<path d="M260 818 V833 H460 V849" fill="none" stroke="#25695a" stroke-width="2" marker-end="url(#g)"/>
+<path d="M713 818 V833 H526 V849" fill="none" stroke="#25695a" stroke-width="2" marker-end="url(#g)"/>
+<g data-card="47 853 883 123">
+<rect x="47" y="853" width="883" height="123" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="63" y="881" font-size="18" fill="#25695a" class="bold">同一个细化 Transformer 联合去噪</text>
+<text x="63" y="908" font-size="16" fill="#223c45" class="txt">粗动作上采样到 30 Hz。关系特征传给对应的手指链、手腕和物体；固定锚点经门控作为条件。</text>
+<text x="63" y="933" font-size="16" fill="#223c45" class="txt">更新 13 个上身关节的旋转残差、30 个手关节的旋转、受限的物体位姿残差，以及关系场。</text>
+<text x="63" y="958" font-size="16" fill="#223c45" class="txt">根节点与下肢沿用粗动作。手指和关系场采用同步的噪声步，允许较大的接触修正。</text>
+</g>
+<path d="M490 977 V993" fill="none" stroke="#25695a" stroke-width="2" marker-end="url(#g)"/>
+<rect x="47" y="997" width="883" height="46" rx="6" fill="#dcece2" stroke="none" stroke-width="1.3"/>
+<text x="62" y="1026.0" font-size="17" fill="#25695a" class="bold">输出 · 人走过房间时的全身动作（含手指）、椅子的刚体运动，以及手与表面的接触关系。</text>
+<rect x="25" y="1091" width="930" height="219" rx="12" fill="#faf2e6" stroke="#dfcdb3" stroke-width="1.3"/>
+<text x="46" y="1126" font-size="21" fill="#885c28" class="bold">训练时，配对数据与修正目标从哪里来？</text>
+<g data-card="47 1145 423 145">
+<rect x="47" y="1145" width="423" height="145" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="63" y="1173" font-size="18" fill="#885c28" class="bold">先构建场景配对，再训练阶段一</text>
+<text x="63" y="1200" font-size="16" fill="#223c45" class="txt">取 InterAct 的人和物体动捕，在 TRUMANS、</text>
+<text x="63" y="1225" font-size="16" fill="#223c45" class="txt">LINGO 房间里一起平移和转向。按扫掠体积</text>
+<text x="63" y="1250" font-size="16" fill="#223c45" class="txt">筛除碰撞与支撑不足的位置，再计算接触标签。</text>
+</g>
+<g data-card="497 1145 433 145">
+<rect x="497" y="1145" width="433" height="145" rx="9" fill="#fff" stroke="#c6d4d5" stroke-width="1.3"/>
+<text x="513" y="1173" font-size="18" fill="#885c28" class="bold">阶段二看到的是模型实际生成的误差</text>
+<text x="513" y="1200" font-size="16" fill="#223c45" class="txt">把阶段一自行续接的窗口与原动作同帧配对，</text>
+<text x="513" y="1225" font-size="16" fill="#223c45" class="txt">计算上身、物体和手的修正目标，并重算关系场。</text>
+<text x="513" y="1250" font-size="16" fill="#223c45" class="txt">用动作、关系、锚点与穿透损失共同训练。</text>
+</g>
+<path d="M473 1216 H493" fill="none" stroke="#885c28" stroke-width="2" marker-end="url(#a)"/>
+<text x="33" y="1337" font-size="15" fill="#516871" class="txt">按原文图 2、图 3、§4 及附录 A、D 重绘。锚点提供跨帧接触参照；物体只在粗轨迹附近做位姿修正。</text>
+</svg>
