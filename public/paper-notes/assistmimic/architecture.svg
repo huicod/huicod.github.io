@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1090" viewBox="0 0 960 1090" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">AssistMimic 如何让两个角色学会配合起身？</title>
+  <desc id="desc">单人 PHC 权重分别初始化助人者和受助者策略。控制时，两者均读取配对参考、自身和伙伴状态。距离近时，助人者重算手部目标。两套策略各输出关节控制，共同在物理仿真中执行。受助者的部分关节受限，仿真产生的姿态和接触反馈进入下一步。训练另外计算跟踪、接触与稳定奖励，先用 PPO 学专家，再用 DAgger 蒸馏通用策略。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#253841}
+      .title{font-size:30px;font-weight:700}.h2{font-size:23px;font-weight:700}.h3{font-size:20px;font-weight:700}
+      .p{font-size:18px}.s{font-size:16px}.blue{fill:#255f7a}.gold{fill:#875818}.teal{fill:#246650}.muted{fill:#465e67}
+      .wire,.arrow,.feedback,.train{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+      .wire,.arrow{stroke:#526e79}.arrow{marker-end:url(#tip)}.feedback{stroke:#407f68;stroke-dasharray:7 5;marker-end:url(#greenTip)}
+      .train{stroke:#986b36;stroke-dasharray:6 5;marker-end:url(#goldTip)}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#526e79"/></marker>
+    <marker id="greenTip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#407f68"/></marker>
+    <marker id="goldTip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#986b36"/></marker>
+  </defs>
+  <rect width="960" height="1090" fill="#fbfcfc"/>
+  <text class="title" x="28" y="48">AssistMimic 如何让两个角色学会配合起身？</text>
+  <text class="p muted" x="30" y="82">同一段双人参考，两个分别决策的角色，在同一个物理环境里交换力。</text>
+
+  <g>
+    <rect x="26" y="104" width="908" height="104" rx="13" fill="#eff5f8" stroke="#a4c6d5"/>
+    <text class="h2 blue" x="46" y="140">训练起点 · 从单人跟踪控制器 PHC 迁移</text>
+    <text class="p" x="46" y="172">两套策略各复制一份预训练权重，新增的伙伴与接触特征对应的输入权重初始为零。</text>
+    <text class="s muted" x="46" y="196">两者起初都能站立、跟踪动作，随后分别学助人和受助的角色行为。</text>
+  </g>
+
+  <rect x="26" y="232" width="908" height="574" rx="15" fill="#f0f6f3" stroke="#a7c9ba"/>
+  <text class="h2 teal" x="46" y="268">逐步控制 · 训练和测试都运行</text>
+  <g>
+    <rect x="46" y="289" width="374" height="102" rx="9" fill="white" stroke="#bed3dd"/>
+    <text class="h3 blue" x="63" y="322">配对参考动作</text>
+    <text class="p" x="63" y="351">读取下一时刻两人的目标姿态、速度。</text>
+    <text class="s muted" x="63" y="377">两人的参考沿同一时间轴前进。</text>
+  </g>
+  <g>
+    <rect x="448" y="289" width="430" height="102" rx="9" fill="white" stroke="#bad1c5"/>
+    <text class="h3 teal" x="465" y="322">当前仿真状态</text>
+    <text class="p" x="465" y="351">自身与伙伴姿态、双方接触、自身受力，</text>
+    <text class="s muted" x="465" y="377">以及上一步自己的控制动作。</text>
+  </g>
+  <path class="wire" d="M233 392v14h430v-14"/>
+  <path class="arrow" d="M448 406v13"/>
+  <g>
+    <rect x="46" y="421" width="832" height="48" rx="8" fill="#e0ede8" stroke="#bad1c5"/>
+    <text class="p" x="64" y="452">各自组织策略输入：自身状态 ＋ 自身视角的交互信息 ＋ 下一参考帧相对当前的差值</text>
+  </g>
+  <path class="wire" d="M459 470v13M248 483h425"/>
+  <path class="arrow" d="M248 483v14"/>
+  <path class="arrow" d="M673 483v14"/>
+  <g>
+    <rect x="46" y="499" width="405" height="139" rx="9" fill="#fff9f0" stroke="#d7b98e"/>
+    <text class="h3 gold" x="63" y="531">助人者策略 π<tspan baseline-shift="sub" font-size="14">S</tspan></text>
+    <text class="p" x="63" y="564">两人根部间距 ≤ 1.3 m 时，重算手部目标。</text>
+    <text class="s muted" x="63" y="592">受助者锚点的仿真位置 ＋ 动捕中的手部偏移</text>
+    <text class="s muted" x="63" y="619">据此与当前观测，输出助人者的动作。</text>
+  </g>
+  <g>
+    <rect x="471" y="499" width="407" height="139" rx="9" fill="#f2f7fa" stroke="#aac7d4"/>
+    <text class="h3 blue" x="488" y="531">受助者策略 π<tspan baseline-shift="sub" font-size="14">R</tspan></text>
+    <text class="p" x="488" y="564">跟踪自己的参考，感知对方姿态和接触。</text>
+    <text class="s muted" x="488" y="592">在自身关节驱动力受限的情况下，</text>
+    <text class="s muted" x="488" y="619">仍主动输出受助者的动作。</text>
+  </g>
+  <path class="wire" d="M248 639v15h425v-15"/>
+  <path class="arrow" d="M459 654v14"/>
+  <g>
+    <rect x="46" y="671" width="832" height="85" rx="9" fill="white" stroke="#a8c6b7"/>
+    <text class="h3 teal" x="64" y="703">共享物理仿真 · 同时执行两人的关节控制，更新姿态、速度和接触力</text>
+    <text class="p" x="64" y="734">受助者的部分关节采用较低的 PD 增益和力矩上限，支撑力会改变其下一步状态。</text>
+  </g>
+  <path class="feedback" d="M879 711h31V339h-29"/>
+  <text class="s teal" x="47" y="786">绿色虚线将新状态送回下一控制步。连续记录两人的仿真状态，即得到实际执行的双人运动。</text>
+
+  <path class="train" d="M459 808v24"/>
+  <rect x="26" y="835" width="908" height="226" rx="13" fill="#fbf5ec" stroke="#ddc29d"/>
+  <text class="h2 gold" x="46" y="871">只在学习时 · 用仿真结果评估这一控制步</text>
+  <g>
+    <rect x="46" y="889" width="431" height="94" rx="8" fill="white" stroke="#ddc9ab"/>
+    <text class="h3 gold" x="64" y="920">助人者的近手接触奖励</text>
+    <text class="s" x="64" y="948">腕到受助者上身 ≤ 0.4 m 时，手部改按距离、</text>
+    <text class="s" x="64" y="972">指部接触力和接触奖励计分。远时按参考跟踪。</text>
+  </g>
+  <g>
+    <rect x="491" y="889" width="423" height="94" rx="8" fill="white" stroke="#ddc9ab"/>
+    <text class="h3 gold" x="508" y="920">跟踪质量与受助者状态</text>
+    <text class="s" x="508" y="948">结合跟踪、功率惩罚、动作先验和辅助奖励。</text>
+    <text class="s" x="508" y="972">辅助项关注受助者头部高度，部分设置还计力矩。</text>
+  </g>
+  <text class="p" x="47" y="1018">PPO 联合学习两种角色的专家策略，再用 DAgger 将多个专家蒸馏为通用策略。</text>
+  <text class="s muted" x="47" y="1046">测试时使用已学策略执行上方的控制循环。</text>
+</svg>

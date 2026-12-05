@@ -160,6 +160,11 @@
       "streaming"
     ]
   },
+  "assistmimic-paper-notes": {
+    "topics": ["character"],
+    "methods": ["physics"],
+    "controls": ["interaction"]
+  },
   "autokeyframe-paper-notes": {
     "topics": [
       "generation",
