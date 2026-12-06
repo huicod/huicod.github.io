@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="668" viewBox="0 0 970 668" role="img" aria-labelledby="title desc">
+<title id="title">FlexMoGen 如何把风格参考排到时间和身体部位上</title>
+<desc id="desc">上方是三步训练，下方顺着两路输入读图。文字与噪声进入动作扩散主干；参考骨架经过分部位编码，按时间或部位组装后，逐层给注意力的键和值加上偏置。最后由动作解码器还原三维骨架。</desc>
+<defs>
+ <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#496072"/></marker>
+ <style>
+ text{font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#213748}.section{font-size:21px;font-weight:700}.node{font-size:19px;font-weight:700}.line{font-size:16px}.small{font-size:15px}.arrow{fill:none;stroke:#496072;stroke-width:2;marker-end:url(#head)}.thin{fill:none;stroke:#708ea1;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#head)}
+ </style>
+</defs>
+<rect width="970" height="668" rx="15" fill="#fbfcfd"/>
+<rect x="12" y="12" width="946" height="142" rx="14" fill="#edf1f6"/>
+<text x="32" y="44" class="section">训练时先学三种能力</text>
+<g class="line"><text x="32" y="83" class="node">动作压缩与文本生成</text><text x="32" y="110">动作 VAE 保留时间维</text><text x="32" y="133">预训练文本条件扩散主干</text>
+<text x="338" y="83" class="node">从骨架提取风格</text><text x="338" y="110">根轨迹 + 采样的部位编码</text><text x="338" y="133">重建动作，学习风格编码器</text>
+<text x="644" y="83" class="node">微调风格适配器 SAM</text><text x="644" y="110">冻结上述模块，训练 K、V 投影</text><text x="644" y="133">用动作重建与风格保持作监督</text></g>
+<path d="M314 72v60m307-60v60" stroke="#c6d1dc" stroke-width="1.5"/>
+<text x="32" y="200" class="section">生成时，文字和参考分别进入</text>
+<rect x="28" y="224" width="225" height="77" rx="10" fill="#dceafa"/><text x="43" y="254" class="node">内容文本与时间区间</text><text x="43" y="282" class="line">例如双脚跳 → 侧跳 → 踢腿</text>
+<rect x="290" y="224" width="236" height="77" rx="10" fill="#e9f2fb"/><text x="306" y="254" class="node">文本与位置条件</text><text x="306" y="282" class="line">动作噪声潜变量、扩散步</text>
+<path class="arrow" d="M253 262h34"/><path class="arrow" d="M527 262h90v38"/>
+<rect x="28" y="340" width="225" height="82" rx="10" fill="#d9ede7"/><text x="43" y="370" class="node">一个或多个风格骨架</text><text x="43" y="398" class="line">每个参考贡献可选部位</text>
+<rect x="290" y="336" width="235" height="90" rx="10" fill="#e5f2ed"/><text x="306" y="367" class="node">冻结的风格编码器</text><text x="306" y="394" class="line">五个部位加根，共 384 维</text><text x="306" y="416" class="small">推理取后验均值</text>
+<path class="arrow" d="M253 381h34"/><path class="arrow" d="M405 426v29"/>
+<rect x="290" y="458" width="235" height="88" rx="10" fill="#e5f2ed"/><text x="306" y="489" class="node">按部位、按区间组装</text><text x="306" y="517" class="line">在指定区间重复参考编码</text><text x="306" y="538" class="small">每 4 帧对应一个潜变量</text>
+<rect x="563" y="306" width="370" height="135" rx="12" fill="#dceafa"/><text x="582" y="340" class="node">冻结的文本条件扩散主干 × 7 层</text><text x="582" y="370" class="line">邻近时间位置相互注意，保留起止标记</text><text x="582" y="398" class="line">Q 来自当前隐状态；K、V 接受风格偏置</text><text x="582" y="423" class="small">DDIM 迭代预测干净的动作潜变量</text>
+<rect x="563" y="458" width="370" height="88" rx="10" fill="#f7eacb"/><text x="582" y="489" class="node">SAM 逐层投影</text><text x="582" y="520" class="line">当前参考编码 → 对应位置的 ΔK 和 ΔV</text>
+<path class="arrow" d="M525 501h34"/><path class="arrow" d="M751 458v-13"/>
+<path class="thin" d="M884 154v52h61v244h-38v6"/>
+<path class="arrow" d="M933 376h20v211h-31"/>
+<rect x="563" y="562" width="355" height="57" rx="10" fill="#edf1f6"/><text x="582" y="597" class="node">动作解码器 → 25 关节骨架序列</text>
+<text x="32" y="602" class="line">实线为推理数据流；虚线为微调得到的参数。</text>
+<text x="32" y="647" class="small" fill="#556674">依据原文图 2–5 与附录 E 教学重绘</text>
+</svg>

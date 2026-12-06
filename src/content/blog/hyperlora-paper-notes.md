@@ -3,7 +3,7 @@ title: "[SIGGRAPH2026] HyperLoRA：从参考动作生成风格适配参数"
 description: "从参考动作生成 FiLM 低秩适配参数，详解风格编码、超网络与梯度引导，完整核对主表、消融和未见风格评测及公开实现差异。"
 pubDate: "2026-10-23T11:49:19+08:00"
 badge: "Paper"
-tags: ["hyperlora", "Motion-Stylization", "Paper-Notes"]
+tags: ["hyperlora", "Style-SALAD", "Motion-Stylization", "Paper-Notes"]
 ---
 
 <link rel="stylesheet" href="/paper-notes/paper-reading.css?v=20261023-four-motion" />

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 730" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">MulSMo 如何把内容和风格组合成一段动作</title>
+  <desc id="desc">风格动作经动作编码器，或者风格词、图片经 CLIP 和适配器，形成风格条件。文本和带噪动作进入内容分支。两路特征在去噪器的编码层用独立投影双向相加，最终用 VAE 解码。下方列出训练所用的数据和监督。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.3" refY="4" orient="auto"><path d="M0 0 7 4 0 8z" fill="#33494d"/></marker>
+    <marker id="blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="#266597"/></marker>
+    <marker id="gold" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="#a95a22"/></marker>
+    <style>
+      text { font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;fill:#192e34 }
+      .h {font-size:29px;font-weight:bold}.sh{font-size:21px;font-weight:bold}.body{font-size:18px}.small{font-size:16px}.mid{text-anchor:middle}
+      .ar{fill:none;stroke:#33494d;stroke-width:2.4;marker-end:url(#arrow)}.gold{fill:none;stroke:#a95a22;stroke-width:3;marker-end:url(#gold)}.blue{fill:none;stroke:#266597;stroke-width:3;marker-end:url(#blue)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="978" height="728" rx="18" fill="#fbfcfa" stroke="#d7dfdb"/>
+  <text class="h" x="30" y="48">MulSMo 的双向风格控制</text>
+  <text class="body" x="32" y="80">推理时，内容描述与风格参考从不同入口进入同一个去噪过程。</text>
+  <g class="mid">
+    <rect x="28" y="116" width="231" height="92" rx="13" fill="#fff4e8" stroke="#d9ab81"/>
+    <text class="sh" x="143" y="153">三维风格动作</text><text class="body" x="143" y="182">动作风格编码器</text>
+    <rect x="28" y="223" width="231" height="92" rx="13" fill="#fff4e8" stroke="#d9ab81"/>
+    <text class="sh" x="143" y="260">风格词或静态图片</text><text class="body" x="143" y="288">CLIP → MLP 适配器</text>
+    <rect x="28" y="360" width="231" height="96" rx="13" fill="#eaf3f9" stroke="#8fb4cc"/>
+    <text class="sh" x="143" y="399">内容文字与带噪动作</text><text class="body" x="143" y="428">例如「绕圈走」</text>
+  </g>
+  <path d="M259 161H287V203H314" class="ar"/><path d="M259 268H287V203" fill="none" stroke="#33494d" stroke-width="2.4"/>
+  <path d="M259 411H314" class="ar"/>
+  <rect x="317" y="107" width="375" height="364" rx="16" fill="#fff" stroke="#a9b9b5"/>
+  <text class="body mid" x="504" y="140">每次去噪 · 编码端逐层交换信息</text>
+  <rect x="332" y="160" width="345" height="93" rx="11" fill="#fcebdc"/>
+  <text class="sh mid" x="504" y="196">风格网络 · 可训练</text><text class="body mid" x="504" y="226">从参考中提取适合当前内容的线索</text>
+  <path d="M390 254V360" class="gold"/><path d="M618 362V255" class="blue"/>
+  <text class="small mid" x="504" y="293">风格 → 内容</text><text class="small mid" x="504" y="325">内容 → 风格</text>
+  <rect x="332" y="367" width="345" height="87" rx="11" fill="#e4f0f8"/>
+  <text class="sh mid" x="504" y="403">生成主干 · 冻结</text><text class="body mid" x="504" y="432">保留内容提示与当前动作状态</text>
+  <path d="M692 411H717V182H734" class="ar"/>
+  <g class="mid">
+    <rect x="737" y="132" width="214" height="98" rx="11" fill="#f0f3f1" stroke="#9eb4a8"/>
+    <text class="sh" x="844" y="170">中间块与解码侧</text><text class="body" x="844" y="201">预测噪声</text>
+    <path d="M844 230V257" class="ar"/>
+    <rect x="737" y="262" width="214" height="77" rx="11" fill="#f0f3f1" stroke="#9eb4a8"/>
+    <text class="sh" x="844" y="294">DDIM 迭代更新</text><text class="small" x="844" y="321">每步结合内容与风格引导</text>
+    <path d="M844 339V366" class="ar"/>
+    <rect x="737" y="370" width="214" height="91" rx="11" fill="#e2f1e9" stroke="#84ab94"/>
+    <text class="sh" x="844" y="406">VAE 解码</text><text class="body" x="844" y="437">逐帧三维人体动作</text>
+  </g>
+  <path d="M30 501H950" stroke="#c8d4ce" stroke-width="2"/>
+  <text class="sh" x="32" y="540">训练时怎样获得这些模块？</text>
+  <g>
+    <text class="body" x="36" y="580" font-weight="bold">动作底座</text><text class="body" x="196" y="580">重建、KL 和 LaMP 动作表示对齐，训练时间感知的动作 VAE。</text>
+    <text class="body" x="36" y="621" font-weight="bold">风格与内容</text><text class="body" x="196" y="621">100STYLE 学参考风格，HumanML3D 保持内容，训练风格控制分支。</text>
+    <text class="body" x="36" y="662" font-weight="bold">跨模态适配</text><text class="body" x="196" y="662">把 CLIP 风格词经过投影后与动作风格对齐，图片复用图文空间。</text>
+  </g>
+  <text class="small" x="34" y="705" fill="#536965">依据 MulSMo 图 2–5、附录 E。两种方向各有一套零初始化线性投影。</text>
+</svg>

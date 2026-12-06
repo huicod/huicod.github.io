@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 828" role="img" aria-labelledby="title desc"><title id="title">ClusterStyle 的风格学习与生成</title><desc id="desc">训练时将同一参考骨架按整段和时间窗两种粒度编码，以平衡分配和动量更新组织风格原型。生成时内容文字和参考风格分别进入注意力，潜变量通过扩散和 VAE 解码为三维骨架。另可选择原型引导或从内容动作起步。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#49626b"/></marker></defs><style>text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:#193038}.h{font-size:27px;font-weight:700}.sub{font-size:18px;fill:#405860}.sec{font-size:20px;font-weight:700}.m{font-size:19px;font-weight:700}.t{font-size:16px;fill:#344f58}.line{stroke:#49626b;stroke-width:2;fill:none;marker-end:url(#a)}.dash{stroke-dasharray:5 5}</style><rect width="944" height="828" rx="18" fill="#fafcfb"/>
+<text x="30" y="46" text-anchor="start" class="h">ClusterStyle · 从参考骨架提取两种时间尺度的风格</text>
+<text x="30" y="75" text-anchor="start" class="sub">同一风格可有多种表现；全局原型描述整段，局部原型描述一段中的时间窗。</text>
+<rect x="24" y="97" width="896" height="294" rx="15" stroke="#bfd4cb" fill="#eef6f3"/>
+<text x="44" y="133" text-anchor="start" class="sec">训练  /  学习参考动作的风格空间</text>
+<rect x="45" y="168" width="203" height="70" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="146.5" y="196" text-anchor="middle" class="m">带类别的风格动作</text>
+<text x="146.5" y="221" text-anchor="middle" class="t">Transformer 编码每帧</text>
+<rect x="285" y="152" width="232" height="68" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="401.0" y="180" text-anchor="middle" class="m">全序列平均池化</text>
+<text x="401.0" y="205" text-anchor="middle" class="t">1 个全局特征</text>
+<rect x="285" y="240" width="232" height="68" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="401.0" y="268" text-anchor="middle" class="m">逐时间窗平均池化</text>
+<text x="401.0" y="293" text-anchor="middle" class="t">每个不重叠窗 1 个特征</text>
+<rect x="571" y="152" width="319" height="68" rx="10" fill="#fbf4e6" stroke="#c6b38b" stroke-width="1.4"/>
+<text x="730.5" y="180" text-anchor="middle" class="m">每类 3 个全局原型</text>
+<text x="730.5" y="205" text-anchor="middle" class="t">区分同类动作的不同整体表现</text>
+<rect x="571" y="240" width="319" height="68" rx="10" fill="#fbf4e6" stroke="#c6b38b" stroke-width="1.4"/>
+<text x="730.5" y="268" text-anchor="middle" class="m">每类 30 个局部原型</text>
+<text x="730.5" y="293" text-anchor="middle" class="t">捕捉较短时段中的不同表现</text>
+<path class="line" d="M248 198 H263 V186 H283"/>
+<path class="line" d="M263 198 V274 H283"/>
+<path class="line" d="M517 186 H568"/>
+<path class="line" d="M517 274 H568"/>
+<text x="46" y="345" text-anchor="start" class="t">Sinkhorn 平衡分配样本 · 已分配特征的均值以动量更新原型</text>
+<text x="46" y="370" text-anchor="start" class="t">类间与类内对比损失同时监督两条分支；训练后保留风格编码器和原型。</text>
+<rect x="24" y="408" width="896" height="390" rx="15" stroke="#c8d2de" fill="#f1f4f8"/>
+<text x="44" y="444" text-anchor="start" class="sec">生成  /  让动作读取内容文字和参考风格</text>
+<rect x="44" y="465" width="252" height="68" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="170.0" y="493" text-anchor="middle" class="m">内容文本 → 冻结 CLIP</text>
+<text x="170.0" y="518" text-anchor="middle" class="t">词特征作为内容 K、V</text>
+<rect x="338" y="465" width="253" height="68" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="464.5" y="493" text-anchor="middle" class="m">参考骨架 → 风格编码器</text>
+<text x="464.5" y="518" text-anchor="middle" class="t">整段 + 各时间窗作为风格 K、V</text>
+<rect x="633" y="465" width="254" height="68" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="760.0" y="493" text-anchor="middle" class="m">高斯噪声 / 加噪内容动作</text>
+<text x="760.0" y="518" text-anchor="middle" class="t">分别用于文本生成 / 骨架迁移</text>
+<rect x="212" y="574" width="448" height="72" rx="10" fill="#e4eef8" stroke="#9bb2ce" stroke-width="1.4"/>
+<text x="436.0" y="602" text-anchor="middle" class="m">SMA 双路交叉注意力</text>
+<text x="436.0" y="627" text-anchor="middle" class="t">同一动作查询 Q 分别读取文字和风格，再加权求和</text>
+<path class="line" d="M170 533 V550 H300 V572"/>
+<path class="line" d="M465 533 V572"/>
+<path class="line" d="M762 533 V551 H616 V572"/>
+<rect x="44" y="690" width="259" height="71" rx="10" fill="#fbf4e6" stroke="#c6b38b" stroke-width="1.4"/>
+<text x="173.5" y="718" text-anchor="middle" class="m">可选原型引导</text>
+<text x="173.5" y="743" text-anchor="middle" class="t">全局选一个，或按时间窗选择</text>
+<rect x="352" y="690" width="264" height="71" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="484.0" y="718" text-anchor="middle" class="m">迭代去噪</text>
+<text x="484.0" y="743" text-anchor="middle" class="t">更新动作潜变量（DDIM）</text>
+<rect x="674" y="690" width="216" height="71" rx="10" fill="#ffffff" stroke="#9cb9b2" stroke-width="1.4"/>
+<text x="782.0" y="718" text-anchor="middle" class="m">VAE 解码</text>
+<text x="782.0" y="743" text-anchor="middle" class="t">输出三维人体动作</text>
+<path class="line" d="M484 646 V688"/>
+<path class="line dash" d="M303 725 H350"/>
+<path class="line" d="M616 725 H672"/>
+</svg>

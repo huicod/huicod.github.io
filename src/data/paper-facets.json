@@ -306,6 +306,11 @@
       "streaming"
     ]
   },
+  "clusterstyle-paper-notes": {
+    "topics": ["generation", "editing"],
+    "methods": ["diffusion"],
+    "controls": ["style", "time"]
+  },
   "cmdm-paper-notes": {
     "topics": [
       "generation"
@@ -1224,6 +1229,11 @@
     "controls": [
       "streaming"
     ]
+  },
+  "flexmogen-paper-notes": {
+    "topics": ["generation"],
+    "methods": ["diffusion"],
+    "controls": ["style", "time", "parts"]
   },
   "flowact-r2-paper-notes": {
     "topics": [
@@ -2537,6 +2547,11 @@
     ],
     "controls": []
   },
+  "mosaic-local-style-paper-notes": {
+    "topics": ["editing"],
+    "methods": ["diffusion"],
+    "controls": ["parts", "style"]
+  },
   "mosat-paper-notes": {
     "topics": [
       "multimodal",
@@ -2979,6 +2994,11 @@
       "language"
     ],
     "controls": []
+  },
+  "mulsmo-paper-notes": {
+    "topics": ["generation", "multimodal", "editing"],
+    "methods": ["diffusion"],
+    "controls": ["style"]
   },
   "multi-level-diffusion-paper-notes": {
     "topics": [
