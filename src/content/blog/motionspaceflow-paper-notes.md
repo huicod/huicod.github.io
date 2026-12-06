@@ -3,7 +3,7 @@ title: "[arXiv2026] MotionSpaceFlow：直接生成逐帧动作，让指定关节
 description: "从一次左腿高踢看清两种动作表示的区别。增量特征用因果注意力，全局关节坐标用双向注意力；只有后者能在采样时直接固定指定帧的坐标。"
 pubDate: "2026-11-01T16:38:00+08:00"
 badge: "Paper"
-tags: ["MotionSpaceFlow", "Text-to-Motion", "Controllable-Motion", "Flow-Matching", "Paper-Notes"]
+tags: ["MotionSpaceFlow", "MSFlow", "Text-to-Motion", "Controllable-Motion", "Flow-Matching", "Paper-Notes"]
 ---
 
 <link rel="stylesheet" href="/paper-notes/paper-reading.css?v=20261026-batch" />
