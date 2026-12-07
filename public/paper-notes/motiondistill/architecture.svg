@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1040" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MotionDistill 如何用视频扩散模型优化三维动作</title>
+  <desc id="desc">帧号经位置编码送入 PoseField 得到身体关节旋转。SMPL-X 和可微渲染器生成一段十帧视频。冻结的视频扩散模型读取整段视频，冻结的图像扩散模型读取各帧，均以动作文字为条件。两路得分蒸馏梯度与姿态平滑项共同更新 PoseField。优化结束后可按帧查询三维身体姿态。</desc>
+  <defs>
+    <marker id="forward" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#394c55"/></marker>
+    <marker id="grad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a34526"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#182e36}
+      .title{font-size:31px;font-weight:700}.section{font-size:23px;font-weight:700}.label{font-size:22px;font-weight:700}.body{font-size:20px}.foot{font-size:18px}
+      .center{text-anchor:middle}.cool{fill:#26526d}.warm{fill:#903d23}.teal{fill:#1b5d4e}
+      .fw{fill:none;stroke:#394c55;stroke-width:2.6;marker-end:url(#forward)}.line{fill:none;stroke:#394c55;stroke-width:2.6}
+      .back{fill:none;stroke:#a34526;stroke-width:3;stroke-dasharray:8 6;marker-end:url(#grad)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="758" height="1038" rx="18" fill="#fcfbf7" stroke="#cad4d2"/>
+  <text x="24" y="49" class="title">MotionDistill 如何从视频先验中获得动作？</text>
+  <text x="26" y="84" class="body">以“一个人在跑步”为例，每条提示单独优化一个 PoseField。</text>
+
+  <rect x="20" y="111" width="720" height="340" rx="16" fill="#f4f5f0" stroke="#d6ded8"/>
+  <text x="37" y="150" class="section">1　将当前动作渲染成视频</text>
+  <g class="center">
+    <rect x="38" y="176" width="185" height="84" rx="10" fill="#fff" stroke="#b7c6c7"/>
+    <text x="130" y="211" class="label">帧号 τ</text><text x="130" y="241" class="body">位置编码</text>
+    <rect x="280" y="174" width="414" height="88" rx="10" fill="#fbeada" stroke="#c98f69"/>
+    <text x="487" y="211" class="label warm">PoseField · 更新参数 α</text>
+    <text x="487" y="241" class="body">两层隐藏层的 MLP → 身体关节旋转</text>
+    <rect x="38" y="309" width="185" height="107" rx="10" fill="#fff" stroke="#b7c6c7"/>
+    <text x="130" y="344" class="label">渲染条件</text><text x="130" y="373" class="body">固定形体与纹理</text><text x="130" y="400" class="body">环绕采样相机</text>
+    <rect x="280" y="309" width="414" height="107" rx="10" fill="#fff" stroke="#b7c6c7"/>
+    <text x="487" y="345" class="label">SMPL-X → 可微光栅化</text>
+    <text x="487" y="376" class="body">把每帧人体网格投影成图像</text>
+    <text x="487" y="402" class="body">同一视角下串成 10 帧视频</text>
+  </g>
+  <path class="fw" d="M223 218H272"/><path class="fw" d="M488 262V302"/><path class="fw" d="M223 362H272"/>
+
+  <rect x="20" y="475" width="720" height="381" rx="16" fill="#f1f5f7" stroke="#cfdae0"/>
+  <text x="37" y="515" class="section">2　用冻结的扩散模型估计梯度</text>
+  <path class="fw" d="M581 416V536"/>
+  <rect x="39" y="540" width="655" height="66" rx="10" fill="#fff" stroke="#b7c6c7"/>
+  <text x="366" y="581" class="body center">动作提示词 y 与刚渲染的画面，共同提供给下列两路模型</text>
+  <path class="line" d="M365 606V622H199M365 622H531"/>
+  <path class="fw" d="M199 622V640"/><path class="fw" d="M531 622V640"/>
+  <g class="center">
+    <rect x="39" y="644" width="318" height="123" rx="10" fill="#e4edf4" stroke="#91b0c5"/>
+    <text x="198" y="681" class="label cool">整段视频 · 视频扩散</text>
+    <text x="198" y="713" class="body">视频潜变量加噪，预测噪声</text>
+    <text x="198" y="745" class="body">贡献时序 SDS 梯度</text>
+    <rect x="378" y="644" width="316" height="123" rx="10" fill="#e4edf4" stroke="#91b0c5"/>
+    <text x="536" y="681" class="label cool">单帧图像 · Stable Diffusion</text>
+    <text x="536" y="713" class="body">各帧作为一批图像送入</text>
+    <text x="536" y="745" class="body">贡献图像 SDS 梯度</text>
+  </g>
+  <path class="line" d="M198 767V782H365M536 767V782H365"/><path class="fw" d="M365 782V795"/>
+  <rect x="39" y="799" width="655" height="43" rx="8" fill="#fbeada" stroke="#c98f69"/>
+  <text x="366" y="828" class="body center warm">两路 SDS 信号 + 相邻帧姿态平滑项 → 更新 α</text>
+  <path class="back" d="M694 820H720V218H698"/>
+
+  <rect x="20" y="881" width="720" height="112" rx="16" fill="#eaf2eb" stroke="#aac2b6"/>
+  <text x="40" y="921" class="section teal">优化完成后，按帧读取三维动作</text>
+  <text x="40" y="961" class="body">帧号 → 已优化的 PoseField → 身体关节旋转 → SMPL-X 动画</text>
+  <text x="26" y="1020" class="foot">实线为前向计算，橙色虚线为梯度回传。依据论文图 2、§4–5 重绘。</text>
+</svg>

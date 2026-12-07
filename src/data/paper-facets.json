@@ -2737,6 +2737,11 @@
     ],
     "controls": []
   },
+  "motiondistill-paper-notes": {
+    "topics": ["generation", "video"],
+    "methods": ["diffusion"],
+    "controls": []
+  },
   "motionduet-paper-notes": {
     "topics": [
       "generation",
