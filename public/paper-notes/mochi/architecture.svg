@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="1048" viewBox="0 0 780 1048" role="img" aria-labelledby="title desc">
+  <title id="title">MOCHI 怎样同时修正两个人搬桌子的动作？</title>
+  <desc id="desc">含噪的多人动作、物体刚体轨迹和固定网格作为输入。先修补异常物体位姿，再按接触段优化每只手的抓姿。将目标腕位变换到世界坐标，以人体间交互等损失逐人优化冻结单人扩散先验的输入噪声。最终以修正后的腕轨迹和抓姿为条件，补出接近及松手时的手指动作。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 4L0 8Z" fill="#355969"/></marker>
+    <marker id="grad" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#a2462d"/></marker>
+  </defs>
+  <style>
+    text { font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;fill:#182f3b }
+    .title{font-size:26px;font-weight:700}.head{font-size:20px;font-weight:700}.label{font-size:17px;font-weight:700}.body{font-size:16px}.note{font-size:15px}
+    .card{stroke:#b1c0c7;stroke-width:1.4}.hand{fill:#1d6150}.opt{fill:#8b3d27}
+    .flow{fill:none;stroke:#355969;stroke-width:2.3;marker-end:url(#arr);stroke-linejoin:round}
+    .back{fill:none;stroke:#a2462d;stroke-width:2.2;stroke-dasharray:6 4;marker-end:url(#grad);stroke-linejoin:round}
+  </style>
+  <rect width="780" height="1048" rx="12" fill="#fbfcfd"/>
+  <text x="25" y="42" class="title">MOCHI 怎样修正两个人搬桌子的动作？</text>
+  <rect x="25" y="69" width="337" height="112" rx="9" class="card" fill="#edf2f6"/>
+  <text x="43" y="101" class="head">参与者的含噪全身动作</text>
+  <text x="43" y="133" class="body">保留每人的关节位置、前臂方向</text>
+  <text x="43" y="159" class="body">和相对站位，作为优化参照。</text>
+  <rect x="377" y="69" width="378" height="112" rx="9" class="card" fill="#edf2f6"/>
+  <text x="395" y="101" class="head">共享物体的逐帧位姿与固定网格</text>
+  <text x="395" y="133" class="body">用加速度突变识别异常位姿，插值补全。</text>
+  <text x="395" y="159" class="body">得到清理后的物体轨迹，传给后续步骤。</text>
+  <path d="M191 182V197H355V215" class="flow"/><path d="M559 182V197H420V215" class="flow"/>
+
+  <rect x="25" y="221" width="707" height="210" rx="10" class="card" fill="#eaf5ef"/>
+  <text x="44" y="254" class="head hand">阶段一 · 在物体坐标系内确定每只手的抓姿</text>
+  <text x="44" y="288" class="body">腕到物体的距离、连续接触帧及物体运动，共同确定每只手的接触时段。</text>
+  <line x1="44" y1="305" x2="713" y2="305" stroke="#b0cebd"/>
+  <text x="44" y="335" class="label">接触段的多帧前臂 → 圆柱搜索范围 → 一批候选腕姿与指姿</text>
+  <text x="44" y="363" class="body">按力闭合、手物距离与穿透、手姿合理性和前臂约束优化，选最低损失。</text>
+  <rect x="44" y="380" width="667" height="36" rx="5" fill="#d6ecdf"/>
+  <text x="57" y="404" class="label hand">抓姿 h* · 手腕相对物体的位置与朝向，以及各手指的局部姿态</text>
+  <path d="M316 432V470" class="flow"/>
+  <text x="333" y="456" class="note">随物体位姿变换，得到接触帧的世界坐标目标腕位</text>
+  <path d="M733 398H751V826H730" class="flow"/>
+
+  <rect x="25" y="476" width="707" height="292" rx="10" class="card" fill="#eaf0f8"/>
+  <text x="44" y="511" class="head">阶段二 · 用同一单人动作先验，逐人修正全身动作</text>
+  <rect x="44" y="538" width="161" height="65" rx="6" fill="#fff" class="card"/>
+  <text x="58" y="565" class="label">当前人的噪声</text>
+  <text x="58" y="589" class="note">本轮的优化变量</text>
+  <path d="M206 570H232" class="flow"/>
+  <rect x="238" y="538" width="237" height="65" rx="6" fill="#fff" class="card"/>
+  <text x="252" y="565" class="label">冻结的单人动作扩散模型</text>
+  <text x="252" y="589" class="note">沿 DDIM 去噪轨迹还原动作</text>
+  <path d="M476 570H505" class="flow"/>
+  <rect x="511" y="538" width="200" height="65" rx="6" fill="#fff" class="card"/>
+  <text x="525" y="565" class="label">候选全身序列</text>
+  <text x="525" y="589" class="note">评估每一帧的约束</text>
+  <path d="M610 604V625" class="flow"/>
+  <rect x="44" y="630" width="667" height="62" rx="6" fill="#fff" class="card"/>
+  <text x="58" y="655" class="label">动作与落脚、腕部接触、人与人交互图、碰撞及关节加速度</text>
+  <text x="58" y="679" class="note">两人的相对朝向与协调通过跨人体关节边的方向和时序变化进入损失。</text>
+  <path d="M65 630V606" class="back"/>
+  <text x="45" y="723" class="body opt">虚线表示梯度沿去噪过程回传，更新当前人的噪声。</text>
+  <text x="45" y="748" class="body">先完成第一人，再优化下一人。第二人可利用已修正的第一人进行避碰。</text>
+  <path d="M315 769V811" class="flow"/>
+  <text x="333" y="795" class="note">读取修正后的腕部六自由度轨迹</text>
+
+  <rect x="25" y="816" width="704" height="137" rx="10" class="card" fill="#f7efdf"/>
+  <text x="44" y="849" class="head">补全手指时序 · 接近 → 稳定抓持 → 松开</text>
+  <text x="44" y="881" class="body">接触段沿用物体局部抓姿 h*。接近和松开的过渡由条件手部扩散模型生成。</text>
+  <text x="44" y="908" class="body">其条件来自两路：右侧传来的抓姿，以及沿修正腕轨迹计算的手物距离。</text>
+  <text x="44" y="934" class="note">距离特征取手掌一侧 100 个顶点到物体表面的距离，每帧计算一次。</text>
+  <path d="M377 954V977" class="flow"/>
+  <rect x="25" y="982" width="730" height="44" rx="7" fill="#e6eef1" class="card"/>
+  <text x="43" y="1011" class="label">输出 · 各人的全身与逐指动作、清理后的共享物体轨迹、原物体网格</text>
+</svg>

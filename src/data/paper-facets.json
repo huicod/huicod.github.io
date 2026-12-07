@@ -2432,6 +2432,11 @@
       "streaming"
     ]
   },
+  "mochi-paper-notes": {
+    "topics": ["editing"],
+    "methods": ["diffusion"],
+    "controls": ["interaction", "parts", "space"]
+  },
   "moco-paper-notes": {
     "topics": [
       "multimodal",
