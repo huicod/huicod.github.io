@@ -812,6 +812,11 @@
     ],
     "controls": []
   },
+  "ditflow-paper-notes": {
+    "topics": ["video"],
+    "methods": ["diffusion"],
+    "controls": []
+  },
   "dmp-paper-notes": {
     "topics": [
       "representation",
@@ -1230,6 +1235,11 @@
       "streaming"
     ]
   },
+  "fleximmt-paper-notes": {
+    "topics": ["video"],
+    "methods": ["diffusion"],
+    "controls": []
+  },
   "flexmogen-paper-notes": {
     "topics": ["generation"],
     "methods": ["diffusion"],
@@ -1263,6 +1273,11 @@
       "parts",
       "style"
     ]
+  },
+  "flowmotion-paper-notes": {
+    "topics": ["video"],
+    "methods": ["flow"],
+    "controls": []
   },
   "frankenmotion-paper-notes": {
     "topics": [
@@ -2846,6 +2861,11 @@
       "style"
     ]
   },
+  "motionshot-paper-notes": {
+    "topics": ["video"],
+    "methods": ["diffusion"],
+    "controls": []
+  },
   "motionspaceflow-paper-notes": {
     "topics": [
       "generation",
@@ -3714,6 +3734,11 @@
       "tokens",
       "diffusion"
     ],
+    "controls": []
+  },
+  "ropecraft-paper-notes": {
+    "topics": ["video"],
+    "methods": ["diffusion", "flow"],
     "controls": []
   },
   "rsmt-paper-notes": {

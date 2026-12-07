@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1080" viewBox="0 0 800 1080" role="img" aria-labelledby="title desc"><title id="title">FlexiMMT 多对象动作迁移架构</title><desc id="desc">上半部由单条参考视频独立学习运动词元。下半部将不同词元、文字与目标对象的动态区域一一关联，在冻结的 CogVideoX 中经去噪生成同一段视频。</desc><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#435666"/></marker></defs><style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#182e40}.big{font-size:29px;font-weight:700}.section{font-size:23px;font-weight:700}.h{font-size:21px;font-weight:700}.b{font-size:17px}.sm{font-size:16px;fill:#354e62}.p{fill:none;stroke:#435666;stroke-width:2.2;marker-end:url(#tip)}.dash{stroke-dasharray:5 4}</style>
+<rect x="0" y="0" width="800" height="1080" rx="0" fill="#f6f8fa" stroke="none"/>
+<text x="27" y="45" class="big">FlexiMMT  ·  动作在哪学，又怎样分给不同人？</text>
+<text x="28" y="82" class="b">每种动作独立拟合一次；生成时复用多个已学动作。</text>
+<rect x="22" y="107" width="756" height="303" rx="12" fill="#ecf2f6" stroke="#c3cfda"/>
+<text x="43" y="144" class="section">训练  ·  针对每个参考动作重复</text>
+<rect x="42" y="168" width="246" height="108" rx="12" fill="#fff" stroke="#adbfcd"/>
+<text x="59" y="200" class="h">单对象参考视频</text>
+<text x="59" y="231" class="b">视频、首帧与配套描述</text>
+<text x="59" y="257" class="sm">例如，一个人做瑜伽</text>
+<rect x="315" y="168" width="440" height="108" rx="12" fill="#fff" stroke="#adbfcd"/>
+<text x="335" y="199" class="h">从注意力定位参考主体</text>
+<text x="335" y="230" class="b">主体文字 Q × 视频 K → 每帧阈值掩码</text>
+<text x="335" y="257" class="sm">限制动作词元读取的视频区域</text>
+<path d="M289 223 H312" class="p"/>
+<rect x="42" y="308" width="458" height="82" rx="12" fill="#e5eff9" stroke="#abc6dc"/>
+<text x="59" y="338" class="h">冻结 CogVideoX，用去噪误差拟合</text>
+<text x="59" y="366" class="sm">更新新插入的连续动作词元，保存到检查点</text>
+<path d="M486 277 V302" class="p"/>
+<rect x="530" y="308" width="225" height="82" rx="12" fill="#e3f3ed" stroke="#9ebeb2"/>
+<text x="546" y="338" class="h">动作词元库</text>
+<text x="546" y="366" class="sm">A 健身　B 瑜伽　…</text>
+<path d="M502 350 H525" class="p"/>
+<rect x="22" y="430" width="756" height="620" rx="12" fill="#f2f6f4" stroke="#bfd0c7"/>
+<text x="43" y="467" class="section">生成  ·  为目标对象装配条件</text>
+<rect x="42" y="492" width="340" height="109" rx="12" fill="#fff" stroke="#adbfcd"/>
+<text x="60" y="525" class="h">目标首帧 + 对象分割</text>
+<text x="60" y="555" class="b">给左人、右人各一个初始掩码</text>
+<text x="60" y="581" class="sm">首帧同时提供场景布局与外观</text>
+<rect x="415" y="492" width="340" height="109" rx="12" fill="#fff" stroke="#adbfcd"/>
+<text x="431" y="525" class="h">指定分配 + 目标描述</text>
+<text x="431" y="555" class="b">左人 → A 健身　右人 → B 瑜伽</text>
+<text x="431" y="581" class="sm">载入已训练词元，标出相应动作词</text>
+<path d="M678 392 V483" class="p dash"/>
+<rect x="42" y="641" width="340" height="112" rx="12" fill="#e5eff9" stroke="#a0bad4"/>
+<text x="60" y="673" class="h">RMPM 传播对象区域</text>
+<text x="60" y="704" class="b">首帧与近帧作锚，用特征相关性</text>
+<text x="60" y="732" class="sm">逐帧更新；去噪步间稳定后复用</text>
+<rect x="415" y="641" width="340" height="112" rx="12" fill="#f7e8db" stroke="#ccaf98"/>
+<text x="432" y="673" class="h">拼接文本、动作、视频词元</text>
+<text x="432" y="704" class="b">每个对象有对应的动作向量组</text>
+<text x="432" y="732" class="sm">文字中的动作短语也带有归属</text>
+<path d="M213 602 V633" class="p"/>
+<path d="M584 602 V633" class="p"/>
+<rect x="42" y="798" width="713" height="117" rx="12" fill="#e3f3ed" stroke="#9ebeb2"/>
+<text x="60" y="831" class="h">MDMA 限制联合注意力的可见范围</text>
+<text x="60" y="863" class="b">动作组 A ↔ 左人的区域　　动作组 B ↔ 右人的区域</text>
+<text x="60" y="893" class="sm">相应动作短语只连接指定主体，减少动作与文本跨对象干扰。</text>
+<path d="M213 755 V790" class="p"/>
+<path d="M584 755 V790" class="p"/>
+<rect x="42" y="954" width="713" height="71" rx="12" fill="#fff" stroke="#adbfcd"/>
+<text x="398" y="994" class="h" text-anchor="middle">冻结的视频生成器去噪与解码 → 一段多对象 RGB 视频</text>
+<path d="M398 917 V948" class="p"/>
+</svg>

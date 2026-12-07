@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="916" viewBox="0 0 820 916" role="img" aria-labelledby="title desc">
+  <title id="title">RoPECraft 如何把参考运动写进视频扩散模型</title>
+  <desc id="desc">参考视频经 RAFT 变成光流，初始化空间旋转位置编码。另一条支路编码参考视频，与当前带噪视频计算潜空间目标速度。提示词和噪声进入冻结的 DiT。在早期采样步骤比较预测与目标速度和它们的傅里叶相位，反传更新位置编码残差。剩余步骤用原位置编码，VAE 解码生成视频。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#516575"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ad5835"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#1c3441}
+      .title{font-size:29px;font-weight:700}.hd{font-size:21px;font-weight:700}.body{font-size:18px}.small{font-size:16px}.paper{fill:#fafaf7}
+      .in{fill:#e8eff5;stroke:#98adb9}.space{fill:#e1f2ed;stroke:#81b39f}.loss{fill:#f9eadd;stroke:#c49174}.out{fill:#eef0f4;stroke:#a4adba}
+      .line{fill:none;stroke:#516575;stroke-width:2.4;marker-end:url(#arrow)}.back{fill:none;stroke:#ad5835;stroke-width:2.5;stroke-dasharray:6 5;marker-end:url(#back)}
+    </style>
+  </defs>
+  <rect width="820" height="916" rx="14" class="paper"/>
+  <text x="34" y="49" class="title">RoPECraft 如何把参考运动写进位置编码？</text>
+  <rect x="34" y="84" width="500" height="64" rx="8" class="in"/><text x="54" y="124" class="hd">参考视频 · 一段真实的二维图像序列</text>
+  <rect x="553" y="84" width="232" height="64" rx="8" class="in"/><text x="569" y="124" class="hd">新提示词 + 随机噪声</text>
+  <path d="M152 148V178" class="line"/><path d="M422 148V178" class="line"/><path d="M668 148V178" class="line"/>
+  <rect x="34" y="185" width="250" height="111" rx="8" class="space"/>
+  <text x="52" y="217" class="hd">① 稠密光流</text><text x="52" y="249" class="body">RAFT 估计相邻帧位移</text><text x="52" y="277" class="small">下采样到 token 网格并累积</text>
+  <rect x="304" y="185" width="230" height="111" rx="8" class="in"/>
+  <text x="321" y="217" class="hd">② 参考视频潜变量</text><text x="321" y="249" class="body">用预训练 VAE 编码</text><text x="321" y="277" class="small">保留为 zᵣ，供早期校正</text>
+  <rect x="553" y="185" width="232" height="111" rx="8" class="in"/>
+  <text x="569" y="217" class="hd">③ 目标视频状态</text><text x="569" y="249" class="body">编码提示词，新采样</text><text x="569" y="277" class="small">得到当前带噪潜变量 xₜ</text>
+  <path d="M152 296V328" class="line"/><path d="M421 296V328" class="line"/><path d="M668 296V328" class="line"/>
+  <rect x="34" y="335" width="250" height="124" rx="8" class="space"/>
+  <text x="52" y="369" class="hd">运动增强 RoPE</text><text x="52" y="401" class="body">按位移调整高、宽索引</text><text x="52" y="430" class="small">时间索引保留原始网格</text>
+  <rect x="304" y="335" width="481" height="124" rx="8" class="in"/>
+  <text x="322" y="369" class="hd">当前步骤的目标速度</text><text x="322" y="401" class="body">uₜ = (xₜ − zᵣ) / σₜ</text><text x="322" y="430" class="small">定义在视频潜空间，与图像上测出的二维光流分属两种量</text>
+  <path d="M137 459V500" class="line"/><path d="M661 459V500" class="line"/>
+  <rect x="34" y="507" width="751" height="177" rx="9" class="loss"/>
+  <text x="53" y="544" class="hd">早期去噪 · 每个选中步骤内重复优化</text>
+  <text x="53" y="582" class="body">冻结 Wan DiT</text><text x="53" y="612" class="small">读入 xₜ、文本和修改后的 RoPE</text>
+  <path d="M295 590H360" class="line"/><text x="374" y="584" class="body">比较预测速度 v 与目标速度 uₜ</text>
+  <text x="374" y="613" class="small">速度均方误差 + 时空傅里叶相位差</text>
+  <path d="M618 626V655H271V626" class="back"/><text x="333" y="648" class="small" style="fill:#8f4427">反传至 RoPE 残差</text>
+  <path d="M410 684V719" class="line"/>
+  <rect x="34" y="726" width="751" height="73" rx="8" class="out"/>
+  <text x="53" y="756" class="hd">完整采样与解码</text><text x="53" y="783" class="small">调度器据预测速度更新 xₜ，后续常规步骤使用原始位置编码，最后由 VAE 解码。</text>
+  <path d="M410 799V827" class="line"/>
+  <rect x="34" y="834" width="751" height="54" rx="8" class="space"/>
+  <text x="53" y="868" class="hd">输出视频 · 提示词描述新内容，参考视频影响运动与构图</text>
+</svg>
