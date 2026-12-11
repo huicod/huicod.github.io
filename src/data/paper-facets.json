@@ -199,6 +199,11 @@
     "methods": [],
     "controls": []
   },
+  "belfusion-paper-notes": {
+    "topics": ["generation", "representation"],
+    "methods": ["diffusion"],
+    "controls": []
+  },
   "bimogen-paper-notes": {
     "topics": [
       "generation",
