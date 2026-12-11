@@ -55,6 +55,8 @@ h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.25; letter-spacing: -.02e
 .toc-content li { margin-block: 7px; }
 .toc-content a { color: var(--muted); text-decoration: none; }
 .toc-content a:hover { color: var(--link); text-decoration: underline; }
+.publication-notes { grid-column: 2; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 16px; }
+.publication-details[open] summary { margin-bottom: 1em; }
 #paper-body { min-width: 0; }
 #paper-body > :first-child { margin-top: 0; }
 h2, h3, h4, h5, h6 { line-height: 1.4; overflow-wrap: break-word; }
