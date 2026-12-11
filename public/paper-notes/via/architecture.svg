@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1032" viewBox="0 0 860 1032" role="img" aria-labelledby="title desc">
+  <title id="title">ViA 通过成对交换学习跨视角骨架动作表示</title>
+  <desc id="desc">两段二维或三维骨架经过同一 UNIK 编码器。在同一个可学静态子空间中分别投影得到角色与视角，随时间变化的残差是动作。交叉相加并解码为两条新骨架，再换回去接受重建、三元组和速度监督。分类时保留编码器和分解模块，使用单条骨架预测动作类别。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#376072"/></marker>
+  </defs>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203945}
+    .title{font-size:27px;font-weight:700}.h{font-size:22px;font-weight:700}.bold{font-size:19px;font-weight:700}.body{font-size:17px}.note{font-size:16px;fill:#45606c}
+    .panel{fill:#fff;stroke:#c0cfd3;stroke-width:1.2}.motion{fill:#e6f1f7;stroke:#91b0c1}.actor{fill:#f9eedf;stroke:#c2a47b}.mixed{fill:#e4f1ec;stroke:#8eafa1}.block{fill:#f1f3f4;stroke:#adc0c7}.line{fill:none;stroke:#376072;stroke-width:2.2;marker-end:url(#arrow)}
+  </style>
+  <rect width="860" height="1032" rx="12" fill="#f6f8f8"/>
+  <text x="28" y="43" class="title">ViA 怎样把“做什么”和“看起来像谁”分开？</text>
+  <text x="29" y="72" class="note">蓝色是动作 M，沙色是静态条件 C；C 合并体型与视角。A、B 代表两个输入片段。</text>
+  <rect class="panel" x="20" y="94" width="820" height="429" rx="12"/>
+  <text class="h" x="40" y="128">预训练 · 两条骨架共用编码器与静态字典</text>
+  <rect class="block" x="40" y="145" width="370" height="61" rx="7"/><rect class="block" x="450" y="145" width="370" height="61" rx="7"/>
+  <text class="bold" x="56" y="171">驱动骨架 A</text><text class="note" x="56" y="193">T 帧 × V 关节 × 2 或 3 个坐标</text>
+  <text class="bold" x="466" y="171">来源骨架 B</text><text class="note" x="466" y="193">由另一聚类采样，提高遇到不同动作的机会</text>
+  <path class="line" d="M226 207V226"/><path class="line" d="M635 207V226"/>
+  <rect class="mixed" x="40" y="228" width="780" height="66" rx="7"/>
+  <text class="bold" x="56" y="255">共享 UNIK 编码器</text><text class="body" x="56" y="280">各自提取关节关系与时序特征，得到两份 T′ × 256 表示</text>
+  <path class="line" d="M430 295V314"/>
+  <rect class="mixed" x="40" y="316" width="780" height="75" rx="7"/>
+  <text class="bold" x="56" y="344">LMD · 在学习得到的正交字典上投影</text>
+  <text class="body" x="56" y="371">每段估计一个静态向量 C；各时间位置减去同一 C，得到动作序列 M。</text>
+  <path class="line" d="M230 391V413"/><path class="line" d="M630 391V413"/>
+  <rect class="motion" x="40" y="415" width="370" height="79" rx="7"/><rect class="actor" x="450" y="415" width="370" height="79" rx="7"/>
+  <text class="bold" x="56" y="445">两段动作 Mₐ、Mᵦ</text><text class="body" x="56" y="473">各自沿时间展开</text>
+  <text class="bold" x="466" y="445">两组静态条件 Cₐ、Cᵦ</text><text class="body" x="466" y="473">每段一个 256 维向量</text>
+  <rect class="panel" x="20" y="538" width="820" height="278" rx="12"/>
+  <text class="h" x="40" y="574">预训练 · 交换静态条件，再用同一解码器生成</text>
+  <rect class="mixed" x="40" y="592" width="370" height="72" rx="7"/><rect class="mixed" x="450" y="592" width="370" height="72" rx="7"/>
+  <text class="bold" x="56" y="621">Mₐ + Cᵦ → 骨架 A→B</text><text class="body" x="56" y="649">B 的身体与视角，执行 A 的动作</text>
+  <text class="bold" x="466" y="621">Mᵦ + Cₐ → 骨架 B→A</text><text class="body" x="466" y="649">A 的身体与视角，执行 B 的动作</text>
+  <path class="line" d="M226 665V685"/><path class="line" d="M635 665V685"/>
+  <rect class="block" x="40" y="687" width="780" height="103" rx="7"/>
+  <text class="bold" x="56" y="718">再编码两条新骨架，换回去恢复 A 与 B</text>
+  <text class="body" x="56" y="746">自重建与循环重建检查坐标；三元组约束动作和静态条件的一致性。</text>
+  <text class="body" x="56" y="773">另用关节帧间速度监督，约束手和脚等末端的运动变化。</text>
+  <rect class="panel" x="20" y="832" width="820" height="177" rx="12"/>
+  <text class="h" x="40" y="868">下游识别 · 只需要一条骨架</text>
+  <rect class="motion" x="40" y="885" width="780" height="60" rx="7"/>
+  <text class="bold" x="56" y="921">骨架 → 预训练编码器与 LMD → 动作特征 → 时间平均 → 动作分类头</text>
+  <text class="note" x="43" y="977">线性评估冻结骨干；全量微调更新整网。两种评估都用目标数据的类别标签。</text>
+</svg>

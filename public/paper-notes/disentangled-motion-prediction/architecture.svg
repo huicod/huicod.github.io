@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1090" viewBox="0 0 840 1090" role="img" aria-labelledby="title desc">
+  <title id="title">用两条条件 VAE 学习分部位动作预测</title>
+  <desc id="desc">以辅助支路学习下半身为例。训练时全身和下身的后验各给出一个编码。全身解码器同时使用两个码，局部解码器只使用下身码。在预测时从两个历史条件先验取码，固定其中一个，变化另一个，得到不同部位的可控未来。</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7Z" fill="#3f5c74"/></marker>
+    <marker id="partarr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7Z" fill="#25746b"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203748}
+      .title{font-size:27px;font-weight:700}.section{font-size:22px;font-weight:700}
+      .heading{font-size:19px;font-weight:700}.body{font-size:17px}.sub{font-size:16px;fill:#445c69}
+      .panel{fill:#fff;stroke:#c6d1d3;stroke-width:1.4}.main{fill:#e9f0f7;stroke:#90a9bd}
+      .part{fill:#e8f3ef;stroke:#86b6a9}.neutral{fill:#f4f6f5;stroke:#b7c7cd}
+      .arrow{stroke:#3f5c74;stroke-width:2.2;fill:none;marker-end:url(#arr)}
+      .partline{stroke:#25746b;stroke-width:2.2;stroke-linejoin:round;fill:none;marker-end:url(#partarr)}
+    </style>
+  </defs>
+  <rect width="840" height="1090" rx="15" fill="#f6f8f7"/>
+  <text class="title" x="26" y="42">一段过去，两种部位控制</text>
+  <text class="sub" x="27" y="73">以下身辅助支路为例。蓝色为全身支路，绿色为下身支路，箭头表示数据流向。</text>
+
+  <rect class="panel" x="18" y="92" width="804" height="445" rx="12"/>
+  <text class="section" x="36" y="128">训练 · 用完整未来学习两个潜码的分工</text>
+  <rect class="main" x="37" y="147" width="354" height="56" rx="7"/>
+  <text class="heading" x="52" y="181">全身历史 c 和真实全身未来 x</text>
+  <rect class="part" x="449" y="147" width="354" height="56" rx="7"/>
+  <text class="heading" x="464" y="181">裁出同一片段的下身历史与未来</text>
+  <path class="arrow" d="M215 203V226"/><path class="partline" d="M626 203V226"/>
+  <rect class="main" x="37" y="228" width="354" height="67" rx="7"/>
+  <text class="heading" x="52" y="254">全身后验编码器 · GRU</text>
+  <text class="body" x="52" y="280">采样 128 维 z_t</text>
+  <rect class="part" x="449" y="228" width="354" height="67" rx="7"/>
+  <text class="heading" x="464" y="254">下身后验编码器 · GRU</text>
+  <text class="body" x="464" y="280">采样 128 维 z_b</text>
+  <path class="arrow" d="M154 295V340"/>
+  <path class="partline" d="M565 295V317H314V340"/>
+  <path class="partline" d="M677 295V340"/>
+  <rect class="main" x="37" y="342" width="354" height="75" rx="7"/>
+  <text class="heading" x="52" y="370">全身解码器 · 拼接 z_t 与 z_b</text>
+  <text class="body" x="52" y="398">加上全身历史，重建全身未来</text>
+  <rect class="part" x="449" y="342" width="354" height="75" rx="7"/>
+  <text class="heading" x="464" y="370">下身解码器 · 只取 z_b</text>
+  <text class="body" x="464" y="398">加上下身历史，重建下身未来</text>
+  <rect class="neutral" x="37" y="438" width="766" height="78" rx="7"/>
+  <text class="body" x="52" y="467">两组重建误差来自同一条动捕序列。另有两个只读历史的先验编码器，</text>
+  <text class="body" x="52" y="495">分别输出高斯分布；两项 KL 让各支路的先验在训练中贴近相应后验。</text>
+
+  <rect class="panel" x="18" y="557" width="804" height="413" rx="12"/>
+  <text class="section" x="36" y="593">预测 · 只输入半秒历史，预报两秒全身动作</text>
+  <rect class="main" x="37" y="613" width="354" height="64" rx="7"/>
+  <text class="heading" x="52" y="640">全身历史 → 全身条件先验</text>
+  <text class="body" x="52" y="664">从中取 z_t</text>
+  <rect class="part" x="449" y="613" width="354" height="64" rx="7"/>
+  <text class="heading" x="464" y="640">下身历史 → 下身条件先验</text>
+  <text class="body" x="464" y="664">从中取 z_b</text>
+  <path class="arrow" d="M215 677V704"/><path class="partline" d="M627 677V704"/>
+  <rect x="37" y="706" width="766" height="64" rx="7" fill="#edf1f2" stroke="#91a8b0"/>
+  <text class="heading" x="52" y="733">共享的全身解码器 · 输入同一段历史和一对选好的码</text>
+  <text class="body" x="52" y="756">每次解码都直接生成完整骨架序列，不需要将两段独立预测的动作拼接。</text>
+  <path class="arrow" d="M215 770V796"/><path class="partline" d="M627 770V796"/>
+  <rect class="main" x="37" y="798" width="354" height="105" rx="7"/>
+  <text class="heading" x="52" y="827">固定 z_b，改变 z_t</text>
+  <text class="body" x="52" y="855">下身动作较稳定，上身有多种未来</text>
+  <text class="sub" x="52" y="882">原表 I · 上／下 APD 为 5.782／0.392</text>
+  <rect class="part" x="449" y="798" width="354" height="105" rx="7"/>
+  <text class="heading" x="464" y="827">固定 z_t，改变 z_b</text>
+  <text class="body" x="464" y="855">保持相似相对手势，身体可随腿转向</text>
+  <text class="sub" x="464" y="882">原表 I · 上／下 APD 为 0.972／3.047</text>
+  <text class="sub" x="39" y="943">APD 衡量多个候选彼此有多远。被固定部位仍有非零偏差。</text>
+
+  <rect x="18" y="990" width="804" height="82" rx="10" fill="#fbf2e6" stroke="#cbb798"/>
+  <text class="heading" x="36" y="1019">可选的第二阶段 · 为一组未来增加变化</text>
+  <text class="body" x="36" y="1049">保留训练好的解码器，另外训练采样器拉开最相似的两条上身动作，并约束姿态似然。</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="984" viewBox="0 0 800 984" role="img" aria-labelledby="title desc">
+  <title id="title">DHBR 怎样从一个三维网格分别编码体形与姿态</title>
+  <desc id="desc">模板和同拓扑人体网格共用编码器。全身网格经螺旋卷积得到体形码，回归关节后依固定解剖组得到姿态码。两种码分别相加模板基码和样本残差。解码按已知顶点部位标签把两路特征拼合，输出网格。训练专用的两条循环交换不同人的码，以近似刚性形变和原样本监督解耦。</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#40596c"/></marker></defs>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;fill:#17324a}.title{font-weight:700;font-size:26px}.sub{font-size:16px;fill:#445e71}.tag{font-weight:700;font-size:20px}.line{font-size:17px}.small{font-size:15px}.box{stroke-width:1.3}.arr{stroke:#40596c;stroke-width:2;fill:none;marker-end:url(#a)}
+  </style>
+  <rect width="800" height="984" rx="14" fill="#f7f9fa"/>
+  <text x="24" y="41" class="title">DHBR · 一个体形，怎样摆出另一个人的姿态？</text>
+  <text x="24" y="69" class="sub">同一网络用于重建与换姿。只有训练区需要随机三元组和 ARAP。</text>
+  <rect x="22" y="89" width="756" height="412" rx="12" fill="white" stroke="#bdcbd4"/>
+  <text x="42" y="122" class="tag">① 编码 · 共用模板，分开学习两种表示</text>
+  <rect x="42" y="142" width="716" height="66" rx="7" fill="#eef2f5" stroke="#aebfcd" class="box"/>
+  <text x="60" y="169" class="line">已配准的输入网格 x 与模板 T 分别通过同一套编码器</text>
+  <text x="60" y="193" class="small">连接关系与顶点编号固定。每个顶点的解剖部位标签在预处理中给定。</text>
+  <path d="M217 208V236" class="arr"/><path d="M580 208V236" class="arr"/>
+  <rect x="42" y="239" width="348" height="127" rx="8" fill="#e3f0ef" stroke="#89b0ac" class="box"/>
+  <text x="57" y="270" class="tag">体形支路 Eₛ · 看整个表面</text>
+  <text x="57" y="300" class="line">螺旋卷积与下采样汇总网格邻域</text>
+  <text x="57" y="327" class="line">全连接层输出全身体形表示</text>
+  <text x="57" y="351" class="small">模板给基码，输入给残差</text>
+  <rect x="410" y="239" width="348" height="127" rx="8" fill="#e9edf8" stroke="#a0aac7" class="box"/>
+  <text x="425" y="270" class="tag">姿态支路 Eₚ · 看局部骨朝向</text>
+  <text x="425" y="300" class="line">关节回归器从网格提取骨架</text>
+  <text x="425" y="327" class="line">按既定骨组分别通过全连接层</text>
+  <text x="425" y="351" class="small">各组独立输出，分组沿用解剖模板</text>
+  <path d="M217 366V390" class="arr"/><path d="M580 366V390" class="arr"/>
+  <rect x="42" y="394" width="348" height="77" rx="7" fill="#e3f0ef" stroke="#89b0ac" class="box"/>
+  <text x="57" y="424" class="tag">β = 模板基码 + 样本残差</text>
+  <text x="57" y="451" class="line">整个人共用 10 维体形码</text>
+  <rect x="410" y="394" width="348" height="77" rx="7" fill="#e9edf8" stroke="#a0aac7" class="box"/>
+  <text x="425" y="424" class="tag">θₖ = 该组基码 + 该组残差</text>
+  <text x="425" y="451" class="line">24 个解剖组，每组 8 维姿态码</text>
+  <path d="M217 471V502H263V526" class="arr"/><path d="M580 471V502H537V526" class="arr"/>
+  <rect x="22" y="530" width="756" height="174" rx="12" fill="#f0f4f5" stroke="#aac0c6"/>
+  <text x="42" y="564" class="tag">② 部位感知解码 · 让全身信息遇到相应部位的姿态</text>
+  <text x="42" y="595" class="line">β 与各组 θₖ 分别经全连接层展开成几何特征。</text>
+  <text x="42" y="622" class="line">按已知顶点标签拼合体形与对应姿态特征，再经螺旋卷积和上采样还原网格。</text>
+  <path d="M73 636V651" class="arr"/>
+  <text x="42" y="678" class="line">同一人的 β、θ 用于重建；取 A 的 β 与 B 的 θ，即得 A 体形下的 B 姿态。</text>
+  <rect x="22" y="725" width="756" height="233" rx="12" fill="#fff7ed" stroke="#d8b991"/>
+  <text x="42" y="758" class="tag">③ 训练专用 · 用输入本身检验被交换的码</text>
+  <text x="42" y="790" class="line">随机取三张网格 x₁、x₂、x₃。先交换码并解码，再以中间网格的点约束</text>
+  <text x="42" y="814" class="line">对原网格做近似刚性形变（ARAP），重新编码形变所得的网格。</text>
+  <text x="42" y="849" class="line">交叉一致性 Lc　从换过姿态的中间体取回体形，配回 x₁ 的姿态，重建 x₁。</text>
+  <text x="42" y="879" class="line">自身一致性 Ls　从换过体形的中间体取回姿态，配回 x₁ 的体形，重建 x₁。</text>
+  <text x="42" y="918" class="line">这两条回路与直接重建损失（顶点误差 + 邻边正则）共同训练编码器与解码器。</text>
+  <text x="42" y="942" class="small">依据原文图 1–3、式 1–8 绘制。</text>
+</svg>
