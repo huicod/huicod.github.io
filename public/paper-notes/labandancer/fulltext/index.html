@@ -42,8 +42,7 @@
 <p data-page="1">While dance notation scores are fundamental to dance reconstruction and to dance research the unfortunate reality is that very few dancers or choreographers can read notation and even fewer are</p>
 <p data-page="1">notators expert in writing scores. Thus, many have recognized that there would be a considerable advantage to have a computer based tool to animate the notation. Likewise there would be advantage to take files for computer human animation and automatically translate them into notation. These needs led Ilene Fox of the Dance Notation Bureau to develop a collaborative project involving Simon Fraser University (Tom Calvert), University of Waterloo (Rhonda Ryman) and Credo Interactive Inc. (Lars Wilke). This collaborative work is conducted in cooperation with the LabanWriter team at Ohio State University (Lucy Venable and David Ralley).</p>
 <p data-page="1">This paper provides a background to the development of computer based tools for editing and interpreting dance notation and then describes the development of LabanDancer, a tool for animating Labanotation. In future versions, the output of LabanDancer will also be readable by DanceForms (formerly Life Forms Dance), human animation software that allows animations to be edited and combined with other works. Notation scores and animated representations of a dance each provide different information crucial to dance research. A notated score captures detail, intent, motivation and all the nuances of the work. An animation of the work allows viewing of the movement, from all angles and varying speeds. The animation is a visual representation, the outer appearance. The notation outlines the process by which the end can be achieved. The animation must specify exact positions for all body parts, even when their position is not specified by the choreographer. The notation can express the choreographer's intentions, focusing our attention on important details and, sometimes equally important, omitting irrelevant ones.</p>
-<figure data-page="1"><a data-image-zoom="" href="assets/0015-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0015-picture.png" translate="no"/></a>
-</figure>
+
 <div class="page-marker" id="page-2"><a href="https://diglib.eg.org/server/api/core/bitstreams/b5e60dbb-8834-419e-bdf5-183578c3f264/content#page=2" rel="noopener" target="_blank">PDF p. 2</a></div>
 <p data-page="2">Each medium represents dance/human movement in a unique way, making the viewer aware of different ways to analyze which alter our perception of movement.</p>
 <h2 data-page="2" id="section-17">2. Computer Graphics Tools for Choreography and Notation</h2>
@@ -64,10 +63,10 @@
 <figcaption>Figure 1. A Labanotation score.</figcaption>
 </figure>
 <h3 data-page="3" id="section-32">3.2 The LabanWriter File</h3>
-<p data-page="3">The LabanWriter editor has been developed at The Ohio State University under the leadership of Professor Lucy Venable. Currently it is only available for the Macintosh but a Windows version is under development. The software can be freely downloaded from the website of the Ohio State Dance Department (www.dance.ohiostate.edu/research/LabanWriter/). This site also provides</p>
-<p data-page="3">© Eurographics Association 2003.</p>
-<p data-page="3">.</p>
-<p data-page="3">a history of the LabanWriter development and the format of LabanWriter files.</p>
+<p data-page="3">The LabanWriter editor has been developed at The Ohio State University under the leadership of Professor Lucy Venable. Currently it is only available for the Macintosh but a Windows version is under development. The software can be freely downloaded from the website of the Ohio State Dance Department (www.dance.ohiostate.edu/research/LabanWriter/). This site also provides a history of the LabanWriter development and the format of LabanWriter files.</p>
+
+
+
 <p data-page="3">LabanWriter allows the user to create a Labanotation score using a word processor like metaphor. Symbols are selected from a menu and placed on the staff in the column to represent the appropriate body part, with the lower end of the symbol at the start time of the movement and the length of the symbol appropriate to the length of the movement. The program creates two files - one is an image file (.png) that can be displayed with many systems and the second (.lw) is a file with information identifying the symbols chosen and their location on the staff (x, y coordinates). However, the LabanWriter has no knowledge base that allows it to parse the score and nothing prevents the user from entering complete nonsense.</p>
 <p data-page="3">The LabanDancer program described in this paper accepts both of these LabanWriter files as input and creates a 3-D animation of the notated dance as well as showing the Labanotation score (Figure 3). LabanDancer will be available for both the PC and the Macintosh and will have an output format readable by DanceForms (formerly Life Forms Dance).</p>
 <h3 data-page="3" id="section-39">3.3 Parsing the symbols into a composite score</h3>
@@ -97,10 +96,10 @@
 <h2 data-page="5" id="section-61">6. Summary</h2>
 <p data-page="5">A translator between Labanotation scores and LabanDancer animation will dramatically increase the dance field's ability to make use of existing scores. Artistic directors, students and dancers with little or no knowledge of notation will have the ability to see the movement recorded in the DNB's 600 scores and the thousands of Labanotation scores existing around the world. The publication Laban Notation Scores: An International Bibliography published by the International Council of Kinetography Laban, lists 70 different categories in its genre index including dances of Armenia, China, Hungary, Bali and Mexico as well as character, modern, ballet, tap and historical dance. The interface will facilitate access to these materials by all dancers. Both LabanDancer and LabanWriter are tools that can be used with any dance form.</p>
 <p data-page="5">Our future plans call for development of a reverse translator from DanceForms animations to Labanotation scores; this will yield an enduring written record that requires only refinement by a notator, increasing DNB's ability to provide important resources to researchers and students. Simultaneous generation of a Labanotation score, for example by Merce Cunningham and other choreographers who use DanceForms, would be a significant first step towards a lasting heritage for future dancers and students.</p>
-<p data-page="5">Many choreographers and dancers have suggested that motion capture technology be used to facilitate the</p>
-<p data-page="5">© Eurographics Association 2003.</p>
-<p data-page="5">.</p>
-<p data-page="5">development of Labanotation scores. Since DanceForms can accept most standard motion capture data as input, the translator also provides a way to create notation directly from live dance.</p>
+<p data-page="5">Many choreographers and dancers have suggested that motion capture technology be used to facilitate the development of Labanotation scores.</p>
+
+
+<p data-page="5">Since DanceForms can accept most standard motion capture data as input, the translator also provides a way to create notation directly from live dance.</p>
 <h2 data-page="5" id="section-68">7. Acknowledgements</h2>
 <p data-page="5">The authors acknowledge the current support for this project provided by a grant to the Dance Notation Bureau from the US National Endowment for the Humanities. Earlier support was provided by the US National Endowment for the Arts and the National Initiative to Preserve of America's Dance (NIPAD). We are also acknowledge th e advice of Dr. Michiel van de Panne on the footprints algorithm.</p>
 <h2 data-page="5" id="section-70">References</h2>
@@ -133,8 +132,14 @@
 <figure data-page="7"><a data-image-zoom="" href="assets/0094-picture.png"><img alt="Figure 3: The LabanDancer user interface. Note the footprints - red for right foot and green for left. The slider below the animation shows the course of the animation as does the cursor on the Labanotation score at the left. The slider can also be controlled manually with the mouse to enable the user to move backwards and forwards through the sequence." loading="lazy" src="assets/0094-picture.png" translate="no"/></a>
 <figcaption>Figure 3: The LabanDancer user interface. Note the footprints - red for right foot and green for left. The slider below the animation shows the course of the animation as does the cursor on the Labanotation score at the left. The slider can also be controlled manually with the mouse to enable the user to move backwards and forwards through the sequence.</figcaption>
 </figure>
-<p data-page="7">© Eurographics Association 2003.</p>
-<p data-page="7">.</p></main>
+
+
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="3">© Eurographics Association 2003.</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0015-picture.png"><img alt="Eurographics Digital Library (publication mark)" loading="lazy" src="assets/0015-picture.png" translate="no" width="142"/></a>
+</figure>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

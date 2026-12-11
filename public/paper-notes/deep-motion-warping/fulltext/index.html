@@ -38,16 +38,15 @@
 <figure data-page="1"><a data-image-zoom="" href="assets/0008-picture.png"><img alt="Fig. 1. Our deep motion warping method enables a wide range of motion editing tasks, including time warping, root motion warping, motion exaggeration, and style transfer. Given an original ballet motion (blue), our editing results (orange) satisfy different targets while preserving physical plausibility and structural consistency, such as the timing of arm swings and jumps." loading="lazy" src="assets/0008-picture.png" translate="no"/></a>
 <figcaption>Fig. 1. Our deep motion warping method enables a wide range of motion editing tasks, including time warping, root motion warping, motion exaggeration, and style transfer. Given an original ballet motion (blue), our editing results (orange) satisfy different targets while preserving physical plausibility and structural consistency, such as the timing of arm swings and jumps.</figcaption>
 </figure>
-<p data-page="1">Motion warping is a core technique in character animation that enables the adaptation of existing motion data to novel spatio-temporal constraints. Conventional motion warping methods often rely on heuristic modifications that can violate physical consistency or introduce visual artifacts. More recent learning-based editing approaches improve realism, but many of them encode motion into tightly entangled latent space, which makes them struggle to balance editing flexibility and content preservation. To address this, we propose a novel deep motion warping framework that explicitly disentangles the motion structure from global and stylistic attributes for intuitive motion editing. Our key insight is to leverage learned phase features as a continuous and robust representation of the underlying structure, and explicitly disentangle motion into root velocity, phase, and learned latent variables using a phase-conditioned diffusion autoencoder. This design supports a wide range of editing operations, including root motion warping, motion</p>
-<p data-page="1">∗ Corresponding author.</p>
-<p data-page="1">Authors' Contact Information: Bowen Zheng, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China and Tencent VISVISE, Hangzhou, China, bwzheng@zju. edu.cn; Linjun Wu, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, 12321232@zju.edu.cn; Xinwei Jiang, Tencent VISIVSE, Shanghai, China, wesleyjiang@ tencent.com; Yujin Chai, Tencent VISVISE, Shanghai, China, yukichai@tencent.com; Zijiao Zeng, Tencent VISVISE, Shenzhen, China, zijiaozeng@tencent.com; He Wang, UCL Centre for Artificial Intelligence, Department of Computer Science, University College London, London, United Kingdom, he_wang@ucl.ac.uk; Xiaogang Jin, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, jin@cad.zju.edu.cn.</p>
-<figure data-page="1"><a data-image-zoom="" href="assets/0013-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0013-picture.png" translate="no"/></a>
-</figure>
-<p data-page="1">This work is licensed under a Creative Commons Attribution 4.0 International License. SIGGRAPH Conference Papers '26, Los Angeles, CA, USA</p>
-<p data-page="1">© 2026 Copyright held by the owner/author(s).</p>
-<p data-page="1">ACM ISBN 979-8-4007-2554-8/26/07</p>
-<p data-page="1">https://doi.org/10.1145/3799902.3811144</p>
-<p data-page="1">exaggeration, time warping, and style transfer by directly manipulating decoupled components, without requiring paired training data. Extensive experiments demonstrate that our approach enables high-level, flexible motion editing while strictly preserving the structural consistency and physical plausibility of the source motion</p>
+<p data-page="1">Motion warping is a core technique in character animation that enables the adaptation of existing motion data to novel spatio-temporal constraints. Conventional motion warping methods often rely on heuristic modifications that can violate physical consistency or introduce visual artifacts. More recent learning-based editing approaches improve realism, but many of them encode motion into tightly entangled latent space, which makes them struggle to balance editing flexibility and content preservation. To address this, we propose a novel deep motion warping framework that explicitly disentangles the motion structure from global and stylistic attributes for intuitive motion editing. Our key insight is to leverage learned phase features as a continuous and robust representation of the underlying structure, and explicitly disentangle motion into root velocity, phase, and learned latent variables using a phase-conditioned diffusion autoencoder. This design supports a wide range of editing operations, including root motion warping, motion exaggeration, time warping, and style transfer by directly manipulating decoupled components, without requiring paired training data.</p>
+
+
+
+
+
+
+
+<p data-page="1">Extensive experiments demonstrate that our approach enables high-level, flexible motion editing while strictly preserving the structural consistency and physical plausibility of the source motion</p>
 <p data-page="1">CCS Concepts: · Computing methodologies → Motion processing.</p>
 <p data-page="1">Additional Key Words and Phrases: Motion Warping, Motion Editing, Diffusion Autoencoder, Phase</p>
 <h2 data-page="1" id="section-21">ACM Reference Format:</h2>
@@ -84,7 +83,7 @@
 <p data-page="3">The extracted parameters are then used to compute the framewise phase feature P𝑡 ∈ R 2𝐶 for the frame x𝑡 at the center of the time window T as:</p>
 <figure data-page="3"><a data-image-zoom="" href="assets/0050-formula.png"><img alt="Original formula, PDF page 3" loading="lazy" src="assets/0050-formula.png" translate="no"/></a>
 </figure>
-<p data-page="3">SIGGRAPH Conference Papers '26, July 19-23, 2026, Los Angeles, CA, USA.</p>
+
 <div class="page-marker" id="page-4"><a href="source.pdf#page=4" rel="noopener" target="_blank">PDF p. 4</a></div>
 <figure data-page="4"><a data-image-zoom="" href="assets/0052-picture.png"><img alt="Fig. 2. Overview of our framework. Given (a) the original motion (green arrows indicate the source root trajectory and orientation), (b) we first extract phase features P and root velocity v, which serve as frame-level conditions. (c) The diffusion autoencoder encodes the motion into a latent code z that captures motion details, and the diffusion decoder resynthesizes the motion conditioned on both the latent code and the frame-level conditions. At inference time, we further refine the phase amplitudes using a GMM in (b), and finally generate the (d) edited motion (yellow arrows indicate the target root trajectory and orientation). (e) The architecture of the Hybrid DiT block employed in the diffusion decoder is illustrated." loading="lazy" src="assets/0052-picture.png" translate="no"/></a>
 <figcaption>Fig. 2. Overview of our framework. Given (a) the original motion (green arrows indicate the source root trajectory and orientation), (b) we first extract phase features P and root velocity v, which serve as frame-level conditions. (c) The diffusion autoencoder encodes the motion into a latent code z that captures motion details, and the diffusion decoder resynthesizes the motion conditioned on both the latent code and the frame-level conditions. At inference time, we further refine the phase amplitudes using a GMM in (b), and finally generate the (d) edited motion (yellow arrows indicate the target root trajectory and orientation). (e) The architecture of the Hybrid DiT block employed in the diffusion decoder is illustrated.</figcaption>
@@ -254,7 +253,19 @@
 </figure>
 <figure data-page="11"><a data-image-zoom="" href="assets/0179-picture.png"><img alt='Fig. 10. Style transfer result of transferring an " old" style to a " punching " motion. The root trajectory is omitted as the global displacement is minimal for this specific motion. Figures are evenly spaced for a better visualization. While all methods successfully apply the " old" style, our framework maintains the intensity and power in the source motion more faithfully.' loading="lazy" src="assets/0179-picture.png" translate="no"/></a>
 <figcaption>Fig. 10. Style transfer result of transferring an " old" style to a " punching " motion. The root trajectory is omitted as the global displacement is minimal for this specific motion. Figures are evenly spaced for a better visualization. While all methods successfully apply the " old" style, our framework maintains the intensity and power in the source motion more faithfully.</figcaption>
-</figure></main>
+</figure>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">∗ Corresponding author.</p>
+<p data-page="1">Authors' Contact Information: Bowen Zheng, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China and Tencent VISVISE, Hangzhou, China, bwzheng@zju. edu.cn; Linjun Wu, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, 12321232@zju.edu.cn; Xinwei Jiang, Tencent VISIVSE, Shanghai, China, wesleyjiang@ tencent.com; Yujin Chai, Tencent VISVISE, Shanghai, China, yukichai@tencent.com; Zijiao Zeng, Tencent VISVISE, Shenzhen, China, zijiaozeng@tencent.com; He Wang, UCL Centre for Artificial Intelligence, Department of Computer Science, University College London, London, United Kingdom, he_wang@ucl.ac.uk; Xiaogang Jin, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, jin@cad.zju.edu.cn.</p>
+<p data-page="1">This work is licensed under a Creative Commons Attribution 4.0 International License. SIGGRAPH Conference Papers '26, Los Angeles, CA, USA</p>
+<p data-page="1">© 2026 Copyright held by the owner/author(s).</p>
+<p data-page="1">ACM ISBN 979-8-4007-2554-8/26/07</p>
+<p data-page="1">https://doi.org/10.1145/3799902.3811144</p>
+<p data-page="3">SIGGRAPH Conference Papers '26, July 19-23, 2026, Los Angeles, CA, USA.</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0013-picture.png"><img alt="Creative Commons Attribution (publication mark)" loading="lazy" src="assets/0013-picture.png" translate="no" width="142"/></a>
+</figure>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

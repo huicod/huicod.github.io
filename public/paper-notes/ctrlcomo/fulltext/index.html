@@ -93,8 +93,8 @@
 <figure data-page="7"><a data-image-zoom="" href="assets/0046-formula.png"><img alt="Original formula, PDF page 7" loading="lazy" src="assets/0046-formula.png" translate="no"/></a>
 </figure>
 <p data-page="7">where lookup denotes the nearest-neighbor codebook lookup. While residual VQ effectively reconstructs motion sequences by stacking multiple quantization layers, it does not explicitly constrain the information encoded in each layer.</p>
-<p data-page="7">CtrlCoMo</p>
-<p data-page="7">7</p>
+
+
 <div class="page-marker" id="page-8"><a href="https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/8648.pdf#page=8" rel="noopener" target="_blank">PDF p. 8</a></div>
 <p data-page="8">Inspired by the multi-resolution quantization design in VAR [63], we explicitly bind each quantization layer to a specific temporal resolution scale. Different quantization layers operate at distinct temporal resolutions, allowing information of varying frequencies to be distributed across layers and facilitating the disentanglement of global actions from local gestures. Figure 5 depicts the structure of the proposed Pyramid-VQ. To be specific, let the initial residual be R(1) = Z ∈ RT×C . Then each layer d ∈ {1, 2, · · · L}, equipped with its codebook Cd = {e(d) k }Kd k=1 and assigned temporal scale Td ≤ T, quantizes the residual from layer d-1 as follows:</p>
 <figure data-page="8"><a data-image-zoom="" href="assets/0051-formula.png"><img alt="Original formula, PDF page 8" loading="lazy" src="assets/0051-formula.png" translate="no"/></a>

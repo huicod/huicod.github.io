@@ -37,11 +37,11 @@
 <p data-page="1">Training a bipedal character to play basketball and interact with objects, or a quadruped character to move in various locomotion modes, are difficult tasks due to the fast and complex contacts happening during the motion. In this paper, we propose a novel framework to learn fast and dynamic character interactions that involve multiple contacts between the body and an object, another character and the environment, from a rich, unstructured motion capture database. We use one-on-one basketball play and character interactions with the environment as examples. To achieve this task, we propose a novel feature called local motion phase, that can help neural networks to learn asynchronous movements of each bone and its interaction with external objects such as a ball or an environment. We also propose a novel generative scheme to reproduce a wide variation of movements from abstract control signals given by a gamepad, which can be useful for changing the style of the motion under the same context. Our scheme is useful for animating contact-rich, complex interactions for real-time applications such as computer games.</p>
 <p data-page="1">CCS Concepts: · Computing methodologies →Motion capture; Neural networks.</p>
 <p data-page="1">Additional Key Words and Phrases: neural networks, human motion, character animation, character control, character interactions, deep learning</p>
-<p data-page="1">Authors' addresses: Sebastian Starke, University of Edinburgh, 10 Crichton Street, Edinburgh, EH8 9AB, UK, sebastian.starke@ed.ac.uk, Electronic Arts, USA, sstarke@ ea.com; Yiwei Zhao, yiwzhao@ea.com, Electronic Arts, USA; Taku Komura, tkomura@ ed.ac.uk, University of Edinburgh, 10 Crichton Street, Edinburgh, EH8 9AB, UK; Kazi Zaman, kzaman@ea.com, Electronic Arts, USA.</p>
-<p data-page="1">Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for components of this work owned by others than ACM must be honored. Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee. Request permissions from permissions@acm.org.</p>
-<p data-page="1">© 2020 Association for Computing Machinery.</p>
-<p data-page="1">0730-0301/2020/7-ART1 $15.00</p>
-<p data-page="1">https://doi.org/10.1145/3386569.3392450</p>
+
+
+
+
+
 <h2 data-page="1" id="section-14">ACM Reference Format:</h2>
 <p data-page="1">Sebastian Starke, Yiwei Zhao, Taku Komura, and Kazi Zaman. 2020. Local Motion Phases for Learning Multi-Contact Character Movements. ACM Trans. Graph. 39, 4, Article 1 (July 2020), 14 pages. https://doi.org/10.1145/ 3386569.3392450</p>
 <h2 data-page="1" id="section-16">1 INTRODUCTION</h2>
@@ -368,7 +368,15 @@
 <p data-page="14">The required contact labels are automatically obtained by evaluating a primary condition for distance and secondary condition for velocity as denoted in Eq. (20). First, we perform collision checks within a specified distance threshold around the character bone. If this holds true, we check another threshold for the maximum velocity difference of the two contacting colliders to filter wrongly extracted and sliding contacts. This can be denoted as</p>
 <figure data-page="14"><a data-image-zoom="" href="assets/0284-formula.png"><img alt="Original formula, PDF page 14" loading="lazy" src="assets/0284-formula.png" translate="no"/></a>
 </figure>
-<p data-page="14">where p k i , p · and v k i , v · are the position and velocity of bone k at frame i and those of another collider object (·) and dmax , vmax are threshold parameters (dmax adjusted according to the collider objects and vmax = 1).</p></main>
+<p data-page="14">where p k i , p · and v k i , v · are the position and velocity of bone k at frame i and those of another collider object (·) and dmax , vmax are threshold parameters (dmax adjusted according to the collider objects and vmax = 1).</p>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">Authors' addresses: Sebastian Starke, University of Edinburgh, 10 Crichton Street, Edinburgh, EH8 9AB, UK, sebastian.starke@ed.ac.uk, Electronic Arts, USA, sstarke@ ea.com; Yiwei Zhao, yiwzhao@ea.com, Electronic Arts, USA; Taku Komura, tkomura@ ed.ac.uk, University of Edinburgh, 10 Crichton Street, Edinburgh, EH8 9AB, UK; Kazi Zaman, kzaman@ea.com, Electronic Arts, USA.</p>
+<p data-page="1">Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for components of this work owned by others than ACM must be honored. Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee. Request permissions from permissions@acm.org.</p>
+<p data-page="1">© 2020 Association for Computing Machinery.</p>
+<p data-page="1">0730-0301/2020/7-ART1 $15.00</p>
+<p data-page="1">https://doi.org/10.1145/3386569.3392450</p>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

@@ -28,16 +28,12 @@
 </details>
 </aside>
 <main id="paper-body" tabindex="-1"><div class="page-marker" id="page-1"><a href="source.pdf#page=1" rel="noopener" target="_blank">PDF p. 1</a></div>
-<figure data-page="1"><a data-image-zoom="" href="assets/0000-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0000-picture.png" translate="no"/></a>
-</figure>
-<figure data-page="1"><a data-image-zoom="" href="assets/0001-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0001-picture.png" translate="no"/></a>
-</figure>
+
+
 <p data-page="1">Article</p>
-<figure data-page="1"><a data-image-zoom="" href="assets/0004-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0004-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="1">Karlo Crnek * andMatej Rojc</p>
-<figure data-page="1"><a data-image-zoom="" href="assets/0006-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0006-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="1">Faculty of Electrical Engineering and Computer Science, University of Maribor, Koroška Cesta 46, 2000 Maribor, Slovenia; matej.rojc@um.si</p>
 <p data-page="1">* Correspondence: karlo.crnek@um.si</p>
 <h2 data-page="1" id="section-9">Abstract</h2>
@@ -45,12 +41,11 @@
 <p data-page="1">Keywords: gesture generation; objective evaluation; selective control activation; transformers; weakly supervised learning</p>
 <h2 data-page="1" id="section-12">1. Introduction</h2>
 <p data-page="1">Controlling the output of gesture generation models is an important challenge in the field of embodied conversational agents (ECAs), with many recent approaches addressing this problem [1-4]. Namely, these models are typically conditioned on input speech, or text (or both), based on which they produce gesture motion. Since speech, audio, and text cannot capture the full context of the interaction scenarios, models are augmented with additional non-linguistic control parameters, such as style parameters. The style with which these gestures and body motions are performed is crucial because it brings more realism and expressiveness to the character's motion [5]. The style significantly impacts the perception of emotional states [6], personality traits [7], and the social presence of the ECA, which influences user outcomes like trust and satisfaction [8].</p>
-<figure data-page="1"><a data-image-zoom="" href="assets/0014-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0014-picture.png" translate="no"/></a>
-</figure>
-<p data-page="1">Academic Editor: Andrea Prati Received: 10 August 2025 Revised: 25 August 2025 Accepted: 26 August 2025</p>
-<p data-page="1">Published: 28 August 2025</p>
-<p data-page="1">Citation: Crnek, K.; Rojc,M. Controllable Speech-Driven Gesture Generation with Selective Activation of Weakly Supervised Controls. Appl. Sci. 2025, 15, 9467. https://doi.org/ 10.3390/app15179467</p>
-<p data-page="1">Copyright: © 2025 by the authors. Licensee MDPI, Basel, Switzerland. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license (https://creativecommons.org/ licenses/by/4.0/).</p>
+
+
+
+
+
 <div class="page-marker" id="page-2"><a href="source.pdf#page=2" rel="noopener" target="_blank">PDF p. 2</a></div>
 <p data-page="2">Previous work has explored a variety of style control mechanisms, including explicit controls like statistical properties of motion, such as gesture speed, height, spatial extent, and symmetry [1]. More recent approaches leverage implicit control signals, like example motion clips [3] or multimodal prompts like text and video [2] to capture style. Speaker identity or emotion can also be used as controls [4,9]. However, these models offer only a limited set of control parameters, with either explicit or implicit options. Moreover, current systems often lack the ability to selectively activate controls or manage redundancy and conflicts between them.</p>
 <p data-page="2">In this paper, we propose a controllable gesture generation model based on the Transformer encoder-decoder [10,11], named Cont-Gest, that enables selective control activation. Furthermore, to facilitate its development and systematic evaluation, we also propose an evaluation-driven development (EDD) workflow, which provides a systematic and iterative approach to model development throughout the evaluation-based experimentation process, as can be seen in Figure 1. The EDD workflow consists of five steps: (i) dataset handling and preprocessing, which cleans up the dataset and splits it into train, validation, and test set; (ii) control parameter extraction; (iii) model development and training-we explore six model configurations that vary in control masking paradigms and fusion strategies, iteratively refining performance through continuous evaluation; (iv) the evaluation and model selection step, where each proposed model was assessed iteratively using both objective metrics and subjective visual feedback; and (v) the final model, which was selected based on iterative evaluations of the proposed experiments.</p>
@@ -285,7 +280,22 @@
 <div class="page-marker" id="page-21"><a href="source.pdf#page=21" rel="noopener" target="_blank">PDF p. 21</a></div>
 <p class="list-item" data-page="21">45. Paszke, A.; Gross, S.; Massa, F.; Lerer, A.; Bradbury, J.; Chanan, G.; Killeen, T.; Lin, Z.; Gimelshein, N.; Antiga, L.; et al. PyTorch: An Imperative Style, High-Performance Deep Learning Library. In Proceedings of the 33rd International Conference on Neural Information Processing Systems, Vancouver, BC, Canada, 8-14 December 2019; pp. 8026-8037.</p>
 <p class="list-item" data-page="21">46. Grassia, F.S. Practical Parameterization of Rotations Using the Exponential Map. J. Graph. Tools 1998, 3, 29-48. [CrossRef]</p>
-<p data-page="21">Disclaimer/Publisher's Note: The statements, opinions and data contained in all publications are solely those of the individual author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to people or property resulting from any ideas, methods, instructions or products referred to in the content.</p></main>
+<p data-page="21">Disclaimer/Publisher's Note: The statements, opinions and data contained in all publications are solely those of the individual author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to people or property resulting from any ideas, methods, instructions or products referred to in the content.</p>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">Academic Editor: Andrea Prati Received: 10 August 2025 Revised: 25 August 2025 Accepted: 26 August 2025</p>
+<p data-page="1">Published: 28 August 2025</p>
+<p data-page="1">Citation: Crnek, K.; Rojc,M. Controllable Speech-Driven Gesture Generation with Selective Activation of Weakly Supervised Controls. Appl. Sci. 2025, 15, 9467. https://doi.org/ 10.3390/app15179467</p>
+<p data-page="1">Copyright: © 2025 by the authors. Licensee MDPI, Basel, Switzerland. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license (https://creativecommons.org/ licenses/by/4.0/).</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0000-picture.png"><img alt="Applied Sciences (publication mark)" loading="lazy" src="assets/0000-picture.png" translate="no" width="142"/></a>
+</figure>
+<figure data-page="1"><a data-image-zoom="" href="assets/0001-picture.png"><img alt="MDPI (publication mark)" loading="lazy" src="assets/0001-picture.png" translate="no" width="142"/></a>
+</figure>
+<figure data-page="1"><a data-image-zoom="" href="assets/0004-picture.png"><img alt="ORCID (publication mark)" loading="lazy" src="assets/0004-picture.png" translate="no" width="142"/></a>
+</figure>
+<figure data-page="1"><a data-image-zoom="" href="assets/0014-picture.png"><img alt="Crossmark (publication mark)" loading="lazy" src="assets/0014-picture.png" translate="no" width="142"/></a>
+</figure>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

@@ -35,10 +35,9 @@
 <p data-page="1">Holistic co-speech motion generation aims to synthesize coordinated body, hand, facial, and global motion from speech audio for digital humans, virtual avatars, and embodied conversational agents. Most existing methods are designed for offline or fixed-window generation, where future speech or a complete temporal segment is available, limiting their applicability to interactive streaming scenarios. Although autoregressive generation provides a natural solution, it introduces a train-test mismatch: during inference, the model must condition on its own imperfectly generated motion history, which can lead to accumulated drift. In this paper, we propose GestureFlow, a teacher-free autoregressive Diffusion Forcing framework for streaming holistic co-speech motion generation. GestureFlow instantiates progressive chunk-level Diffusion Forcing with a flow-matching objective within an active denoising window, where lower-noise chunks provide reliable motion context and higher-noise chunks represent future motion to be generated. To improve long-rollout robustness, we further introduce temporal-context resampling, which trains the model with structured model-induced history errors rather than only clean ground-truth history. Experiments show that GestureFlow achieves competitive motion quality while supporting scalable real-time long-form generation under streaming constraints.</p>
 <h2 data-page="1" id="section-5">CCS Concepts: · Computing methodologies → Motion processing.</h2>
 <p data-page="1">Additional Key Words and Phrases: co-speech gesture generation, streaming generation, digital humans</p>
-<p data-page="1">Authors' Contact Information: Menghuan Li, Beihang University, Beijing, China, zy2403111@buaa.edu.cn; Shuai Shen, Beihang University, Beijing, China, shens@buaa. edu.cn; Yang Li, Beihang University, Beijing, China, liyang@buaa.edu.cn.</p>
-<figure data-page="1"><a data-image-zoom="" href="assets/0008-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0008-picture.png" translate="no"/></a>
-</figure>
-<p data-page="1">This work is licensed under a Creative Commons Attribution 4.0 International License. SA Conference Papers '26, Kuala Lumpur, Malaysia © 2026 Copyright held by the owner/author(s). ACM ISBN 979-8-4007-2842-6/2026/12 https://doi.org/10.1145/3829340.3842355</p>
+
+
+
 <h2 data-page="1" id="section-10">ACM Reference Format:</h2>
 <p data-page="1">Menghuan Li, Shuai Shen, and Yang Li. 2026. GestureFlow: Streaming CoSpeech Gesture Generation Model. In SIGGRAPH Asia 2026 Conference Papers (SA Conference Papers '26), December 01-04, 2026, Kuala Lumpur, Malaysia. ACM, New York, NY, USA, 9 pages. https://doi.org/10.1145/3829340.3842355</p>
 <h2 data-page="1" id="section-12">1 Introduction</h2>
@@ -206,10 +205,10 @@
 <details class="recognized-table"><summary>Recognized table text (check against the image)</summary><div class="table-scroll">
 <table><caption><div class="caption">Table 3. Streaming efficiency on the test set; RTF is computed for subsequent chunks. Measurements are conducted on a single NVIDIA LS40S GPU with batch size 1, 10 denoising steps, a 5-chunk window, and 3 latent tokens per chunk.</div></caption><tbody><tr><td>Method</td><th>First-chunk latency (s) ↓</th><th>Subsequent-chunk latency (s) ↓</th><th>RTF ↓</th></tr><tr><th>GestureFlow</th><td>0.329</td><td>0.119</td><td>0.298</td></tr></tbody></table>
 </div></details>
-<p data-page="8">GestureFlow requires 0.329 s for the first chunk and 0.119 s thereafter. Each chunk contains 12 frames (0.4 s at 30 FPS), so both latencies remain below one chunk duration. The steady-state RTF,</p>
-<p data-page="8">SA Conference Papers '26, December 01-04, 2026, Kuala Lumpur, Malaysia.</p>
+<p data-page="8">GestureFlow requires 0.329 s for the first chunk and 0.119 s thereafter. Each chunk contains 12 frames (0.4 s at 30 FPS), so both latencies remain below one chunk duration. The steady-state RTF, computed as subsequent-chunk latency divided by chunk duration, is 0.119/0.4 ≈ 0.298, corresponding to approximately 3.36× realtime generation.</p>
+
 <p data-page="8">(c) Timestep sampling.</p>
-<p data-page="8">computed as subsequent-chunk latency divided by chunk duration, is 0.119/0.4 ≈ 0.298, corresponding to approximately 3.36× realtime generation. Audio look-ahead, discussed in Sec. 5, must also be considered when assessing responsiveness.</p>
+<p data-page="8">Audio look-ahead, discussed in Sec. 5, must also be considered when assessing responsiveness.</p>
 <h3 data-page="8" id="section-137">4.7 Long-HorizonQuantitative Results</h3>
 <p data-page="8">On ten test clips, we generate continuous 1,800-frame full-body sequences (60 s at 30 FPS). Each setting generates the upper body, hands, and lower body; facial joints are excluded. Across the ten clips, we compute local FGD using a 300-frame (10-s) sliding window with a 30-frame (1-s) stride. A five-point moving average is applied only to the plotted curves. These values are not directly comparable to Tab. 1, which evaluates the full test-set distribution.</p>
 <p data-page="8">Figure 6 shows that temporal-context resampling maintains a relatively stable local FGD over long autoregressive rollouts. In contrast, teacher forcing and GestureLSM exhibit clear late-stage increases in distribution error, with GestureLSM showing the strongest degradation. This divergence suggests that resampling model-generated history reduces error accumulation and improves robustness to long-horizon drift.</p>
@@ -251,7 +250,15 @@
 <p class="list-item" data-page="9">Zunnan Xu, Yukang Lin, Haonan Han, Sicheng Yang, Ronghui Li, Yachao Zhang, and Xiu Li. 2024. MambaTalk: Efficient Holistic Gesture Synthesis with Selective State Space Models. In Advances in Neural Information Processing Systems.</p>
 <p class="list-item" data-page="9">Hongwei Yi, Hualin Liang, Yifei Liu, Qiong Cao, Yandong Wen, Timo Bolkart, Dacheng Tao, and Michael J. Black. 2023. Generating Holistic 3D Human Motion from Speech. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. 469-480.</p>
 <p class="list-item" data-page="9">Youngwoo Yoon, Bok Cha, Joo-Haeng Lee, Minsu Jang, Jaeyeon Lee, Jaehong Kim, and Geehyuk Lee. 2020. Speech Gesture Generation from the Trimodal Context of Text, Audio, and Speaker Identity. ACM Transactions on Graphics 39, 6 (2020). doi:10.1145/3414685.3417838</p>
-<p class="list-item" data-page="9">Xiangyue Zhang, Jianfang Li, Jiaxu Zhang, Kaixing Yang, and Steven Hoi. 2026. StreamTalk: Streaming Co-Speech Gesture Generation with Key-Pose Anchoring. In European Conference on Computer Vision.</p></main>
+<p class="list-item" data-page="9">Xiangyue Zhang, Jianfang Li, Jiaxu Zhang, Kaixing Yang, and Steven Hoi. 2026. StreamTalk: Streaming Co-Speech Gesture Generation with Key-Pose Anchoring. In European Conference on Computer Vision.</p>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">Authors' Contact Information: Menghuan Li, Beihang University, Beijing, China, zy2403111@buaa.edu.cn; Shuai Shen, Beihang University, Beijing, China, shens@buaa. edu.cn; Yang Li, Beihang University, Beijing, China, liyang@buaa.edu.cn.</p>
+<p data-page="1">This work is licensed under a Creative Commons Attribution 4.0 International License. SA Conference Papers '26, Kuala Lumpur, Malaysia © 2026 Copyright held by the owner/author(s). ACM ISBN 979-8-4007-2842-6/2026/12 https://doi.org/10.1145/3829340.3842355</p>
+<p data-page="8">SA Conference Papers '26, December 01-04, 2026, Kuala Lumpur, Malaysia.</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0008-picture.png"><img alt="Creative Commons Attribution (publication mark)" loading="lazy" src="assets/0008-picture.png" translate="no" width="142"/></a>
+</figure>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

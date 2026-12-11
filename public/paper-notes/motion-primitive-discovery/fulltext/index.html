@@ -28,18 +28,15 @@
 </details>
 </aside>
 <main id="paper-body" tabindex="-1"><div class="page-marker" id="page-1"><a href="source.pdf#page=1" rel="noopener" target="_blank">PDF p. 1</a></div>
-<figure data-page="1"><a data-image-zoom="" href="assets/0000-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0000-picture.png" translate="no"/></a>
-</figure>
-<figure data-page="1"><a data-image-zoom="" href="assets/0001-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0001-picture.png" translate="no"/></a>
-</figure>
-<figure data-page="1"><a data-image-zoom="" href="assets/0002-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0002-picture.png" translate="no"/></a>
-</figure>
-<p data-page="1">Citation: Sanzari M, Ntouskos V, Pirri F (2019) Discovery and recognition of motion primitives in human activities. PLoS ONE 14(4): e0214499. https://doi.org/10.1371/journal.pone.0214499</p>
-<p data-page="1">Editor: Antonio Agudo, Institut de Robotica i Informatica Industrial, SPAIN</p>
-<p data-page="1">Received: July 24, 2018</p>
-<p data-page="1">Accepted: March 14, 2019</p>
-<p data-page="1">Published: April 1, 2019</p>
-<p data-page="1">Copyright: © 2019 Sanzari et al. This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.</p>
+
+
+
+
+
+
+
+
+
 <p data-page="1">Data Availability Statement: All relevant data are made publicly available from the authors under the CC-0 worldwide licence on the free public repository found at https://github.com/alcor-lab/ MotionPrimitives.</p>
 <p data-page="1">Funding: This work is supported by the EU H2020 SecondHands project, url: https://secondhands.eu/; research and Innovation programme (call: H2020ICT-2014-1, RIA) under grant agreement No 643950 (Recipient of funding F.P.). The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.</p>
 <p data-page="1">RESEARCH ARTICLE</p>
@@ -53,8 +50,7 @@
 <p data-page="1">Activity recognition is widely acknowledged as a core topic in computer vision, witness the huge amount of research done in recent years spanning a wide number of applications from sport to cinema, from human robot interaction to security and rehabilitation.</p>
 <p data-page="1">Activity recognition has evolved from earlier focus on action recognition and gesture recognition. The main difference being that activity recognition is completely general as it concerns any kind of human activity, which can last few seconds or minutes or hours, from daily activities such as cooking, self-care, talking at the phone, cleaning a room, up to sports or recreation such as playing basketball or fishing. Nowadays there are a number of publicly available datasets dedicated to the collection of any kind of human activity, likewise a number of challenges (see for example the ActivityNet challenge [1]).</p>
 <div class="page-marker" id="page-2"><a href="source.pdf#page=2" rel="noopener" target="_blank">PDF p. 2</a></div>
-<figure data-page="2"><a data-image-zoom="" href="assets/0021-picture.png"><img alt="Original picture, PDF page 2" loading="lazy" src="assets/0021-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="2">Competing interests: The authors have declared that no competing interests exist.</p>
 <p data-page="2">On the other hand, the interest in motion primitives is due to the fact that they are essential for deploying an activity. Think about sport activities, or cooking, or performing arts, which require to purposefully select a specific sequences of movements. Likewise daily activities such as cleaning, or cooking, or washing the dishes or preparing the table require precise motion sequences to accomplish the task. Indeed, the compositional nature of human activities, under body and kinematics constraints, has attracted the interest of many research areas such as in computer vision [2, 3], in neurophysiology [4, 5], in sports and rehabilitation [6], and in biomechanics [7] and in robotics [8, 9, 10].</p>
 <p data-page="2">The goal of this work is to automatically discover the start and end points where primitives of 6 identified body parts occur throughout the course of an activity, and recognize each of the occurred primitives. The idea is that these primitives sort out a non-complete set of human movements, which combined together can form a wide range of human activities, in so providing a compositional approach to the analysis of human activities.</p>
@@ -65,8 +61,7 @@
 <p data-page="2">To the best of our knowledge just few works, among which we recall [2, 3], have faced the problem of discovering motion primitives in video activities or motion capture (MoCap) sequences, quantitatively evaluating the ability to recognize them.</p>
 <p data-page="2">Despite the lack of works on motion primitives we show that they are quite an expressive language for ascertaining specific human behaviors. To prove that, in a final application for video surveillance, described in Section 7, we show that motion primitives can play a compelling role in detecting distinct classes of dangerous activities. In particular, we show that dangerous activities can be detected with off-the- shelf classifiers, once motion primitives have been extracted in the videos. Comparisons with state of the art results prove the relevance of https://doi.org/10.1371/journal.pone.0214499.g001</p>
 <div class="page-marker" id="page-3"><a href="source.pdf#page=3" rel="noopener" target="_blank">PDF p. 3</a></div>
-<figure data-page="3"><a data-image-zoom="" href="assets/0031-picture.png"><img alt="Original picture, PDF page 3" loading="lazy" src="assets/0031-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="3"><a data-image-zoom="" href="assets/0032-picture.png"><img alt="Fig 1. The above schema presents the proposed framework and the process to obtain from video sequences the discovered motion primitives." loading="lazy" src="assets/0032-picture.png" translate="no"/></a>
 <figcaption>Fig 1. The above schema presents the proposed framework and the process to obtain from video sequences the discovered motion primitives.</figcaption>
 </figure>
@@ -79,8 +74,7 @@
 <h2 data-page="3" id="section-40">2 Related work</h2>
 <p data-page="3">Human motion primitives are investigated in several research areas, from neurophysiology to vision to robotics and biomechanics. Clearly, any methodology has to deal with the vision process, and many of the earliest more relevant approaches to human motion highlighted that understanding human motion requires view independent representations [16, 17] and that a fine grained analysis of the motion field is paramount to identify primitives of motion. In early days this required a massive effort in visual analysis [18] to obtain the poses, the low level features, and segmentation. Nowadays, scientific and technological advances have made it possible to exploit several methods to measure human motion, such as the availability of a number of MoCap databases [13, 15, 19], see for a review [20]. Furthermore recent findings result in methods that can deliver 3D human poses from videos if not even from single frames [21, 11, 22, 12]. Since then 3D MoCap data have been widely used to study and understand human motion, see for example [23, 24, 25] in which Gaussian Process Latent Variable Models or Dirichlet processes are used to classify actions, or [26] in which a non-parametric Bayesian approach is used to generate behaviors for body parts and classify actions based on these behaviors. In [27] temporal segmentation of collaborative activities is examined, or in [28] different descriptors are exploited to achieve arm-hand action recognition.</p>
 <div class="page-marker" id="page-4"><a href="source.pdf#page=4" rel="noopener" target="_blank">PDF p. 4</a></div>
-<figure data-page="4"><a data-image-zoom="" href="assets/0042-picture.png"><img alt="Original picture, PDF page 4" loading="lazy" src="assets/0042-picture.png" translate="no"/></a>
-</figure>
+
 <h2 data-page="4" id="section-43">Neurophysiology</h2>
 <p data-page="4">Neurophysiology studies on motion primitives [29, 4, 30, 31, 32, 33] are based on the idea that kinetic energy and muscular activity are optimized in order to conserve energy. In these works it has been observed that curvature and velocity of joint motion are related. Earliest works such as Lacquaniti et al. [34] proposed a relation between curvature and angular velocity. In particular, using their notation, letting C be the curvature and A the angular velocity, they called the equation A ¼ KC 2 3 the Two-Thirds Power law, valid for certain class of two-dimensional movements. Viviani and Schneider [35] formulated an extension of this law, relating the radius of curvature R at any point s along the trajectory with the corresponding tangential velocity V, in their notation:</p>
 <figure data-page="4"><a data-image-zoom="" href="assets/0045-formula.png"><img alt="Original formula, PDF page 4" loading="lazy" src="assets/0045-formula.png" translate="no"/></a>
@@ -90,8 +84,7 @@
 <h2 data-page="4" id="section-47">Computer vision</h2>
 <p data-page="4">The interpretation of motion primitives as simple individual actions or gestures is often purported, in any case they are related to segmentation of videos and 3D motion capture data. Many approaches explore video sequences segmentation to align similar action behaviors [37] or for spatio-temporal annotation as in [38]. Lu et al. [39] propose to use a hierarchical Markov Random Field model to automatically segment human action boundaries in videos. Similarly, [40] develop a motion capture segmentation method. Besides these works, only [41, 2, 3, 42] have targeted motion primitives, to the best of our knowledge. [41] focuses on 2D primitives for drawing, on the other hand [2] does not consider 3D data and generate the motion field considering Lukas-Kanade optical flow for which Gaussian mixture models are learned. None of these approaches provide quantitative results for motion primitives, but only for action primitives, which makes their method not directly comparable with ours. [3, 42] use 3D data and explicitly mention motion primitives, providing quantitative results. The authors account for the velocity field via optical flow basing the recognition of motion primitives on harmonic motion context descriptors. Since [3] deal only with upper torso gestures we compare with them only the primitives they mention. In [42] the authors achieve motion primitives segmentation from wrist trajectories of sign language gestures, obtaining unsupervised segmentation with Bayesian Binning. Again here no comparison for motion primitives discovery or recognition is possible as original data are not available.</p>
 <div class="page-marker" id="page-5"><a href="source.pdf#page=5" rel="noopener" target="_blank">PDF p. 5</a></div>
-<figure data-page="5"><a data-image-zoom="" href="assets/0049-picture.png"><img alt="Original picture, PDF page 5" loading="lazy" src="assets/0049-picture.png" translate="no"/></a>
-</figure>
+
 <h2 data-page="5" id="section-50">Robotics</h2>
 <p data-page="5">In robotics the paradigm of transferring human motion primitives to robot movements is paramount for imitation learning and, more recently to implement human-robot collaboration [43]. A good amount of research in robotics has approached primitives in terms of Dynamic Movement Primitives (DMP) [43] to model elementary motor behaviors as attractor systems, representing them with differential equations. Typical applications are learning by imitation or learning from demonstration [44, 45, 46, 47], learning task specifications [48], modeling interaction primitives [8]. Motion primitives are represented either via Hidden Markov models or Gaussian Mixture Models (GMM). [49] present an approach based on HMM for imitation learning of arm movements, and [50] model arm motion primitives via GMM.</p>
 <p data-page="5">It is apparent that in most of the approaches motion primitives are only observed and modeled, instead we are able to learn and model them using respectively the motion flux quantity and a hierarchical model. The main contribution of our work is indeed the introduction of a new ability for a robot to automatically discover motion primitives observing 3D joints raw pose data. The outcome of our approach is also a motion primitives dataset not requiring human manual operation.</p>
@@ -106,8 +99,7 @@
 <p data-page="5">Each joint j m i , i = 1, . . ., 18, belonging to a group Gm, m= 1, . . ., 6, has one parent joint j m;? i , which is the joint of the group closest to the root joint root ¼ j 2 4 2 J, according to the skeleton hierarchy, namely it is the fourth joint in the ordered list J and it belongs to the group G2, the torso. Parent joints for each group are illustrated in yellow on the woman body in the left of Fig 2, they are in the order ðj 1 3 ; j 2 4 ; j 3 7 ; j 4 10 ; j 5 13 ; j 6 16 Þ.</p>
 <p data-page="5">A MoCap sequence of length N is formed by a sequence of frames of poses. Each frame of poses is defined by a set of transformations fT k i;m 2 SEð3Þ : k ¼ 1; . . . ; N; m ¼ 1; . . . ; 6g https://doi.org/10.1371/journal.pone.0214499.g002</p>
 <div class="page-marker" id="page-6"><a href="source.pdf#page=6" rel="noopener" target="_blank">PDF p. 6</a></div>
-<figure data-page="6"><a data-image-zoom="" href="assets/0061-picture.png"><img alt="Original picture, PDF page 6" loading="lazy" src="assets/0061-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="6"><a data-image-zoom="" href="assets/0062-picture.png"><img alt="Fig 2. The six groups partitioning the human body with respect to motion primitives are shown, together with the joints specifying each group and the skeleton hierarchy inside each group: Joints in yellow are the parent joints in the skeleton hierarchy." loading="lazy" src="assets/0062-picture.png" translate="no"/></a>
 <figcaption>Fig 2. The six groups partitioning the human body with respect to motion primitives are shown, together with the joints specifying each group and the skeleton hierarchy inside each group: Joints in yellow are the parent joints in the skeleton hierarchy.</figcaption>
 </figure>
@@ -117,15 +109,13 @@
 <p data-page="6">Here ðT root;2 Þ is the transformation of the root node, which is the joint j 2 4 belonging to the group G2, the torso. Eq (3) says that the pose T k i;m of joint j m i 2 G m at frame k is root-sequence normalized if obtained by a sequence of transformations seeing first a transformation with respect to its parent node ðT k j m;? i ;m Þ� 1 , at frame k, and then with respect to the transformation of the parent node with respect to the root node, taken at the initial frame of the sequence. In Fig 3 are shown joints position data for each skeleton group after sequence-root normalization for all sequences in the dataset. More details on the skeleton structure and its transformations can be found in [26, 11].</p>
 <details class="source-recovery"><summary>Some PDF symbols could not be decoded — view original paragraph</summary><figure><a data-image-zoom="" href="assets/0066-check-symbols.png"><img alt="Original source region" loading="lazy" src="assets/0066-check-symbols.png" translate="no"/></a></figure></details>
 <div class="page-marker" id="page-7"><a href="source.pdf#page=7" rel="noopener" target="_blank">PDF p. 7</a></div>
-<figure data-page="7"><a data-image-zoom="" href="assets/0067-picture.png"><img alt="Original picture, PDF page 7" loading="lazy" src="assets/0067-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="7"><a data-image-zoom="" href="assets/0068-picture.png"><img alt="Fig 3. Sequences of joint positions, for each skeleton group, after the root-sequence normalization described in Section 3. Position data are in cm. The green points show the most internal group joint data (e.g. the hip for the leg); the yellow points show the intermediate group joint data (e.g. the knee for the leg); the red points show the most external group joint data (e.g. the ankle for the leg). The joints data are collected from the datasets described in Section 6." loading="lazy" src="assets/0068-picture.png" translate="no"/></a>
 <figcaption>Fig 3. Sequences of joint positions, for each skeleton group, after the root-sequence normalization described in Section 3. Position data are in cm. The green points show the most internal group joint data (e.g. the hip for the leg); the yellow points show the intermediate group joint data (e.g. the knee for the leg); the red points show the most external group joint data (e.g. the ankle for the leg). The joints data are collected from the datasets described in Section 6.</figcaption>
 </figure>
 <p data-page="7">https://doi.org/10.1371/journal.pone.0214499.g003</p>
 <div class="page-marker" id="page-8"><a href="source.pdf#page=8" rel="noopener" target="_blank">PDF p. 8</a></div>
-<figure data-page="8"><a data-image-zoom="" href="assets/0071-picture.png"><img alt="Original picture, PDF page 8" loading="lazy" src="assets/0071-picture.png" translate="no"/></a>
-</figure>
+
 <h2 data-page="8" id="section-72">4 Motion primitive discovery</h2>
 <p data-page="8">We are considering now the problem of discovering and recognizing motion primitives within a motion sequence displaying an activity in a video. An overview is shown in Fig 4. We begin by providing the definition of a joint trajectory on which the temporal analysis is performed.</p>
 <p data-page="8">Definition 4.1 (Joint Trajectory). The trajectory of a joint j is given by the path followed by the skeletal joint j in a given interval of time I = [t1, t2]. Formally:</p>
@@ -145,14 +135,12 @@
 </figure>
 <p data-page="8">where s j ðtÞ ¼ R t 0 k _x j ðtÞk dt is the arc length function of ξj. The last term of Eq (6) is a regularizer based on the length of the trajectory segment, introduced in order to avoid excessively long primitives. The hyper-parameter βv acts as penalizer associated to the soft-constraint on the stationarity of the poses at the start and end of the primitive, while βs controls the strength https://doi.org/10.1371/journal.pone.0214499.g004</p>
 <div class="page-marker" id="page-9"><a href="source.pdf#page=9" rel="noopener" target="_blank">PDF p. 9</a></div>
-<figure data-page="9"><a data-image-zoom="" href="assets/0087-picture.png"><img alt="Original picture, PDF page 9" loading="lazy" src="assets/0087-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="9"><a data-image-zoom="" href="assets/0088-picture.png"><img alt="Fig 4. Overview of motion primitive discovery and recognition framework. Primitives of the group 'Arm' from six different categories are shown on the left. Primitives are discovered by maximizing the motion flux energy function, presented here on the left side of the colored bar, though deprived of velocity and length components. These sets of primitives are used to train the hierarchical models for each category. Primitives are then recognized according to the learned models. The recognized motion primitive categories are depicted with different colors. On the right, the group motion in the corresponding interval is shown." loading="lazy" src="assets/0088-picture.png" translate="no"/></a>
 <figcaption>Fig 4. Overview of motion primitive discovery and recognition framework. Primitives of the group 'Arm' from six different categories are shown on the left. Primitives are discovered by maximizing the motion flux energy function, presented here on the left side of the colored bar, though deprived of velocity and length components. These sets of primitives are used to train the hierarchical models for each category. Primitives are then recognized according to the learned models. The recognized motion primitive categories are depicted with different colors. On the right, the group motion in the corresponding interval is shown.</figcaption>
 </figure>
 <div class="page-marker" id="page-10"><a href="source.pdf#page=10" rel="noopener" target="_blank">PDF p. 10</a></div>
-<figure data-page="10"><a data-image-zoom="" href="assets/0090-picture.png"><img alt="Original picture, PDF page 10" loading="lazy" src="assets/0090-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="10">of the regularization on the primitive length. Both βv and βs depend on the scaling of the data and the sampling rate of the joint trajectories.</p>
 <p data-page="10">Given a starting time instant t0, a motion primitive is extracted by identifying the time instant ρ, which corresponds to a local maximum of (6). The optimality condition of (6) gives:</p>
 <figure data-page="10"><a data-image-zoom="" href="assets/0093-formula.png"><img alt="Original formula, PDF page 10" loading="lazy" src="assets/0093-formula.png" translate="no"/></a>
@@ -177,8 +165,7 @@
 <figure data-page="10"><a data-image-zoom="" href="assets/0106-formula.png"><img alt="Original formula, PDF page 10" loading="lazy" src="assets/0106-formula.png" translate="no"/></a>
 </figure>
 <div class="page-marker" id="page-11"><a href="source.pdf#page=11" rel="noopener" target="_blank">PDF p. 11</a></div>
-<figure data-page="11"><a data-image-zoom="" href="assets/0107-picture.png"><img alt="Original picture, PDF page 11" loading="lazy" src="assets/0107-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="11"><a data-image-zoom="" href="assets/0108-picture.png"><img alt="Fig 5. Left: Motion flux of three motion primitives of group G3 labeled as 'Elbow Flexion', discovered from video sequences taken from the ActivityNet dataset. Right: Motion primitives before and after the normalization, for clarity only the curve of the out most joint is shown." loading="lazy" src="assets/0108-picture.png" translate="no"/></a>
 <figcaption>Fig 5. Left: Motion flux of three motion primitives of group G3 labeled as 'Elbow Flexion', discovered from video sequences taken from the ActivityNet dataset. Right: Motion primitives before and after the normalization, for clarity only the curve of the out most joint is shown.</figcaption>
 </figure>
@@ -191,8 +178,7 @@
 <p data-page="11">We expect that the following facts will be true of the discovered motion primitives:</p>
 <p class="list-item" data-page="11">1. Each primitive of motion is independent of the gender, (adult) age, and body structure, under normalization.</p>
 <div class="page-marker" id="page-12"><a href="source.pdf#page=12" rel="noopener" target="_blank">PDF p. 12</a></div>
-<figure data-page="12"><a data-image-zoom="" href="assets/0117-picture.png"><img alt="Original picture, PDF page 12" loading="lazy" src="assets/0117-picture.png" translate="no"/></a>
-</figure>
+
 <p class="list-item" data-page="12">2. Each primitive of motion can be characterized independently of the specific activity, hence the same primitive can occur in several activities (see Section 6 for a distribution of discovered primitives in a set of activities).</p>
 <p class="list-item" data-page="12">3. The motion flux ensures that each unknown segmented primitive belongs to a class such that: the number of classes is finite and the set of classes can be mapped onto a subset of motion primitives defined in biomechanics (see e.g table 1.1 of [54]).</p>
 <p data-page="12">To show experimentally the above results we shall introduce a hierarchical classification. The hierarchical classification first partitions the primitives of each group into classes. Once the classes are generated a class representative is chosen and inspected to assign a label to the class. We show that the classes correspond to a significant subset of the motion primitives defined in biomechanics, thus ensuring a proper partition. Each class is then further partitioned into subclasses to comply with the inner diversification of each class of primitives. This last classification is further used for recognition of unknown discovered primitives.</p>
@@ -205,8 +191,7 @@
 <p data-page="12">The last two elements n; njFi j 2 R of F i are indicators. Namely, the indicator ν is the index, in the enumeration hG G nx E iS n¼1 , identifying the trajectory the 3 points belong to, the three points are the first 6 element of the feature vector. On the other hand, the indicator njFi j specifies the number of features vectors the decimated trajectory ^ x n E is decomposed into, here |�| indicates the cardinality; These two indicators, allow to recover the path a feature vector belongs to, and are normalized and denormalized as follows. Let Fx G be the set of all feature vectors for the trajectories in hG G nx E iS n¼1 , and let their number be W. Accordingly, let njFj ¼ ðnjF1j ; . . . ; njFWj Þ, then the normalization and denormalization for the element njFi j (and similarly for ν) is defined as follows, with g indicating the denormalization:</p>
 <details class="source-recovery"><summary>Some PDF symbols could not be decoded — view original paragraph</summary><figure><a data-image-zoom="" href="assets/0127-check-symbols.png"><img alt="Original source region" loading="lazy" src="assets/0127-check-symbols.png" translate="no"/></a></figure></details>
 <div class="page-marker" id="page-13"><a href="source.pdf#page=13" rel="noopener" target="_blank">PDF p. 13</a></div>
-<figure data-page="13"><a data-image-zoom="" href="assets/0128-picture.png"><img alt="Original picture, PDF page 13" loading="lazy" src="assets/0128-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="13"><a data-image-zoom="" href="assets/0129-formula.png"><img alt="Original formula, PDF page 13" loading="lazy" src="assets/0129-formula.png" translate="no"/></a>
 </figure>
 <p data-page="13">Generation of the primitives classes. Given the feature vectors for each trajectory in the enumeration hG G nx E iS n¼1 , the goal is to cluster them and return a cluster for each class of primitives. Since we do not even know the number of classes the primitives should be partitioned into, a good generative model to approximate the distribution of the observations is the Dirichlet process mixture (DPM) [57, 58]. The Dirichlet process assigns probability measures to the set of measurable partitions of the data space. This induces in the limit a finite mixture since, by the discreteness of the distributions sampled from the process, parameters have positive probability to take the same value, in so realizing components of the mixture. Here we assume that feature vectors in the data space are realizations of normal distributions with a conjugate prior. Namely the variables have precision priors following the Wishart distribution and location parameters prior following the normal distribution. The Dirichlet mixture model is based on the definition of a Dirichlet process P(�, �) with P* DP(H, α) (D being the Dirichlet distribution), where H is the base distribution and α the precision parameter of the process (see [59]). In the Dirichlet process mixture the value of the precision α of the underlying Dirichlet process influences the number of classes generated by the model.</p>
@@ -217,8 +202,7 @@
 </figure>
 <p data-page="13">https://doi.org/10.1371/journal.pone.0214499.g006</p>
 <div class="page-marker" id="page-14"><a href="source.pdf#page=14" rel="noopener" target="_blank">PDF p. 14</a></div>
-<figure data-page="14"><a data-image-zoom="" href="assets/0135-picture.png"><img alt="Original picture, PDF page 14" loading="lazy" src="assets/0135-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="14">components (for each group G) given the feature vector F i , as:</p>
 <figure data-page="14"><a data-image-zoom="" href="assets/0137-formula.png"><img alt="Original formula, PDF page 14" loading="lazy" src="assets/0137-formula.png" translate="no"/></a>
 </figure>
@@ -235,8 +219,7 @@
 </figure>
 <p data-page="14">https://doi.org/10.1371/journal.pone.0214499.g007</p>
 <div class="page-marker" id="page-15"><a href="source.pdf#page=15" rel="noopener" target="_blank">PDF p. 15</a></div>
-<figure data-page="15"><a data-image-zoom="" href="assets/0147-picture.png"><img alt="Original picture, PDF page 15" loading="lazy" src="assets/0147-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="15"><a data-image-zoom="" href="assets/0148-table.png"><img alt="Table 1. Average Hausdorff distance to each class representative in G2." loading="lazy" src="assets/0148-table.png" translate="no"/></a>
 <figcaption>Table 1. Average Hausdorff distance to each class representative in G2.</figcaption>
 </figure>
@@ -257,8 +240,7 @@
 </figure>
 <p data-page="15">for any parameter set Θh associated with a class L Gm h of the group Gm. Here πj and p0j are the mixture weights, with ∑j πj = 1 and ρ, ρ0 indicate the number of components of the chosen models. For example, the model of class L G2 w , with w= 1, will have a set of parameters Y w ¼ fY w1 ; . . . ; Y wr g, while the model of class L G2 w0 , with w0 = 3, will have a set of parameters Y w0 ¼ fY w01 ; . . . ; Y w0r0 g, with w r 6¼ w0r0 .</p>
 <div class="page-marker" id="page-16"><a href="source.pdf#page=16" rel="noopener" target="_blank">PDF p. 16</a></div>
-<figure data-page="16"><a data-image-zoom="" href="assets/0161-picture.png"><img alt="Original picture, PDF page 16" loading="lazy" src="assets/0161-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="16">This formulation is much more flexible than (14), also because it computes the class label by considering all the components and therefore it does not care whether the features are scattered amid components, and does not need to reconstruct the whole trajectories as was done for generating the classes of primitives. Furthermore, under this refined classification we can improve (15) considering a geometric measure to reinforce the statistics measure in the choice of the class label for γu.</p>
 <p data-page="16">More precisely, let us form a set of hypotheses for an unknown primitive with feature set fF u1 ; . . . ; F uq g as follows (we are still assuming a specific group Gm):</p>
 <figure data-page="16"><a data-image-zoom="" href="assets/0164-formula.png"><img alt="Original formula, PDF page 16" loading="lazy" src="assets/0164-formula.png" translate="no"/></a>
@@ -268,8 +250,7 @@
 <p data-page="16">We compute for each y both in manðC wj Þ and in man(γu) the tangent t, normal n and binormal b vectors. Based on these vectors, we compute the ruled surface R ¼ n�n0 kn�n0k, where n0 is the derivative of n. The ruled surface forms a ribbon of tangent planes to the curve segment y. In particular, let us distinguish the curve segments in man(γu) denoting them yu. We compute the distances between any curve segment y 2 manðC wj Þ and yu 2 man(γu) as the distance between the projection yπ of y on the ruled surface tangent to y, and the closest point q of yu to yπ. We denote this distance δ(yu, y). We consider also the distance between the Frenet frames at closest points q of yu and point q0 of yπ denoted FR and computed as follows: FR(q, q0 ) = trace((I - Rq,q0)(I - Rq,q0)&gt;), with I the identity matrix and Rq,q0 the rotation, in the direction fromq to q0 . Then the cost of a component C wj inH, given an unknown primitive γu, with https://doi.org/10.1371/journal.pone.0214499.g008</p>
 <details class="source-recovery"><summary>Some PDF symbols could not be decoded — view original paragraph</summary><figure><a data-image-zoom="" href="assets/0167-check-symbols.png"><img alt="Original source region" loading="lazy" src="assets/0167-check-symbols.png" translate="no"/></a></figure></details>
 <div class="page-marker" id="page-17"><a href="source.pdf#page=17" rel="noopener" target="_blank">PDF p. 17</a></div>
-<figure data-page="17"><a data-image-zoom="" href="assets/0168-picture.png"><img alt="Original picture, PDF page 17" loading="lazy" src="assets/0168-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="17"><a data-image-zoom="" href="assets/0169-picture.png"><img alt="Fig 8. Manifold generated by a component of the DPM model for Elbow flexion on the left and from a component of Shoulder abduction on the right." loading="lazy" src="assets/0169-picture.png" translate="no"/></a>
 <figcaption>Fig 8. Manifold generated by a component of the DPM model for Elbow flexion on the left and from a component of Shoulder abduction on the right.</figcaption>
 </figure>
@@ -283,8 +264,7 @@
 <p data-page="17">In this section we evaluate the proposed framework for discover and classification of human motion primitives. For all the evaluations we consider three reference MoCap public datasets [15, 13, 14].</p>
 <p data-page="17">First we evaluate the accuracy of the motion primitives discovered using the motion flux, further we evaluate the accuracy of the classification and recognition. Additionally, we examine the distribution of recognized primitives with respect to the type of performed activity on the ActivityNet dataset [1]. Finally, we address the dataset of human motion primitives we have created, which consists of the primitives discovered on the three reference MoCap datasets using the motion flux, and the DPM models established for each primitive category.</p>
 <div class="page-marker" id="page-18"><a href="source.pdf#page=18" rel="noopener" target="_blank">PDF p. 18</a></div>
-<figure data-page="18"><a data-image-zoom="" href="assets/0178-picture.png"><img alt="Original picture, PDF page 18" loading="lazy" src="assets/0178-picture.png" translate="no"/></a>
-</figure>
+
 <h3 data-page="18" id="section-179">6.1 Reference datasets</h3>
 <p data-page="18">The datasets we consider for the evaluation of the motion flux are the Human3.6M dataset (H3.6M) [13], the CMU Graphics Lab MoCap database (CMU) [14] and the KIT Whole-Body Human Motion Database (KIT-WB) [15]. The sampling rates used in these datasets are 50Hz for H3.6M, 60/120Hz for CMU and 100Hz for KIT-WB. In order to have the same sampling rate for all sequences we have transformed all of them to 50Hz. The pose of the joints specified in Fig 2 are extracted for each frame of the sequences as described in the preliminaries, considering the ground-truth 3D poses. For KIT-WB the trajectories of the joints are computed from the marker positions taken from the C3D files. We considered 40 activities from the three reference datasets. Fig 9 shows the total number of motion primitives discovered for the five most general activities according to the ActivityNet taxonomy based on the motion flux for each group Gm. Table 2 shows the total number of motion primitives discovered from the three datasets.</p>
 <h3 data-page="18" id="section-181">6.2 Motion primitive discovery</h3>
@@ -297,8 +277,7 @@
 <p data-page="18">Then we applied the 'motion flux' method described in Sec. 4 to the 3D joints trajectories extracted from the automatically generated sequences and collected the end points of the discovered primitives.</p>
 <p data-page="18">We use the Mean Absolute Error (MAE) and Root Mean Square Error (RMSE) metrics to assess the accuracy of the collected endpoints with respect to the known end points in the</p>
 <div class="page-marker" id="page-19"><a href="source.pdf#page=19" rel="noopener" target="_blank">PDF p. 19</a></div>
-<figure data-page="19"><a data-image-zoom="" href="assets/0190-picture.png"><img alt="Original picture, PDF page 19" loading="lazy" src="assets/0190-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="19"><a data-image-zoom="" href="assets/0191-picture.png"><img alt="Fig 9. Total number of discovered primitives for each group for the five most general categories of the ActivityNet dataset. Clock-wise from top-left: Eating and drinking Activities; Sports, Exercise, and Recreation; Socializing, Relaxing, and Leisure; Personal Care; Household Activities. Each color corresponds to a different group following the convention of Fig 12. Note: Axes scale is shared among the plots." loading="lazy" src="assets/0191-picture.png" translate="no"/></a>
 <figcaption>Fig 9. Total number of discovered primitives for each group for the five most general categories of the ActivityNet dataset. Clock-wise from top-left: Eating and drinking Activities; Sports, Exercise, and Recreation; Socializing, Relaxing, and Leisure; Personal Care; Household Activities. Each color corresponds to a different group following the convention of Fig 12. Note: Axes scale is shared among the plots.</figcaption>
 </figure>
@@ -311,8 +290,7 @@
 </div></details>
 <p data-page="19">https://doi.org/10.1371/journal.pone.0214499.t002</p>
 <div class="page-marker" id="page-20"><a href="source.pdf#page=20" rel="noopener" target="_blank">PDF p. 20</a></div>
-<figure data-page="20"><a data-image-zoom="" href="assets/0197-picture.png"><img alt="Original picture, PDF page 20" loading="lazy" src="assets/0197-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="20"><a data-image-zoom="" href="assets/0198-picture.png"><img alt="Fig 10. Example of synthetic motion primitive, specifically right arm Shoulder abduction (first row) and Elbow flexion (second row), left leg Hip abduction (third row) and Knee flexion (fourth row). For each synthetic motion primitive the four imaged poses match four representative poses extracted from the animation of the aforementioned primitive." loading="lazy" src="assets/0198-picture.png" translate="no"/></a>
 <figcaption>Fig 10. Example of synthetic motion primitive, specifically right arm Shoulder abduction (first row) and Elbow flexion (second row), left leg Hip abduction (third row) and Knee flexion (fourth row). For each synthetic motion primitive the four imaged poses match four representative poses extracted from the animation of the aforementioned primitive.</figcaption>
 </figure>
@@ -323,8 +301,7 @@
 </figure>
 <p data-page="20">Results shown in Table 3 prove that the proposed method discovers motion primitives quite accurately, since the endpoints are close to those of the automatically generated sequences.</p>
 <div class="page-marker" id="page-21"><a href="source.pdf#page=21" rel="noopener" target="_blank">PDF p. 21</a></div>
-<figure data-page="21"><a data-image-zoom="" href="assets/0204-picture.png"><img alt="Original picture, PDF page 21" loading="lazy" src="assets/0204-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="21"><a data-image-zoom="" href="assets/0205-table.png"><img alt="Table 3. Accuracy of discovered primitive endpoints (in number of frames)." loading="lazy" src="assets/0205-table.png" translate="no"/></a>
 <figcaption>Table 3. Accuracy of discovered primitive endpoints (in number of frames).</figcaption>
 </figure>
@@ -345,8 +322,7 @@
 </figure>
 <p data-page="21">https://doi.org/10.1371/journal.pone.0214499.g011</p>
 <div class="page-marker" id="page-22"><a href="source.pdf#page=22" rel="noopener" target="_blank">PDF p. 22</a></div>
-<figure data-page="22"><a data-image-zoom="" href="assets/0217-picture.png"><img alt="Original picture, PDF page 22" loading="lazy" src="assets/0217-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="22"><a data-image-zoom="" href="assets/0218-picture.png"><img alt="Fig 12. Diagram showing the motion primitives of each group. Abbreviation ext stands for external, int for internal, rot for rotation, exten for extension, and flex for flexion." loading="lazy" src="assets/0218-picture.png" translate="no"/></a>
 <figcaption>Fig 12. Diagram showing the motion primitives of each group. Abbreviation ext stands for external, int for internal, rot for rotation, exten for extension, and flex for flexion.</figcaption>
 </figure>
@@ -361,8 +337,7 @@
 </div></details>
 <p data-page="22">https://doi.org/10.1371/journal.pone.0214499.t004</p>
 <div class="page-marker" id="page-23"><a href="source.pdf#page=23" rel="noopener" target="_blank">PDF p. 23</a></div>
-<figure data-page="23"><a data-image-zoom="" href="assets/0226-picture.png"><img alt="Original picture, PDF page 23" loading="lazy" src="assets/0226-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="23"><a data-image-zoom="" href="assets/0227-picture.png"><img alt="Fig 13. Confusion matrices for motion primitive recognition. The matrices for G1 and G2 are shown at the top, G3 and G4 at the middle, while G5 and G6 are shown at the bottom." loading="lazy" src="assets/0227-picture.png" translate="no"/></a>
 <figcaption>Fig 13. Confusion matrices for motion primitive recognition. The matrices for G1 and G2 are shown at the top, G3 and G4 at the middle, while G5 and G6 are shown at the bottom.</figcaption>
 </figure>
@@ -372,15 +347,13 @@
 <h3 data-page="23" id="section-232">6.4 Primitives in activities</h3>
 <p data-page="23">We examine the distribution of discovered motion primitives with respect to the activities been performed by the subjects. We perform our analysis on the sequences of the ActivityNet https://doi.org/10.1371/journal.pone.0214499.g014</p>
 <div class="page-marker" id="page-24"><a href="source.pdf#page=24" rel="noopener" target="_blank">PDF p. 24</a></div>
-<figure data-page="24"><a data-image-zoom="" href="assets/0234-picture.png"><img alt="Original picture, PDF page 24" loading="lazy" src="assets/0234-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="24"><a data-image-zoom="" href="assets/0235-picture.png"><img alt="Fig 14. Distribution of the 69 primitives for the five most general categories of the ActivityNet dataset. Clock-wise from top-left: Eating and drinking Activities; Sports, Exercise, and Recreation; Socializing, Relaxing, and Leisure; Personal Care; Household Activities. Each color corresponds to a different group following the convention of Fig 12." loading="lazy" src="assets/0235-picture.png" translate="no"/></a>
 <figcaption>Fig 14. Distribution of the 69 primitives for the five most general categories of the ActivityNet dataset. Clock-wise from top-left: Eating and drinking Activities; Sports, Exercise, and Recreation; Socializing, Relaxing, and Leisure; Personal Care; Household Activities. Each color corresponds to a different group following the convention of Fig 12.</figcaption>
 </figure>
 <p data-page="24">dataset. More specifically we use the 3D pose estimation algorithm of [11] on the video sequences of ActivityNet. We then extract motion primitives using the motion flux and perform recognition based on the extracted poses. We consider only the segments of the videos labeled with a corresponding activity. Additionally, we use only the segments were a single subject is detected and at least the upper body is visible. Fig 14 display the distribution of the motion primitives for the five most general activities according to the ActivityNet taxonomy.</p>
 <div class="page-marker" id="page-25"><a href="source.pdf#page=25" rel="noopener" target="_blank">PDF p. 25</a></div>
-<figure data-page="25"><a data-image-zoom="" href="assets/0238-picture.png"><img alt="Original picture, PDF page 25" loading="lazy" src="assets/0238-picture.png" translate="no"/></a>
-</figure>
+
 <h3 data-page="25" id="section-239">6.5 Motion primitives dataset</h3>
 <p data-page="25">The dataset of annotated motion primitives extracted from the MoCap sequences of H3.6M [13], CMU [14] and KIT-WB [15] has been made publicly available at https://github.com/ MotionPrimitives/MotionPrimitives. The dataset provides the start and end frames of each motion primitive together with the corresponding label as well as a reference to the MoCap sequence from which the motion primitive has been extracted.</p>
 <h3 data-page="25" id="section-241">6.6 Comparisons with state of the art on motion primitive recognition</h3>
@@ -394,8 +367,7 @@
 </div></details>
 <p data-page="25">https://doi.org/10.1371/journal.pone.0214499.t005</p>
 <div class="page-marker" id="page-26"><a href="source.pdf#page=26" rel="noopener" target="_blank">PDF p. 26</a></div>
-<figure data-page="26"><a data-image-zoom="" href="assets/0247-picture.png"><img alt="Original picture, PDF page 26" loading="lazy" src="assets/0247-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="26">comparable to the experiments of [3], hence they are significantly better for the indicated primitives. Despite the results are not quite comparable since we have measured our results on public databases, and in 3D, we can observe that our approach outperforms in all but one case the results in [3].</p>
 <h3 data-page="26" id="section-249">6.7 Discussion</h3>
 <p data-page="26">The results show that our framework discovers and recognizes motion primitives with high accuracy with respect to the manually defined baseline while providing competitive results with respect to [3], the only work, to the best of our knowledge, providing quantitative results on similarly defined motion primitives.</p>
@@ -408,8 +380,7 @@
 <p data-page="26">In the last years, also due to the above studies, a number of datasets have been created from real surveillance videos, or from movies repositories. The most used ones are UCSD Anomaly [80], Avenue Dataset [81], the Behave [82] dataset, the Violent Flows dataset [71], the Hockey Fight Dataset [83], the Movies Fight Dataset from [83] too and, finally, the recent UCF-crime introduced by [78]. To these datasets some authors, studying abnormal behaviors in surveillance videos, have added specific activities from UCF101 [84].</p>
 <p data-page="26">To detect dangerous behaviors we considered four of the above datasets most suitable for the task of analyzing human behaviors with small groups of subjects. The first dataset is the Hockey Fight Dataset provided by [83], which is formed by 1000 clips of actions from hockey games of the National Hockey League (NHL). A second dataset, also introduced by [83] is the Movies Fight dataset, which is composed of 200 video clips obtained from action movies, 100</p>
 <div class="page-marker" id="page-27"><a href="source.pdf#page=27" rel="noopener" target="_blank">PDF p. 27</a></div>
-<figure data-page="27"><a data-image-zoom="" href="assets/0259-picture.png"><img alt="Original picture, PDF page 27" loading="lazy" src="assets/0259-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="27">of which show a fight. Videos in both these datasets are untrimmed but divided in those where there are fights and those where there are no fights. The third dataset is the UCF-Crime dataset introduced by [78]. This dataset is formed by 1900 untrimmed surveillance videos of 13 realworld anomalies, including abuse, arrest, arson, assault, road accident, burglary, explosion, fighting, robbery, shooting, stealing, shoplifting, and vandalism, and normal videos. These videos have varying length from 30 sec. up to several minutes. In a number of these videos, like explosion and road accident, no human behavior is observable. Among the others there are a number of videos not including human behaviors. Therefore we have chosen a subset of all the UCF-crime dataset for both training and testing. In particular, we have chosen abuse, arrest, assault, burglary, fighting, robbery, shooting, stealing, and vandalism. Finally we have taken videos from UCF101 dataset, which includes 101 human activities.</p>
 <p data-page="27">Given the above selected datasets we aim at showing that once the primitives are computed an off-the-shelf classifier can be used to detect specific behaviors, in this case the dangerous ones.</p>
 <p data-page="27">The method we propose requires to compute the primitives on a selected training set, separating the untrimmed videos with dangerous behaviors from the normal ones, as described below, and then training a non-linear kernel SVM on the two datasets, as illustrated in §7.3. The trained classifier is then tested on the test sets and results are reported in §7.4, comparing with state of the art approaches.</p>
@@ -419,8 +390,7 @@
 <p data-page="27">To compute the primitives for each subject from a small group of people appearing in a frame of a video, we have fitted 3D poses basing on the SMPL model [62] of human mesh recovery (HMR) [85]. HMR recovers together with joints and pose also a full 3D mesh from a single image (see Figs 15 and 16), and it is accurate enough to estimate multiple subject poses in a single frame.</p>
 <p data-page="27">Having more than a subject requires to track each subject pose across frames, in order to compute the motion primitives for each of them. To this end we used the joints given by SMPL model in world frame, for the following body joints (see the preliminary Section 3): left and right hip, left and right clavicle (called shoulder in HMR), and the head. These joints are well suited for tracking since they have slower motion with respect to other body parts. Tracking amounts to find the rotations and translations amid all the bodies appearing in two consecutive frames, and identifying the rotation and translation pertaining to each subject</p>
 <div class="page-marker" id="page-28"><a href="source.pdf#page=28" rel="noopener" target="_blank">PDF p. 28</a></div>
-<figure data-page="28"><a data-image-zoom="" href="assets/0268-picture.png"><img alt="Original picture, PDF page 28" loading="lazy" src="assets/0268-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="28"><a data-image-zoom="" href="assets/0269-table.png"><img alt="Table 6. Datasets for primitive computation in dangerous behaviors detection." loading="lazy" src="assets/0269-table.png" translate="no"/></a>
 <figcaption>Table 6. Datasets for primitive computation in dangerous behaviors detection.</figcaption>
 </figure>
@@ -434,8 +404,7 @@
 </figure>
 <p data-page="28">https://doi.org/10.1371/journal.pone.0214499.g015</p>
 <div class="page-marker" id="page-29"><a href="source.pdf#page=29" rel="noopener" target="_blank">PDF p. 29</a></div>
-<figure data-page="29"><a data-image-zoom="" href="assets/0276-picture.png"><img alt="Original picture, PDF page 29" loading="lazy" src="assets/0276-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="29"><a data-image-zoom="" href="assets/0277-picture.png"><img alt="Fig 16. Results of the proposed method on videos from UCF-crime dataset. From top: Shooting, Normal. Colored window shows ground truth anomalous region." loading="lazy" src="assets/0277-picture.png" translate="no"/></a>
 <figcaption>Fig 16. Results of the proposed method on videos from UCF-crime dataset. From top: Shooting, Normal. Colored window shows ground truth anomalous region.</figcaption>
 </figure>
@@ -466,8 +435,7 @@
 <p data-page="30">Where j indicates the j-th skeleton appearing in frame t. Note that t and j are actually indicated just for forming the training set, to select from all the gathered vectors x those that have changing primitives. Namely, for training, from the set of all vectors in each frame, we have retained only those vectors in which at least one primitive changes, for each recorded skeleton.</p>
 <p data-page="30">For training we have selected videos for both dangerous behaviors and normal behaviors, thus labeling them with 1 for dangerous and -1 for normal behaviors, as follows. We selected 70% of fighting and 70% of not fighting from both hockey and fight movies; from UCF101 we have selected all videos in Punch and SumoWrestling, getting 276 videos and further 276 videos randomly from sport activities. For UCF-crime we proceeded as follows. We have selected the videos from all the crime activities specified above with time length less than 60sec. and cropped the first and last 10sec., in order to do a weak supervised training, namely, as in [78] we have not trimmed the video. Thus we obtained 173 videos for abnormal activities and we selected 173 videos from the normal activities. The total number of videos for training is 1634 videos. All the remaining video with computed primitives have been used for testing.</p>
 <div class="page-marker" id="page-31"><a href="source.pdf#page=31" rel="noopener" target="_blank">PDF p. 31</a></div>
-<figure data-page="31"><a data-image-zoom="" href="assets/0296-picture.png"><img alt="Original picture, PDF page 31" loading="lazy" src="assets/0296-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="31">The resulting data structure is:</p>
 <figure data-page="31"><a data-image-zoom="" href="assets/0298-formula.png"><img alt="Original formula, PDF page 31" loading="lazy" src="assets/0298-formula.png" translate="no"/></a>
 </figure>
@@ -490,8 +458,7 @@
 </figure>
 <p data-page="31">Here pð^y ðtÞ jxðtÞ Þ is computed by remapping the scores to [0, 1] such that Ps i¼1 pð^y ðtÞ i jxðtÞ i Þ ¼ 1. Testing has been done on the videos on which the primitives have been precomputed, and the results are shown together with comparisons with the state of the art in §7.4. Note that the method is not yet suitable for online detection of dangerous behaviors, still it can be advanced to online detection, by lifting the computation of the flux with motion anticipation.</p>
 <div class="page-marker" id="page-32"><a href="source.pdf#page=32" rel="noopener" target="_blank">PDF p. 32</a></div>
-<figure data-page="32"><a data-image-zoom="" href="assets/0311-picture.png"><img alt="Original picture, PDF page 32" loading="lazy" src="assets/0311-picture.png" translate="no"/></a>
-</figure>
+
 <h3 data-page="32" id="section-312">7.4 Results and comparisons with the state of the art</h3>
 <p data-page="32">We discuss now the results achieved by our method for abnormal behavior detection based on human motion primitives. Fig 15 shows some qualitative results of dangerous behaviors detection in four videos. Three videos correspond to crime activities, namely Abuse, Fighting and Shooting, while the last displays a normal activity. The curve plotted in the graphs provides for each frame the probability that a dangerous event is occurring, according to Eq (28). The highlighted region corresponds to the interval where a crime activity occurs. From this graphs it is evident that the crime activity detection follows closely the ground truth. For each example we also show two representative frames overlaid with the human meshes identified by HMR. Similarly, Fig 17 shows some representative examples of fitted human meshes for videos taken from Hockey and Movie Fights datasets.</p>
 <p data-page="32">Additionally, in Fig 18 we present the frequency graphs of primitive occurrences for groups G2 and G3, for the crime activities Abuse, Fighting, Robbery, and Shooting. The graphs show that each type of activity manifests itself by a different combination of idiosyncratic motions of the limbs. This fact can be used to achieve finer grained categorization of the crime activities, however, we do not examine further this possibility in this work.</p>
@@ -501,8 +468,7 @@
 </figure>
 <p data-page="32">https://doi.org/10.1371/journal.pone.0214499.g017</p>
 <div class="page-marker" id="page-33"><a href="source.pdf#page=33" rel="noopener" target="_blank">PDF p. 33</a></div>
-<figure data-page="33"><a data-image-zoom="" href="assets/0319-picture.png"><img alt="Original picture, PDF page 33" loading="lazy" src="assets/0319-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="33"><a data-image-zoom="" href="assets/0320-picture.png"><img alt="Fig 18. Frequency graphs of the occurrences of primitives for groups G2 (torso) and G3 (right arm) in the videos of Abuse, Fighting, Robbery, and Shooting of the dataset UCF-crime." loading="lazy" src="assets/0320-picture.png" translate="no"/></a>
 <figcaption>Fig 18. Frequency graphs of the occurrences of primitives for groups G2 (torso) and G3 (right arm) in the videos of Abuse, Fighting, Robbery, and Shooting of the dataset UCF-crime.</figcaption>
 </figure>
@@ -512,8 +478,7 @@
 </figure>
 <p data-page="33">https://doi.org/10.1371/journal.pone.0214499.g019</p>
 <div class="page-marker" id="page-34"><a href="source.pdf#page=34" rel="noopener" target="_blank">PDF p. 34</a></div>
-<figure data-page="34"><a data-image-zoom="" href="assets/0326-picture.png"><img alt="Original picture, PDF page 34" loading="lazy" src="assets/0326-picture.png" translate="no"/></a>
-</figure>
+
 <figure data-page="34"><a data-image-zoom="" href="assets/0327-table.png"><img alt="Table 7. Comparison with state-of-the-art methods on the datasets Movies, UCF101 and Hockey." loading="lazy" src="assets/0327-table.png" translate="no"/></a>
 <figcaption>Table 7. Comparison with state-of-the-art methods on the datasets Movies, UCF101 and Hockey.</figcaption>
 </figure>
@@ -533,8 +498,7 @@
 <h2 data-page="34" id="section-335">8 Conclusions</h2>
 <p data-page="34">We presented a framework for automatically discovering and recognizing human motion primitives from video sequences based on the motion of groups of joints of a subject. To this end the motion flux is introduced which captures the variation of the velocity of the joints within a specific interval. Motion primitives are discovered by identifying intervals between rest instances that maximize the motion flux. The unlabeled discovered primitives have been separated into different categories using a non-parametric Bayesian mixture model.</p>
 <div class="page-marker" id="page-35"><a href="source.pdf#page=35" rel="noopener" target="_blank">PDF p. 35</a></div>
-<figure data-page="35"><a data-image-zoom="" href="assets/0337-picture.png"><img alt="Original picture, PDF page 35" loading="lazy" src="assets/0337-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="35">We experimentally show that each primitive category naturally corresponds to movements described using biomechanical terms. Models of each primitive category are built which are then used for primitive recognition in new sequences. The results show that the proposed method is able to robustly discover and recognize motion primitives from videos, by using state-of-the-art methods for estimating the 3D pose of the subject of interest. Additionally, the results suggest that the motion primitives categories are highly discriminative for characterizing the activity been performed by the subject.</p>
 <p data-page="35">Finally, a dataset of motion primitives is made publicly available to further encourage result reproducibility and benchmarking of methods dealing with the discovery and recognition of human motion primitives.</p>
 <h2 data-page="35" id="section-340">Acknowledgments</h2>
@@ -559,8 +523,7 @@
 <p class="list-item" data-page="35">2. YangY, Saleemi I, ShahM. DiscoveringMotionPrimitives for UnsupervisedGrouping andOne-Shot Learning of Human Actions, Gestures, and Expressions. TPAMI. 2013; 35(7). https://doi.org/10.1109/ TPAMI.2012.253</p>
 <p class="list-item" data-page="35">3. HolteMB, MoeslundTB, Fihl P. View-invariant gesture recognition using 3Doptical flowand harmonic motion context. Comp Vis and Im Underst. 2010; 114(12):1353-1361. https://doi.org/10.1016/j.cviu. 2010.07.012</p>
 <div class="page-marker" id="page-36"><a href="source.pdf#page=36" rel="noopener" target="_blank">PDF p. 36</a></div>
-<figure data-page="36"><a data-image-zoom="" href="assets/0361-picture.png"><img alt="Original picture, PDF page 36" loading="lazy" src="assets/0361-picture.png" translate="no"/></a>
-</figure>
+
 <p class="list-item" data-page="36">4. Flash T, Hochner B. Motor primitives in vertebrates and invertebrates. Curr Op inNeurob. 2005; 15 (6):660-666. https://doi.org/10.1016/j.conb.2005.10.011</p>
 <p class="list-item" data-page="36">5. Polyakov F. Affine differential geometry and smoothnessmaximization as tools for identifying geometric movement primitives. Biological cybernetics. 2017; 111(1):5-24. https://doi.org/10.1007/s00422-0160705-7 PMID: 27822891</p>
 <p class="list-item" data-page="36">6. Ting LH, Chiel HJ, Trumbower RD, Allen JL, McKay JL, HackneyME, et al. Neuromechanical principles underlying movement modularity and their implications for rehabilitation. Neuron. 2015; 86(1):38-54. https://doi.org/10.1016/j.neuron.2015.02.042 PMID: 25856485</p>
@@ -615,8 +578,7 @@
 <p class="list-item" data-page="37">52. de los Reyes-Guzma´n A, Dimbwadyo-Terrer I, Trincado-Alonso F, Monasterio-Huelin F, Torricelli D, Gil-Agudo A. Quantitative assessment based on kinematic measures of functional impairments during upper extremity movements: A review. Clinical Biomechanics. 2014; 29(7):719-727. https://doi.org/10. 1016/j.clinbiomech.2014.06.013 PMID: 25017296</p>
 <p class="list-item" data-page="37">53. GatesDH,Walters LS, Cowley J, Wilken JM, Resnik L. Range of motion requirements for upper-limb activities of daily living. American J of Occupational Therapy. 2016; 70(1). https://doi.org/10.5014/ajot. 2016.015487</p>
 <div class="page-marker" id="page-38"><a href="source.pdf#page=38" rel="noopener" target="_blank">PDF p. 38</a></div>
-<figure data-page="38"><a data-image-zoom="" href="assets/0413-picture.png"><img alt="Original picture, PDF page 38" loading="lazy" src="assets/0413-picture.png" translate="no"/></a>
-</figure>
+
 <p class="list-item" data-page="38">54. Hamill J, KnutzenKM. Biomechanical basis of humanmovement. LippincottWilliams &amp;Wilkins; 2006.</p>
 <p class="list-item" data-page="38">55. Abernethy B. Biophysical foundations of humanmovement. HumanKinetics; 2013.</p>
 <p class="list-item" data-page="38">56. Alt H, Guibas LJ. Discrete geometric shapes: Matching, interpolation, and approximation. In: Handbook of computational geometry. Elsevier; 2000. p. 121-153.</p>
@@ -646,8 +608,7 @@
 <p class="list-item" data-page="38">80. MahadevanV, Li W, BhalodiaV, Vasconcelos N. Anomaly detection in crowded scenes. In: Computer Vision and Pattern Recognition (CVPR), 2010 IEEE Conference on. IEEE; 2010. p. 1975-1981.</p>
 <p class="list-item" data-page="38">81. LuC, Shi J, Jia J. Abnormal event detection at 150 fps inmatlab. In: Proceedings of the IEEE international conference on computer vision; 2013. p. 2720-2727.</p>
 <div class="page-marker" id="page-39"><a href="source.pdf#page=39" rel="noopener" target="_blank">PDF p. 39</a></div>
-<figure data-page="39"><a data-image-zoom="" href="assets/0442-picture.png"><img alt="Original picture, PDF page 39" loading="lazy" src="assets/0442-picture.png" translate="no"/></a>
-</figure>
+
 <p class="list-item" data-page="39">82. BlunsdenS, Fisher R. TheBEHAVE video dataset: ground truthed video for multi-person behavior classification. Annals of the BMVA. 2010; 4(1-12):4.</p>
 <p class="list-item" data-page="39">83. Nievas EB, SuarezOD, Garcı´aGB, Sukthankar R. Violence detection in video using computer vision techniques. In: International conference on Computer analysis of images and patterns. Springer; 2011. p. 332-339.</p>
 <p class="list-item" data-page="39">84. SoomroK, Zamir A, ShahM. UCF101-ActionRecognitionData Set; 2012.</p>
@@ -657,7 +618,22 @@
 <p class="list-item" data-page="39">88. Platt J, et al. Probabilistic outputs for support vectormachines and comparisons to regularized likelihood methods. Advances in large margin classifiers. 1999; 10(3):61-74.</p>
 <p class="list-item" data-page="39">89. LinHT, LinCJ,WengRC. Anote onPlatt's probabilistic outputs for support vector machines. Machine learning. 2007; 68(3):267-276. https://doi.org/10.1007/s10994-007-5018-6</p>
 <p class="list-item" data-page="39">90. HasanM, Choi J, Neumann J, Roy-Chowdhury AK, Davis LS. Learning Temporal Regularity inVideo Sequences. In: CVPR; 2016.</p>
-<p class="list-item" data-page="39">91. LuC, Shi J, Jia J. Abnormal Event Detection at 150 FPS inMATLAB. In: ICCV; 2013.</p></main>
+<p class="list-item" data-page="39">91. LuC, Shi J, Jia J. Abnormal Event Detection at 150 FPS inMATLAB. In: ICCV; 2013.</p>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">Citation: Sanzari M, Ntouskos V, Pirri F (2019) Discovery and recognition of motion primitives in human activities. PLoS ONE 14(4): e0214499. https://doi.org/10.1371/journal.pone.0214499</p>
+<p data-page="1">Editor: Antonio Agudo, Institut de Robotica i Informatica Industrial, SPAIN</p>
+<p data-page="1">Received: July 24, 2018</p>
+<p data-page="1">Accepted: March 14, 2019</p>
+<p data-page="1">Published: April 1, 2019</p>
+<p data-page="1">Copyright: © 2019 Sanzari et al. This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0000-picture.png"><img alt="PLOS ONE (publication mark)" loading="lazy" src="assets/0000-picture.png" translate="no" width="142"/></a>
+</figure>
+<figure data-page="1"><a data-image-zoom="" href="assets/0001-picture.png"><img alt="Crossmark (publication mark)" loading="lazy" src="assets/0001-picture.png" translate="no" width="142"/></a>
+</figure>
+<figure data-page="1"><a data-image-zoom="" href="assets/0002-picture.png"><img alt="Open Access (publication mark)" loading="lazy" src="assets/0002-picture.png" translate="no" width="142"/></a>
+</figure>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

@@ -28,8 +28,7 @@
 </details>
 </aside>
 <main id="paper-body" tabindex="-1"><div class="page-marker" id="page-1"><a href="https://discovery.ucl.ac.uk/10214397/1/3721238.3730664.pdf#page=1" rel="noopener" target="_blank">PDF p. 1</a></div>
-<figure data-page="1"><a data-image-zoom="" href="assets/0000-picture.png"><img alt="Original picture, PDF page 1" loading="lazy" src="assets/0000-picture.png" translate="no"/></a>
-</figure>
+
 <p data-page="1">BOWEN ZHENG, State Key Lab of CAD&amp;CG, Zhejiang University, China</p>
 <p data-page="1">KE CHEN, State Key Lab of CAD&amp;CG, Zhejiang University, China</p>
 <p data-page="1">YUXIN YAO, Department of Engineering, University of Cambridge, United Kingdom</p>
@@ -42,20 +41,20 @@
 </figure>
 <p data-page="1">Fig. 1. Motion generation (left) and editing (right) results using our keyframe generation method. Given dense control signals on the root joint (yellow spheres), flexible sparse spatial constraints on specific joints, and action label, our method generates keyframes (orange) at user-specified frames, and completes the motion sequence with a motion infilling method (white). The right panel highlights motion editing, where specific keyframes (blue) are regenerated with sparse spatial constraints (green spheres), effectively resolving the foot-penetration issue with the box observed in the left panel. Transition frames are adaptively updated to ensure smooth and coherent motion adjustments, seamlessly integrating the edits into the overall sequence.</p>
 <p data-page="1">Keyframing has long been the cornerstone of standard character animation pipelines, offering precise control over detailed postures and dynamics.</p>
-<p data-page="1">∗ Corresponding author.</p>
-<p data-page="1">Authors' Contact Information: Bowen Zheng, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, bwzheng@zju.edu.cn; Ke Chen, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, tian_chen@zju.edu.cn; Yuxin Yao, Department of Engineering, University of Cambridge, Cambridge, United Kingdom, yy561@cam.ac.uk; Zijiao Zeng, Department of Efficiency Product, Tencent Games, Shenzhen, China, zijiaozeng@tencent.com; Xinwei Jiang, Department of Efficiency Product, Tencent Games, Shanghai, China, wesleyjiang@tencent.com; He Wang, UCL Centre for Artificial Intelligence, Department of Computer Science, University College London, London, United Kingdom, he_wang@ucl.ac.uk; Joan Lasenby, Department of Engineering, University of Cambridge, Cambridge, United Kingdom, jl221@cam.ac.uk; Xiaogang Jin, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China and ZJU-Tencent Game and Intelligent Graphics Innovation Technology Joint Lab, Hangzhou, China, jin@cad.zju.edu.cn.</p>
-<p data-page="1">Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for components of this work owned by others than the author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee. Request permissions from permissions@acm.org.</p>
-<p data-page="1">SIGGRAPH Conference Papers '25, Vancouver, BC, Canada</p>
-<p data-page="1">© 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM. ACM ISBN 979-8-4007-1540-2/25/08</p>
-<p data-page="1">https://doi.org/10.1145/3721238.3730664</p>
+
+
+
+
+
+
 <p data-page="1">However, this approach is labor-intensive, necessitating significant manual effort. Automating this process while balancing the trade-off between minimizing manual input and maintaining full motion control has therefore been a central research challenge. In this work, we introduce AutoKeyframe, a novel framework that simultaneously accepts dense and sparse control signals for motion generation by generating keyframes directly. Dense signals govern the overall motion trajectory, while sparse signals define critical key postures at specific timings. This approach substantially reduces manual input requirements while preserving precise control over motion. The generated keyframes can be easily edited to serve as detailed control signals. AutoKeyframe operates by automatically generating keyframes from dense root positions, which can be determined through arc-length parameterization of the trajectory curve. This process is powered by an autoregressive diffusion model, which facilitates keyframe generation and incorporates a skeletonbased gradient guidance technique for sparse spatial constraints and frame editing. Extensive experiments demonstrate the efficacy of AutoKeyframe, achieving high-quality motion synthesis with precise and intuitive control.</p>
 <p data-page="1">CCS Concepts: · Computing methodologies → Motion processing.</p>
 <p data-page="1">Additional Key Words and Phrases: Keyframe Generation, Motion Synthesis, Motion Editing</p>
 <h2 data-page="1" id="section-22">ACM Reference Format:</h2>
-<p data-page="1">Bowen Zheng, Ke Chen, Yuxin Yao, Zijiao Zeng, Xinwei Jiang, He Wang, Joan Lasenby, and Xiaogang Jin. 2025. AutoKeyframe: Autoregressive Keyframe</p>
-<p data-page="1">SIGGRAPH Conference Papers '25, August 10-14, 2025, Vancouver, BC, Canada.</p>
+<p data-page="1">Bowen Zheng, Ke Chen, Yuxin Yao, Zijiao Zeng, Xinwei Jiang, He Wang, Joan Lasenby, and Xiaogang Jin. 2025. AutoKeyframe: Autoregressive Keyframe Generation for Human Motion Synthesis and Editing.</p>
+
 <div class="page-marker" id="page-2"><a href="https://discovery.ucl.ac.uk/10214397/1/3721238.3730664.pdf#page=2" rel="noopener" target="_blank">PDF p. 2</a></div>
-<p data-page="2">Generation for Human Motion Synthesis and Editing. In Special Interest Group on Computer Graphics and Interactive Techniques Conference Conference Papers (SIGGRAPH Conference Papers '25), August 10-14, 2025, Vancouver, BC, Canada. ACM, New York, NY, USA, 12 pages. https://doi.org/10.1145/ 3721238.3730664</p>
+<p data-page="2">In Special Interest Group on Computer Graphics and Interactive Techniques Conference Conference Papers (SIGGRAPH Conference Papers '25), August 10-14, 2025, Vancouver, BC, Canada. ACM, New York, NY, USA, 12 pages. https://doi.org/10.1145/ 3721238.3730664</p>
 <h2 data-page="2" id="section-26">1 INTRODUCTION</h2>
 <p data-page="2">Creating character animations is a labor-intensive yet indispensable process in the animation and gaming industries. In standard workflows, animators manually design keyframes, which act as critical control signals defining the desired motion. These keyframes are subsequently refined and interpolated using motion synthesis techniques to produce complete animations. To ensure that the final output aligns with the artistic vision, animators often need to undertake iterative manual adjustments. Therefore, improving the efficiency of this workflow has been a focal point of research, with efforts ranging from generating transition motions between keyframes to reducing the reliance on manual keyframing. This paper focuses on the latter, emphasizing the importance of providing flexible and efficient control mechanisms to ensure practical applicability in real-world scenarios.</p>
 <p data-page="2">Early approaches to motion synthesis often rely on complex motion planning and constraint-based techniques to generate transitions between motion frames or segments from motion databases [Arikan and Forsyth 2002; Kovar et al. 2002; Lee et al. 2002] or sparse keyframes [Chai and Hodgins 2007; Wang et al. 2015]. While these methods significantly reduced the time required for manual keyframing, they were limited by fixed or rigid control options, offering little flexibility to animators. More recent advances [Dai et al. 2024; Wan et al. 2024; Xie et al. 2024] have introduced finegrained spatial control. However, achieving precise control that balances fine-grained and coarse-grained control signals remains a significant challenge. Furthermore, current methods often lack the support for local motion modifications, restricting animators' ability to adapt generated motions flexibly to complex, dynamic scenarios. These limitations underscore the need for a more versatile approach to motion generation, capable of handling general control signals while supporting precise, localized edits to meet the demands of realistic animation workflows.</p>
@@ -245,7 +244,7 @@
 <p class="list-item" data-page="9">Mingyuan Zhang, Zhongang Cai, Liang Pan, Fangzhou Hong, Xinying Guo, Lei Yang, and Ziwei Liu. 2024. Motiondiffuse: Text-driven Human Motion Generation with Diffusion Model. IEEE Transactions on Pattern Analysis and Machine Intelligence (2024).</p>
 <p class="list-item" data-page="9">Mingyuan Zhang, Xinying Guo, Liang Pan, Zhongang Cai, Fangzhou Hong, Huirong Li, Lei Yang, and Ziwei Liu. 2023a. ReMoDiffuse: Retrieval-Augmented Motion Diffusion Model . In 2023 IEEE/CVF International Conference on Computer Vision (ICCV). Los Alamitos, CA, USA, 364-373.</p>
 <div class="page-marker" id="page-10"><a href="https://discovery.ucl.ac.uk/10214397/1/3721238.3730664.pdf#page=10" rel="noopener" target="_blank">PDF p. 10</a></div>
-<p class="list-item" data-page="10">10 · Bowen Zheng, Ke Chen, Yuxin Yao, Zijiao Zeng, Xinwei Jiang, He Wang, Joan Lasenby, and Xiaogang Jin</p>
+
 <p data-page="10">Mingyuan Zhang, Huirong Li, Zhongang Cai, Jiawei Ren, Lei Yang, and Ziwei Liu. 2023b. Finemogen: Fine-grained Spatio-temporal Motion Generation and Editing. Advances in Neural Information Processing Systems 36 (2023), 13981-13992.</p>
 <p class="list-item" data-page="10">Yi Zhou, Connelly Barnes, Lu Jingwan, Yang Jimei, and Li Hao. 2019. On the Continuity of Rotation Representations in Neural Networks. In The IEEE Conference on Computer Vision and Pattern Recognition (CVPR). 5745-5753.</p>
 <div class="page-marker" id="page-11"><a href="https://discovery.ucl.ac.uk/10214397/1/3721238.3730664.pdf#page=11" rel="noopener" target="_blank">PDF p. 11</a></div>
@@ -258,7 +257,19 @@
 </figure>
 <figure data-page="12"><a data-image-zoom="" href="assets/0180-picture.png"><img alt="Fig. 8. More comparison of motion generation results under 3D trajectory control by different methods. For better illustration, we omit the transition frames of our results and show parts of the generated keyframes only." loading="lazy" src="assets/0180-picture.png" translate="no"/></a>
 <figcaption>Fig. 8. More comparison of motion generation results under 3D trajectory control by different methods. For better illustration, we omit the transition frames of our results and show parts of the generated keyframes only.</figcaption>
-</figure></main>
+</figure>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">∗ Corresponding author.</p>
+<p data-page="1">Authors' Contact Information: Bowen Zheng, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, bwzheng@zju.edu.cn; Ke Chen, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China, tian_chen@zju.edu.cn; Yuxin Yao, Department of Engineering, University of Cambridge, Cambridge, United Kingdom, yy561@cam.ac.uk; Zijiao Zeng, Department of Efficiency Product, Tencent Games, Shenzhen, China, zijiaozeng@tencent.com; Xinwei Jiang, Department of Efficiency Product, Tencent Games, Shanghai, China, wesleyjiang@tencent.com; He Wang, UCL Centre for Artificial Intelligence, Department of Computer Science, University College London, London, United Kingdom, he_wang@ucl.ac.uk; Joan Lasenby, Department of Engineering, University of Cambridge, Cambridge, United Kingdom, jl221@cam.ac.uk; Xiaogang Jin, State Key Lab of CAD&amp;CG, Zhejiang University, Hangzhou, China and ZJU-Tencent Game and Intelligent Graphics Innovation Technology Joint Lab, Hangzhou, China, jin@cad.zju.edu.cn.</p>
+<p data-page="1">Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for components of this work owned by others than the author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee. Request permissions from permissions@acm.org.</p>
+<p data-page="1">SIGGRAPH Conference Papers '25, Vancouver, BC, Canada</p>
+<p data-page="1">© 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM. ACM ISBN 979-8-4007-1540-2/25/08</p>
+<p data-page="1">https://doi.org/10.1145/3721238.3730664</p>
+<p data-page="1">SIGGRAPH Conference Papers '25, August 10-14, 2025, Vancouver, BC, Canada.</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0000-picture.png"><img alt="Crossmark (publication mark)" loading="lazy" src="assets/0000-picture.png" translate="no" width="142"/></a>
+</figure>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">

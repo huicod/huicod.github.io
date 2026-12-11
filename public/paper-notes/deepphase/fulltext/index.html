@@ -38,11 +38,11 @@
 <p data-page="1">Additional Key Words and Phrases: neural networks, human motion, character animation, character control, character interactions, deep learning</p>
 <h2 data-page="1" id="section-8">ACM Reference Format:</h2>
 <p data-page="1">Sebastian Starke, Ian Mason, and Taku Komura. 2022. DeepPhase: Periodic Autoencoders for Learning Motion Phase Manifolds. ACM Trans. Graph. 41, 4, Article 1 (July 2022), 13 pages. https://doi.org/10.1145/3528223.xxxxxxx</p>
-<p data-page="1">Authors' addresses: Sebastian Starke, Electronic Arts, sstarke@ea.com, The University of Edinburgh, sebastian.starke@ed.ac.uk; Ian Mason, The University of Edinburgh, s1639786@sms.ed.ac.uk; Taku Komura, taku@cs.hku.hk, The University of Hong Kong.</p>
-<p data-page="1">Permission to make digital or hard copies of part or all of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for third-party components of this work must be honored. For all other uses, contact the owner/author(s).</p>
-<p data-page="1">© 2020 Copyright held by the owner/author(s).</p>
-<p data-page="1">0730-0301/2022/7-ART1</p>
-<p data-page="1">https://doi.org/10.1145/3528223.xxxxxxx</p>
+
+
+
+
+
 <h2 data-page="1" id="section-15">1 INTRODUCTION</h2>
 <p data-page="1">Learning the spatial-temporal structure of the motion space allows for the interpolation of motion data and the production of realistic transitions within and between different types of motions. A significant amount of work has been introduced in the area of computer animation and machine learning for modeling the motion space for various tasks in motion prediction, synthesis and control. The motion space is a field where each sample in the space is collected from motion capture data. Methods to learn continuous spaces have been proposed, though they often suffer from smoothed-out motions and poor responsiveness.</p>
 <p data-page="1">The difficulty of learning the structure of the motion space lies in the sparsity of the data and the highly nonlinear structure of the space. Indeed, motion capture data are fundamentally sparse. Although parts of the data, where the subject is conducting a single type of locomotion such as walking or running, are dense, transitions between different types of motions are very limited. This makes modelling the interpolations or transitions between different motion types difficult. When updating the state of the character, by interpolating the samples in the neighborhood, the system tends to sample states forwards and backwards in time causing the character to stagnate. Alternatively, transitioning to states that are far away can cause the updates to diverge to spaces where there are no samples. This means that data-driven models that generate motions for character control tasks may produce over-smoothed or erratic movements as the similarity in the motion space does not generally represent their similarity in time.</p>
@@ -133,7 +133,7 @@
 <p data-page="6">The system autoregressively updates the phase state of the character as well as its motion. The system first predicts the next phase vectors P𝑡+Δ𝑡 , the amplitudes 𝐴𝑡+Δ𝑡 and frequencies 𝐹𝑡+Δ𝑡 . Instead of directly using the predicted phase vectors, it is updated as follows:</p>
 <figure data-page="6"><a data-image-zoom="" href="assets/0085-formula.png"><img alt="Original formula, PDF page 6" loading="lazy" src="assets/0085-formula.png" translate="no"/></a>
 </figure>
-<p data-page="6">ACM Trans. Graph., Vol. 41, No. 4, Article 1. Publication date: July 2022.</p>
+
 <p data-page="6">where Δ𝑡 is the frame delta time, 𝑅 is a 2D rotation matrix, and 𝐼 is a spherical linear interpolation with weight 0.5 to enable blending phase angle and magnitude separately. Updating the phase in such a manner enforces the frequency to progress the phase in the direction directly predicted by the neural network. The frequency is a uniform positive value that is simple to predict and keeps the network traversing through the phase space in a one-directional manner (see Fig. 6). This scheme prevents the motion from appearing stiff or getting stuck in time, which is a common problem observed for data-driven character controllers.</p>
 <p data-page="6">The expert gating network learns to blending 8 sets of expert weights and consists of two hidden layers of size 128. The motion generation network uses two hidden layers of size 512. Dropout is set to 0.3, batch size is 32, and both learning rate and weight decay are initialized as 10 -4 . We use the AdamWR optimizer [Loshchilov and Hutter 2019] with cosine annealing warm-restart scheduling, and set its restart iterations to 10, restart factor to 2.0, and train the model for 150 epochs. Training each model requires between 12 and 48 hours. The network is implemented in PyTorch and generates an ONNX file that can be run in Unity for inference using its Barracuda library.</p>
 <h3 data-page="6" id="section-89">4.2 Motion Matching</h3>
@@ -238,7 +238,7 @@
 <p data-page="12">Although our application is demonstrated for motion synthesis for real-time character control, the Periodic Autoencoder framework can potentially be applied to data of other modalities, such as videos, sound or speech data.</p>
 <h2 data-page="12" id="section-155">ACKNOWLEDGMENTS</h2>
 <p data-page="12">This research is partly supported by New Energy and Industrial Technology Development Organization (NEDO) (ref:JPNP21004). We further thank Yiwei Zhao and Fabio Zinno for the fruitful discussions on this research, as well as Matteo Loddo for skinning the quadruped character model.</p>
-<p data-page="12">ACM Trans. Graph., Vol. 41, No. 4, Article 1. Publication date: July 2022.</p>
+
 <h2 data-page="12" id="section-158">REFERENCES</h2>
 <p class="list-item" data-page="12">Okan Arikan and David A Forsyth. 2002. Interactive motion generation from examples. ACM Trans on Graph 21, 3 (2002), 483-490. https://doi.org/10.1145/566654.566606</p>
 <p class="list-item" data-page="12">Philippe Beaudoin, Pierre Poulin, and Michiel van de Panne. 2007. Adapting wavelet compression to human motion capture clips. In Proceedings of Graphics Interface 2007. 313-318.</p>
@@ -295,7 +295,16 @@
 <p class="list-item" data-page="13">JungdamWon, Deepak Gopinath, and Jessica Hodgins. 2020. A scalable approach to control diverse behaviors for physically simulated characters. ACM Transactions on Graphics (TOG) 39, 4 (2020), 33-1.</p>
 <p class="list-item" data-page="13">M Ersin Yumer and Niloy J Mitra. 2016. Spectral style transfer for human motion between independent actions. ACM Transactions on Graphics (TOG) 35, 4 (2016), 1-8.</p>
 <p class="list-item" data-page="13">Rafael Yuste, Jason NMacLean, Jeffrey Smith, and Anders Lansner. 2005. The cortex as a central pattern generator. Nature Reviews Neuroscience 6, 6 (2005), 477-483.</p>
-<p class="list-item" data-page="13">He Zhang, Sebastian Starke, Taku Komura, and Jun Saito. 2018. Mode-adaptive neural networks for quadruped motion control. ACM Trans on Graph 37, 4 (2018). https: //doi.org/10.1145/3197517.3201366</p></main>
+<p class="list-item" data-page="13">He Zhang, Sebastian Starke, Taku Komura, and Jun Saito. 2018. Mode-adaptive neural networks for quadruped motion control. ACM Trans on Graph 37, 4 (2018). https: //doi.org/10.1145/3197517.3201366</p>
+<details class="publication-notes" id="publication-notes"><summary lang="zh-CN">出版与版权信息</summary>
+<p data-page="1">Authors' addresses: Sebastian Starke, Electronic Arts, sstarke@ea.com, The University of Edinburgh, sebastian.starke@ed.ac.uk; Ian Mason, The University of Edinburgh, s1639786@sms.ed.ac.uk; Taku Komura, taku@cs.hku.hk, The University of Hong Kong.</p>
+<p data-page="1">Permission to make digital or hard copies of part or all of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for third-party components of this work must be honored. For all other uses, contact the owner/author(s).</p>
+<p data-page="1">© 2020 Copyright held by the owner/author(s).</p>
+<p data-page="1">0730-0301/2022/7-ART1</p>
+<p data-page="1">https://doi.org/10.1145/3528223.xxxxxxx</p>
+<p data-page="6">ACM Trans. Graph., Vol. 41, No. 4, Article 1. Publication date: July 2022.</p>
+</details>
+</main>
 </div>
 <dialog aria-labelledby="image-viewer-label" id="image-viewer">
 <div class="image-viewer-toolbar">
