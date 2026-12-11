@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1166" viewBox="0 0 840 1166" role="img" aria-labelledby="title desc">
+  <title id="title">MM-LDM 的动作风格化架构</title>
+  <desc id="desc">源骨架给出内容和根轨迹，风格来自另一段骨架或部位文本。去噪器拼接内容与带噪潜码，用风格调制自注意力、用轨迹调制前馈层，最后由 MLD 的 VAE 解码。训练时对原动作潜码加噪并预测所加噪声。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#465e6a"/></marker>
+  </defs>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;fill:#203947}
+    .title{font-size:27px;font-weight:700}.section{font-size:22px;font-weight:700}.label{font-size:19px;font-weight:700}.body{font-size:17px}.note{font-size:16px;fill:#465f6c}
+    .panel{fill:white;stroke:#bccbd0;stroke-width:1.4}.content{fill:#e5eff6;stroke:#9ab9cb}.track{fill:#e6f2ec;stroke:#9abcae}.style{fill:#fcf0df;stroke:#ceb58e}.neutral{fill:#f1f4f5;stroke:#b7c6cd}
+    .arrow{fill:none;stroke:#465e6a;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="840" height="1166" rx="12" fill="#f6f8f8"/>
+  <text x="26" y="43" class="title">MM-LDM 怎样给已有动作换风格？</text>
+  <text x="27" y="72" class="note">蓝色是内容，绿色是轨迹，橙色是风格。输出是一段完整的三维骨架动作。</text>
+
+  <rect x="20" y="94" width="800" height="378" rx="12" class="panel"/>
+  <text x="38" y="127" class="section">条件编码 · 一段源动作，风格参考二选一</text>
+  <rect x="38" y="146" width="453" height="61" rx="7" class="neutral"/>
+  <text x="53" y="172" class="label">源动作 x</text>
+  <text x="53" y="195" class="body">全身关节序列，同时可从根节点取得旋转和速度。</text>
+  <path d="M153 207V228" class="arrow"/><path d="M384 207V228" class="arrow"/>
+  <rect x="38" y="231" width="220" height="141" rx="7" class="content"/>
+  <text x="52" y="259" class="label">动作内容</text>
+  <text x="52" y="287" class="body">MLD 的 VAE 编码器</text>
+  <text x="52" y="314" class="body">StyleRemover 内依次做</text>
+  <text x="52" y="338" class="body">实例归一化、Transformer</text>
+  <text x="52" y="362" class="body">编码和降维（7 → 6）。</text>
+  <rect x="271" y="231" width="220" height="141" rx="7" class="track"/>
+  <text x="285" y="259" class="label">根节点轨迹</text>
+  <text x="285" y="287" class="body">投影各帧的根运动，</text>
+  <text x="285" y="314" class="body">加入位置编码与全局</text>
+  <text x="285" y="338" class="body">token，经 Transformer</text>
+  <text x="285" y="362" class="body">取全局 token 的特征。</text>
+  <rect x="507" y="146" width="295" height="226" rx="7" class="style"/>
+  <text x="523" y="174" class="label">风格来源 · 二选一</text>
+  <text x="523" y="202" class="body">参考动作 → MotionCLIP</text>
+  <text x="523" y="226" class="note">视频示例先用 HybrIK 恢复骨架。</text>
+  <path d="M523 242H786" stroke="#dac7a8"/>
+  <text x="523" y="269" class="body">文字 → CLIP 部位描述向量求和</text>
+  <text x="523" y="295" class="note">GPT-4o 将描述拆为躯干、左右臂</text>
+  <text x="523" y="318" class="note">及左右腿；推理可选所需部位。</text>
+  <text x="523" y="347" class="note">两种入口都产生一个风格特征。</text>
+  <path d="M148 372V393" class="arrow"/><path d="M381 372V393" class="arrow"/><path d="M654 372V393" class="arrow"/>
+  <rect x="38" y="396" width="220" height="55" rx="7" class="content"/><text x="52" y="430" class="label">内容 fc · 主条件</text>
+  <rect x="271" y="396" width="220" height="55" rx="7" class="track"/><text x="285" y="430" class="label">轨迹 ft · 次条件</text>
+  <rect x="507" y="396" width="295" height="55" rx="7" class="style"/><text x="523" y="430" class="label">风格 fs · 次条件</text>
+
+  <rect x="20" y="488" width="800" height="439" rx="12" class="panel"/>
+  <text x="38" y="522" class="section">每个扩散步 · 三类条件从不同位置进入同一去噪器</text>
+  <rect x="38" y="542" width="764" height="66" rx="7" class="content"/>
+  <text x="54" y="570" class="label">内容 fc 与当前带噪动作潜码 zₙ 拼接</text>
+  <text x="54" y="595" class="body">推理从高斯噪声开始；同一份源动作内容贯穿各步。</text>
+  <path d="M232 608V630" class="arrow"/>
+  <rect x="38" y="633" width="427" height="65" rx="7" class="neutral"/>
+  <text x="54" y="661" class="label">层归一化 → 多头自注意力</text>
+  <text x="54" y="686" class="body">门控残差更新当前序列特征。</text>
+  <rect x="501" y="633" width="301" height="65" rx="7" class="style"/>
+  <text x="517" y="661" class="label">风格 fs → 风格 MLP</text>
+  <text x="517" y="686" class="body">给出缩放、偏置与残差门控。</text>
+  <path d="M501 665H467" class="arrow"/><path d="M232 698V719" class="arrow"/>
+  <rect x="38" y="722" width="427" height="65" rx="7" class="neutral"/>
+  <text x="54" y="750" class="label">层归一化 → 前馈 MLP</text>
+  <text x="54" y="775" class="body">再次门控更新。以上两个子层共重复九层。</text>
+  <rect x="501" y="722" width="301" height="65" rx="7" class="track"/>
+  <text x="517" y="750" class="label">轨迹 ft → 轨迹 MLP</text>
+  <text x="517" y="775" class="body">提供该子层的缩放、偏置与门控。</text>
+  <path d="M501 754H467" class="arrow"/><path d="M232 787V808" class="arrow"/>
+  <rect x="38" y="811" width="764" height="96" rx="7" class="neutral"/>
+  <text x="54" y="841" class="label">估计噪声 → 更新潜码 → 重复去噪 → MLD 的 VAE 解码器</text>
+  <text x="54" y="868" class="body">每步组合有风格和空风格两次估计，两次均保留内容与轨迹。引导系数 λ = 2.5。</text>
+  <text x="54" y="893" class="body">从最终潜码解码出三维动作；轨迹通过学习影响输出。</text>
+
+  <rect x="20" y="944" width="800" height="200" rx="12" class="panel"/>
+  <text x="38" y="978" class="section">训练 · 用原动作构造重建目标</text>
+  <text x="39" y="1011" class="body">用与内容支路共享的 VAE 编码器，把原动作压成 7 × 256 的干净潜码。</text>
+  <text x="39" y="1039" class="body">随机取扩散步并加已知高斯噪声；训练去噪器，让预测噪声接近加入的噪声。</text>
+  <text x="39" y="1067" class="body">动作风格训练用同一段动捕提供内容、轨迹和风格；文本实验用配套描述，</text>
+  <text x="39" y="1095" class="body">将整体与五个部位的 CLIP 特征相加。训练时以 25% 概率置空风格条件。</text>
+  <text x="39" y="1126" class="note">依据期刊版图 4–6、式 1–10 与 §IV-A、IV-E、IV-G 重绘。</text>
+</svg>

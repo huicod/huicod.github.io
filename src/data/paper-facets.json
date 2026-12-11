@@ -2403,6 +2403,11 @@
     "methods": [],
     "controls": []
   },
+  "mm-ldm-paper-notes": {
+    "topics": ["editing", "multimodal"],
+    "methods": ["diffusion", "language"],
+    "controls": ["style", "parts", "space"]
+  },
   "moalign-paper-notes": {
     "topics": [
       "video",
