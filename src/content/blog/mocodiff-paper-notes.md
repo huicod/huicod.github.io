@@ -10,9 +10,9 @@ tags: ["MoCoDiff", "A Controllable Autoregressive Diffusion Model for Expressive
 <div class="paper-reading" lang="zh-CN">
 <nav class="reading-toc" aria-label="本文目录"><strong>阅读目录</strong><ol><li><a href="#reading-1">一句话总结</a></li><li><a href="#reading-2">研究背景与动机</a></li><li><a href="#reading-3">方法详解</a></li><li><a href="#reading-4">实验关键数据</a></li><li><a href="#reading-5">亮点与洞察</a></li><li><a href="#reading-6">局限与展望</a></li><li><a href="#reading-7">相关工作与启发</a></li><li><a href="#reading-8">来源</a></li></ol></nav>
 
-**全文阅读**　[正文 HTML 阅读器][html] · [CVPR 正式版 PDF][pdf] · [补充 HTML 阅读器][supphtml] · [补充材料与演示视频（ZIP）][supp]
+**全文阅读**　[正文 HTML 阅读版][html] · [CVPR 正式版 PDF][pdf] · [补充材料 HTML 阅读版][supphtml] · [补充材料与演示视频（ZIP）][supp]
 
-首次使用阅读器时，选择对应的会议 PDF 或补充 ZIP，浏览器会按双栏顺序生成可选择、可翻译的正文。
+正文 10 页、补充材料 7 页均已按 CVF 原 PDF 的双栏顺序重排。打开即可翻译，页码可用于与原件对照。
 
 <details class="paper-meta"><summary>论文信息与阅读范围 · CVPR 2026</summary>
 
@@ -154,13 +154,13 @@ tags: ["MoCoDiff", "A Controllable Autoregressive Diffusion Model for Expressive
 
 ## 来源
 
-- **正式原文**　[CVPR 会议记录与作者列表][cvf] · [正文 HTML 阅读器][html] · [正文 PDF][pdf] · [补充论文与演示视频][supp]
+- **正式原文**　[CVPR 会议记录与作者列表][cvf] · [正文 HTML 阅读版][html] · [正文 PDF][pdf] · [补充论文与演示视频][supp]
 - **复核入口**　[官方仓库固定版本][repo] · [正文方法图 3、式 4][model] · [主结果表 1–3][results] · [消融表 5][ablation]
 
 </div>
 
 [html]: /paper-notes/mocodiff/fulltext/
-[supphtml]: /paper-notes/mocodiff/fulltext/?part=supplement
+[supphtml]: /paper-notes/mocodiff/fulltext/supplement/
 [repo]: https://github.com/Xuehan0530/MoCoDiff-code/tree/210dfffa5ca8d8bc0857e6b8640d6a19386d0436
 [pr]: https://github.com/Xuehan0530/MoCoDiff-code/pull/1
 [cvf]: https://openaccess.thecvf.com/content/CVPR2026/html/Song_MoCoDiff_A_Controllable_Autoregressive_Diffusion_Model_for_Expressive_Motion_Generation_CVPR_2026_paper.html

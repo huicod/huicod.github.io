@@ -11,7 +11,7 @@ tags: ["SyncMos", "CVPR 2026", "多人交互", "人景交互", "事件规划", "
 
 <nav class="reading-toc" aria-label="本文目录"><strong>阅读目录</strong><ol><li><a href="#reading-1">一句话总结</a></li><li><a href="#reading-2">研究背景与动机</a></li><li><a href="#reading-3">方法详解</a></li><li><a href="#reading-4">实验关键数据</a></li><li><a href="#reading-5">亮点与洞察</a></li><li><a href="#reading-6">局限与展望</a></li><li><a href="#reading-7">相关工作与启发</a></li><li><a href="#reading-8">来源</a></li></ol></nav>
 
-**读原文，看递交对照**　[作者版 PDF][pdf] · [补充材料 PDF][supp] · [作者演示][project] · [公开代码][repo]
+**读原文，看递交对照**　[本站正文 HTML（9 页）][reader] · [补充材料 HTML（5 页）][reader-supp] · [作者版 PDF][pdf] · [补充材料 PDF][supp] · [作者演示][project] · [公开代码][repo]
 
 <details class="paper-meta"><summary>论文信息与阅读范围 · CVPR 2026</summary>
 
@@ -155,10 +155,12 @@ tags: ["SyncMos", "CVPR 2026", "多人交互", "人景交互", "事件规划", "
 
 ## 来源
 
-[CVPR 2026 出版记录][venue] · [作者正文 PDF][pdf] · [补充材料 PDF][supp] · [动图与报告视频][project] · [作者 GitHub][repo]。截至 2026 年 12 月 3 日，仓库已公开场景处理、事件规划、基准和运动同步实现。完整运行还依赖外部 LINGO 权重、场景与人体模型等资源；本文只核查源码和作者报告的结果。[作者运行说明][readme] · [递交实现][mid]
+[本站正文 HTML][reader] · [补充材料 HTML][reader-supp] · [CVPR 2026 出版记录][venue] · [作者正文 PDF][pdf] · [补充材料 PDF][supp] · [动图与报告视频][project] · [作者 GitHub][repo]。截至 2026 年 12 月 3 日，仓库已公开场景处理、事件规划、基准和运动同步实现。完整运行还依赖外部 LINGO 权重、场景与人体模型等资源；本文只核查源码和作者报告的结果。[作者运行说明][readme] · [递交实现][mid]
 
 </div>
 
+[reader]: /paper-notes/syncmos/fulltext/
+[reader-supp]: /paper-notes/syncmos/fulltext/supplement/
 [venue]: https://openaccess.thecvf.com/content/CVPR2026/html/Li_SyncMos_Scalable_Motion_Synchronisation_for_Multi-Agent_Scene_Interaction_CVPR_2026_paper.html
 [pdf]: https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos.pdf
 [supp]: https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf

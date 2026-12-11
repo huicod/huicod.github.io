@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>SyncMos: Scalable Motion Synchronisation for Multi-Agent Scene Interaction — Supplementary Material</title>
+<link href="reader.css" rel="stylesheet"/>
+<script defer="" src="reader.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#paper-body">跳到正文 / Skip to paper</a>
+<header class="reader-header">
+<nav aria-label="Reader navigation" class="reader-nav"><a href="/blog/cvpr2026-syncmos/">← 返回中文解读</a>
+<a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf">原文 PDF ↗</a>
+<a href="#paper-body">正文 / Paper</a>
+<a href="../">论文正文 / Paper</a></nav>
+<div class="paper-heading">
+<h1>SyncMos: Scalable Motion Synchronisation for Multi-Agent Scene Interaction — Supplementary Material</h1>
+<div class="paper-metadata"><p>Lingxiao Li, Dongwon Kim, Lingyan Ruan, Bin Chen, Taesoo Kwon, Taehyun Rhee · CVPR 2026 · <a href="https://www.lingxiao.one/SyncMos_Project_page/">Author project</a> · <a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf">Source PDF</a></p><p>Automatically converted locally with Docling. English paragraphs can be translated by your browser extension. Figures, detected equations and tables retain source images; inline mathematics and reading order may need checking. This is an unofficial reading copy; consult the PDF for exact notation.</p></div>
+</div>
+</header>
+<div class="reader-layout">
+<aside class="reader-sidebar">
+<details id="paper-toc" open="">
+<summary>目录 · Contents</summary>
+<nav aria-label="Table of contents" class="toc-content"><ol><li class="depth-1"><a href="#section-0">SyncMos: Scalable Motion Synchronisation for Multi-Agent Scene Interaction</a></li><li class="depth-1"><a href="#section-1">Supplementary Material</a></li><li class="depth-1"><a href="#section-3">A. Detail of High Level Planner</a></li><li class="depth-1"><a href="#section-4">A.1. Top-View Grid Map Generation.</a></li><li class="depth-1"><a href="#section-8">A.2. Dependency-Aware Story Planner</a></li><li class="depth-1"><a href="#section-19">A.3. Top-View Spatial Reasoner</a></li><li class="depth-1"><a href="#section-42">B. Further detail of Benchmark and Result for Planner</a></li><li class="depth-1"><a href="#section-49">B.1. Metrics</a></li><li class="depth-1"><a href="#section-57">B.2. Ablation on Planner</a></li><li class="depth-1"><a href="#section-60">C. Further detail of Multi-Agent Scalability Evaluation</a></li><li class="depth-1"><a href="#section-61">C.1. Metrics</a></li><li class="depth-1"><a href="#section-81">C.2. Results for the Office Scene</a></li><li class="depth-1"><a href="#section-83">C.3. Results for additional actions</a></li><li class="depth-1"><a href="#section-87">D. Detail of Low Level Planner</a></li><li class="depth-1"><a href="#section-88">D.1. selection for partial step</a></li><li class="depth-1"><a href="#section-90">References</a></li></ol></nav>
+</details>
+</aside>
+<main id="paper-body" tabindex="-1"><div class="page-marker" id="page-1"><a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf#page=1" rel="noopener" target="_blank">PDF p. 1</a></div>
+<h2 data-page="1" id="section-0">SyncMos: Scalable Motion Synchronisation for Multi-Agent Scene Interaction</h2>
+<h2 data-page="1" id="section-1">Supplementary Material</h2>
+<p data-page="1">This supplementary document provides additional details supporting our main paper: Section A provides further explanation of the planner's internal reasoning process and implementation details. Section B presents the benchmark design, test cases, baselines, and evaluation metrics for the high-level planner. Section C reports extended multi-agent scalability results for Scene Office and further detail of evaluation metrics. Section D analyses the low-level motion refinement module and justifies the chosen partial denoising step.</p>
+<h2 data-page="1" id="section-3">A. Detail of High Level Planner</h2>
+<h2 data-page="1" id="section-4">A.1. Top-View Grid Map Generation.</h2>
+<p data-page="1">We generate the top-view grid map M directly from the scene metadata provided with each environment. An example of the top-view grid for the House scene is shown in Fig. 1. The scene configuration contains three components: (1) the global scene bounding box, (2) the grid parameters such as cell size and user-defined overrides, and (3) a list of all scene objects with their 3D locations, sizes, and oriented bounding boxes.</p>
+<p data-page="1">Given these files, we project all object bounding boxes onto the ground plane and rasterize them into grid occupancy. The grid cell size (typically 0.3m) and the spatial extent of the map are derived from the scene bounding box. Each occupied cell is labeled using object footprints generated from the oriented 3D bounding boxes. Free-space regions are computed as all grid cells that do not intersect any object footprint. This produces a discrete 2D representation that encodes navigable space, furniture placement, and small object positions.</p>
+<p data-page="1">The resulting grid map is stored as a 2D image and a JSON file and is used as the spatial interface shared across user instructions and the Top-View Spatial Reasoner.</p>
+<h2 data-page="1" id="section-8">A.2. Dependency-Aware Story Planner</h2>
+<p data-page="1">The Dependency-Aware Story Planner converts the scene description D and the user instruction T into a structured, machine-readable event dependency graph. It uses an LLM with a structured prompt that consists of: (i) a system-level prompt describing the role and objectives of the planner, (ii) a set of few-shot examples illustrating the desired event decomposition and dependency patterns, (iii) the scene description D generated by the Scene Understanding Module, (iv) the textual user instruction T, and (v) the set of available action labels A.</p>
+<p data-page="1">The LLM outputs a JSON object that encodes a structured event dependency graph</p>
+<figure data-page="1"><a data-image-zoom="" href="assets/0011-picture.png"><img alt="Figure 1. Top-view grid map for House generated from scene metadata. Object footprints are projected onto the ground plane and rasterized into grid occupancy, while free-space cells provide a navigable 2D coordinate system for grounding user instructions and spatial reasoning." loading="lazy" src="assets/0011-picture.png" translate="no"/></a>
+<figcaption>Figure 1. Top-view grid map for House generated from scene metadata. Object footprints are projected onto the ground plane and rasterized into grid occupancy, while free-space cells provide a navigable 2D coordinate system for grounding user instructions and spatial reasoning.</figcaption>
+</figure>
+<figure data-page="1"><a data-image-zoom="" href="assets/0013-formula.png"><img alt="Original formula, PDF page 1" loading="lazy" src="assets/0013-formula.png" translate="no"/></a>
+</figure>
+<div class="page-marker" id="page-2"><a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf#page=2" rel="noopener" target="_blank">PDF p. 2</a></div>
+<p data-page="2">where E denotes the set of single-actor events, and R encodes their temporal relationships. Each event</p>
+<figure data-page="2"><a data-image-zoom="" href="assets/0015-code.png"><img alt="Original code, PDF page 2" loading="lazy" src="assets/0015-code.png" translate="no"/></a>
+</figure>
+<p data-page="2">specifies which character performs the action and what the action entails, for example, "pick up bottle 1 using right hand". This explicit textual description includes the action label, the hand to use, and the interacted object, providing concrete cues for both spatial reasoning and downstream motion generation.</p>
+<p data-page="2">To handle interactions involving multiple characters, we encode explicit multi-actor decomposition rules in the prompt. Any multi-person activity mentioned in T is decomposed into strictly single-actor events. For instance, a handover is represented as two events, the giver's "hand over bottle 1 using right hand" and the receiver's "receive bottle 1 using left hand" which are linked by a parallel dependency in Rpar. Similarly, conversational interactions are modeled as two parallel single-actor "talk with" events. Causal relations such as pick up before hand over are included in Rseq.</p>
+<p data-page="2">In practice, we parse the JSON output to extract the event set E and the dependency set R, together with their textual descriptions. These events are then passed to the Top-View Spatial Reasoner, which grounds each abstract event into a concrete location in the scene, and subsequently to the motion generation module.</p>
+<h2 data-page="2" id="section-19">A.3. Top-View Spatial Reasoner</h2>
+<p data-page="2">This section provides additional details on the Top-View Spatial Reasoner, which grounds the abstract events produced by the Story Planner into concrete spatial targets in the 3D environment.</p>
+<p data-page="2">Goal and Inputs The Spatial Reasoner takes as input:</p>
+<p class="list-item" data-page="2">- the scene description D,</p>
+<p class="list-item" data-page="2">- the complete event list E and dependencies R,</p>
+<p class="list-item" data-page="2">- the set of available action labels A,</p>
+<p class="list-item" data-page="2">- the top-view grid mapM.</p>
+<p data-page="2">The top-view grid serves as a 2D discretized representation of the scene containing free space, furniture footprints, and object locations. It provides a unified coordinate system for grounding locomotion and interaction targets.</p>
+<p data-page="2">LLM-Based Spatial Grounding We use a LLM to convert each textual event into a spatially grounded representation. The prompt includes a role description, a small number of few-shot examples, and the structured inputs above. The model then predicts, for each event ei, a tuple of the form:</p>
+<figure data-page="2"><a data-image-zoom="" href="assets/0028-code.png"><img alt="Original code, PDF page 2" loading="lazy" src="assets/0028-code.png" translate="no"/></a>
+</figure>
+<p data-page="2">where gridi is the 2D pelvis location on the grid map, hand targeti optionally denotes the manipulated object, hand positioni specifies a precise hand location (on a surface or in mid-air).</p>
+<p data-page="2">Spatial Constraints The Spatial Reasoner enforces a set of general constraints encoded directly in the prompt:</p>
+<p class="list-item" data-page="2">· Free-space placement. Characters must be placed only in navigable cells of M and never inside furniture.</p>
+<p class="list-item" data-page="2">· Non-overlap. Multiple characters may not share the same grid cell; interacting characters are placed on opposite sides of a shared point.</p>
+<p class="list-item" data-page="2">· Reachability. Pick-up and put-down actions require standing beside the supporting surface; precise hand positions are inferred near the object.</p>
+<p class="list-item" data-page="2">· Continuity. Events involving the same character are grounded in spatially consistent locations unless the instruction specifies a relocation.</p>
+<p data-page="2">These constraints allow the LLM to reason about plausible spatial configurations while leaving geometric consistency checking to the grid representation.</p>
+<p data-page="2">Multi-Actor Interactions For events involving multiple characters (e.g., handovers), the Spatial Reasoner uses simple but effective rules:</p>
+<p class="list-item" data-page="2">· A shared 3D handover point is chosen, often in mid-air between the interacting characters.</p>
+<p class="list-item" data-page="2">· The giver and receiver are placed at free-space cells on opposite sides of this point.</p>
+<p class="list-item" data-page="2">· When needed, object references in natural language (e.g., "hand over the bottle") are mapped to available action labels (e.g., put down and pick up) to fit the motion vocabulary.</p>
+<p data-page="2">This ensures that synchronized events in Rpar result in spatially compatible grounding.</p>
+<p data-page="2">Output Representation The final output is a JSON-like structure containing a grounded event gi for each planner event ei. These grounded targets are passed to the motion generation module, which uses the pelvis and hand coordinates to drive locomotion and interaction synthesis.</p>
+<h2 data-page="2" id="section-42">B. Further detail of Benchmark and Result for Planner</h2>
+<p data-page="2">Test Scenes and Scene Descriptions We employ the three test scenes, House, Office and Restaurant from EventDriven Storytelling [2]. They construct scene by placing the objects from the HSSD dataset [1]. Each scene contains two to three separate areas with distinct contextual meaning. And for the Scene Descriptions, since our method can perform human object interaction. We modified the prompt of scene describer to include all the objects in the scene.</p>
+<div class="page-marker" id="page-3"><a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf#page=3" rel="noopener" target="_blank">PDF p. 3</a></div>
+<p data-page="3">Test cases To evaluate the effectiveness of the Dependency-Aware Story Planner, we conduct experiments on a custom benchmark of 30 narrative test instructions designed for multi-character story planning. The benchmark aims to assess the model's ability to generate structured event graphs that capture both causal dependencies and parallel relations among multiple actors.</p>
+<p data-page="3">The benchmark is split into two equally sized subsets: (1) Synchronization (15 scenarios), which mainly require detecting and preserving parallel relations among 2-5 characters, and (2) Dependency (15 scenarios), which stress long-horizon temporal dependencies, branching, and convergence of multiple event chains. Each subset further contains 5 easy, 5 medium, and 5 complex instructions, and covers three scene categories (House, Office, Restaurant) with varying numbers of actors (2-5). In total, the benchmark contains 331 events and 315 dependencies, including 81 parallel and 234 sequential relations.</p>
+<p data-page="3">Each test case consists of a scene description D, a set of characters C = {c1, c2, . . . , cN} where N is the number of participants, a list of available actions A = {a1, a2, . . . , aM} where M is the number of possible actions, a narrative instruction T describing multi-character interactions, and a structured event dependency graph G = (E,R), where E denotes the list of events and R represents the temporal relations among them, including both sequential and parallel dependencies. An example test case is illustrated in Fig. X, showing the complete input-output structure used for evaluation.</p>
+<p data-page="3">When evaluating a test case, we provide the scene description D, characters C, available actions A, and narrative instruction T to the Dependency-Aware Story Planner. The planner then generates the most appropriate event dependency graph ˆG = ( ˆE, ˆR) by jointly reasoning over all inputs. To evaluate performance, we align the predicted events ˆE and relations ˆR with their ground-truth counterparts E and R, and compute the defined metrics accordingly.</p>
+<p data-page="3">Baseline We compare our planner against an event-driven storytelling baseline [2], which generates events sequentially (one by one) in an autoregressive manner without modeling global temporal structure. The baseline is also capable of producing events that involve multiple characters; we treat such cases as parallel events. It maintains an internal event history to track previously generated actions, where each event can have two states: ongoing or completed. When a new event is generated while a previous one is still ongoing, we interpret this as either a parallel event (if multiple characters are involved) or an independent event without explicit dependency. Conversely, if a later event is generated while its prerequisite event is still ongoing, because of a defined sequential dependency requiring the former to complete first, we consider this a violation of dependency.</p>
+<h2 data-page="3" id="section-49">B.1. Metrics</h2>
+<p data-page="3">We evaluate the quality of the generated event graphs using four metrics:</p>
+<p data-page="3">Event Coverage (EC). The fraction of ground-truth events in E that are correctly generated by the model. An event is considered covered if its actor and action type match the annotated ground truth.</p>
+<p data-page="3">Dependency Accuracy (DA). The proportion of ground-truth temporal relations in R that are correctly inferred. Both sequential (after/before) and parallel relations are evaluated.</p>
+<p data-page="3">Passed Scenarios (PS). The number of scenarios for which the model produces a fully valid event graph, i.e., all events are covered and all dependencies are correct.</p>
+<p data-page="3">Scenario Pass Rate (SPR). The percentage of successfully passed scenarios over all scenarios in the subset.</p>
+<figure data-page="3"><a data-image-zoom="" href="assets/0055-formula.png"><img alt="Original formula, PDF page 3" loading="lazy" src="assets/0055-formula.png" translate="no"/></a>
+</figure>
+<p data-page="3">Each of the two benchmark subsets (Synchronisation and Dependency) contains 15 scenarios spanning three scene types and multiple difficulty levels, with a total of 331 events and 315 dependencies.</p>
+<h2 data-page="3" id="section-57">B.2. Ablation on Planner</h2>
+<p data-page="3">Table 1 analyses the contribution of few-shot (FS) and chain-of-thought (CoT) prompting to the planner. With both components enabled, our method consistently achieves the strongest performance. On GPT-4o, dependency accuracy increases from 67.1 / 20.5% (Synchronisation / Dependency) in the baseline to 86.3 / 96.9%, while the scenario pass rate improves from 33.3 / 0.0% to 53.3 / 80.0%.</p>
+<p data-page="3">Removing either FS or CoT degrades performance, particularly on the Dependency subset that requires reasoning over multi-step causal relations. Without FS, dependency accuracy drops to 83.5%, and without CoT it decreases to 90.0%. Similar trends are observed for GPT-4o-mini, indicating that FS mainly stabilises the planning format, while CoT improves reasoning over long event dependencies. Together, these components enable the planner to better structure event ordering and enforce prerequisite constraints between actions.</p>
+<h2 data-page="3" id="section-60">C. Further detail of Multi-Agent Scalability Evaluation</h2>
+<h2 data-page="3" id="section-61">C.1. Metrics</h2>
+<p data-page="3">We report three metrics that jointly quantify temporal synchronisation and interaction quality.</p>
+<div class="page-marker" id="page-4"><a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf#page=4" rel="noopener" target="_blank">PDF p. 4</a></div>
+<figure data-page="4"><a data-image-zoom="" href="assets/0063-picture.png"><img alt="Figure 2. Left-to-right, top-to-bottom: the agents simultaneously pick up beers, walk to the table, sit, and perform synchronized cheer. Colors denote agents; transparency indicates time." loading="lazy" src="assets/0063-picture.png" translate="no"/></a>
+<figcaption>Figure 2. Left-to-right, top-to-bottom: the agents simultaneously pick up beers, walk to the table, sit, and perform synchronized cheer. Colors denote agents; transparency indicates time.</figcaption>
+</figure>
+<figure data-page="4"><a data-image-zoom="" href="assets/0065-picture.png"><img alt="Figure 3. Multi-agent scalability for Scene Office. We plot TSM, TSE, and CD metrics as the number of agents increases, with each row showing results from one scene." loading="lazy" src="assets/0065-picture.png" translate="no"/></a>
+<figcaption>Figure 3. Multi-agent scalability for Scene Office. We plot TSM, TSE, and CD metrics as the number of agents increases, with each row showing results from one scene.</figcaption>
+</figure>
+<figure data-page="4"><a data-image-zoom="" href="assets/0067-table.png"><img alt="Table 1. Planner ablation on GPT-4o and GPT-4o mini w.r.t. FS and CoT. Dependency Accuracy (DA) and Scenario Pass Rate (SPR) are reported and denoted as Synchronisation/Dependency." loading="lazy" src="assets/0067-table.png" translate="no"/></a>
+<figcaption>Table 1. Planner ablation on GPT-4o and GPT-4o mini w.r.t. FS and CoT. Dependency Accuracy (DA) and Scenario Pass Rate (SPR) are reported and denoted as Synchronisation/Dependency.</figcaption>
+</figure>
+<details class="recognized-table" open=""><summary>Recognized table text (check against the image)</summary><div class="table-scroll">
+<table><caption><div class="caption">Table 1. Planner ablation on GPT-4o and GPT-4o mini w.r.t. FS and CoT. Dependency Accuracy (DA) and Scenario Pass Rate (SPR) are reported and denoted as Synchronisation/Dependency.</div></caption><tbody><tr><th>Method</th><th colspan="2">GPT-4o</th><th colspan="2">GPT-4o-mini</th></tr><tr><td></td><th>DA(%)</th><th>SPR(%)</th><th>DA(%)</th><th>SPR(%)</th></tr><tr><th>Baseline</th><td>67.1 / 20.5</td><td>33.3 / 0.0</td><td>71.4 / 16.2</td><td>33.3 / 0.0</td></tr><tr><th>Ours</th><td>86.3 / 96.9</td><td>53.3 / 80.0</td><td>67.2 / 80.4</td><td>33.3 / 46.7</td></tr><tr><th>w/o FS</th><td>77.9 / 83.5</td><td>46.7 / 60.0</td><td>67.5 / 56.2</td><td>33.3 / 26.7</td></tr><tr><th>w/o CoT</th><td>82.2 / 90.0</td><td>53.3 / 60.0</td><td>68.6 / 77.0</td><td>26.7 / 46.7</td></tr></tbody></table>
+</div></details>
+<p data-page="4">Temporal Synchronisation Magnitude (TSM). Let t∗i denote the frame at which agent i achieves its best-contact moment before synchronisation. The temporal shift needed to align all agents is</p>
+<figure data-page="4"><a data-image-zoom="" href="assets/0070-formula.png"><img alt="Original formula, PDF page 4" loading="lazy" src="assets/0070-formula.png" translate="no"/></a>
+</figure>
+<p data-page="4">where ¯ t∗ is the mean best-contact frame across all N agents. For example, if two agents have best-contact frames at 10 and 20, then ¯ t∗ = 15 and the TSM is |10-15|+|20-15| 2 = 5.</p>
+<p data-page="4">Temporal SynchronisationError (TSE). For each event k requires time warping, let tplan k be the target frame for time warping, and let t∗k be the original best-contact frame before time warping. After applying the time-warp module, this original frame is moved to a new position ˜ tk on the timeline. TSE measures how far this warped frame is from the planner's target:</p>
+<div class="page-marker" id="page-5"><a href="https://www.lingxiao.one/SyncMos_Project_page/static/pdfs/syncmos_supp.pdf#page=5" rel="noopener" target="_blank">PDF p. 5</a></div>
+<figure data-page="5"><a data-image-zoom="" href="assets/0073-formula.png"><img alt="Original formula, PDF page 5" loading="lazy" src="assets/0073-formula.png" translate="no"/></a>
+</figure>
+<p data-page="5">where K is the number of interaction events. A lower TSE indicates that the warped contact frames are better aligned with the planned target frames.</p>
+<p data-page="5">Temporal SynchronisationError (TSE). For each event k that requires time warping, let tplan k denote the target frame planned by the Story Planner, and let t∗k be the original bestcontact frame before time warping. After applying the timewarp module, this frame is moved to a new position ˜ tk on the motion timeline. TSE measures the deviation between the warped frame and the planner's target:</p>
+<figure data-page="5"><a data-image-zoom="" href="assets/0076-formula.png"><img alt="Original formula, PDF page 5" loading="lazy" src="assets/0076-formula.png" translate="no"/></a>
+</figure>
+<p data-page="5">where K is the number of interaction events. A lower TSE indicates that synchronised contact frames more closely match the planned timing. Here, t refers to the frame index on the generated motion timeline.</p>
+<p data-page="5">Contact Distance (CD). For an interacting motion pair (i, j), let wi(t) and wj(t) denote the wrist positions of agents i and j at frame t, and let p(t) be the shared interaction target point (either a surface point or a mid-air handover point). The interaction precision is defined as</p>
+<figure data-page="5"><a data-image-zoom="" href="assets/0079-formula.png"><img alt="Original formula, PDF page 5" loading="lazy" src="assets/0079-formula.png" translate="no"/></a>
+</figure>
+<p data-page="5">where t iterates over all frames around the interaction window. Lower values indicate higher-quality and more precise physical handovers.</p>
+<h2 data-page="5" id="section-81">C.2. Results for the Office Scene</h2>
+<p data-page="5">We also provide the detailed results for the Office scene, as shown in Fig. 3.</p>
+<h2 data-page="5" id="section-83">C.3. Results for additional actions</h2>
+<p data-page="5">Besides the handover example, we also evaluate another scenario of cheering. The user instruction is "Amir, Benjamin, and Charles pick up the beer. They sit at the table together. They drink the beer together." The qualitative result is shown in Figure 2. As illustrated in the figure, the three characters pick different beers, sit on different chairs around the same table, and cheer simultaneously. This example also involves dependencies and demonstrates that our planner can correctly resolve resource competition among multiple agents.</p>
+<figure data-page="5"><a data-image-zoom="" href="assets/0085-picture.png"><img alt="Figure 4. PCC and MPJPE comparisons with different step t." loading="lazy" src="assets/0085-picture.png" translate="no"/></a>
+<figcaption>Figure 4. PCC and MPJPE comparisons with different step t.</figcaption>
+</figure>
+<h2 data-page="5" id="section-87">D. Detail of Low Level Planner</h2>
+<h2 data-page="5" id="section-88">D.1. selection for partial step</h2>
+<p data-page="5">To determine the optimal partial sampling step t, we employed the Pearson Correlation Coefficient (PCC) and Mean Per Joint Position Error (MPJPE). These metrics assess the structural alignment (PCC) and positional fidelity (MPJPE) between the preliminary estimation and the final denoised output. As illustrated in Figure 4, both metrics improve as t decreases. We selected t = 30 as our partial sampling point, as it satisfies our performance criteria, ensuring a strong correlation (PCC &gt; 0.8) and a sufficiently low reconstruction error (MPJPE &lt; 0.1)</p>
+<h2 data-page="5" id="section-90">References</h2>
+<p class="list-item" data-page="5">[1] Mukul Khanna, Yongsen Mao, Hanxiao Jiang, Sanjay Haresh, Brennan Shacklett, Dhruv Batra, Alexander Clegg, Eric Undersander, Angel X Chang, and Manolis Savva. Habitat synthetic scenes dataset (hssd-200): An analysis of 3d scene scale and realism tradeoffs for objectgoal navigation. In IEEE Conf. Comput. Vis. Pattern Recog., 2024. 2</p>
+<p class="list-item" data-page="5">[2] Donggeun Lim, Jinseok Bae, Inwoo Hwang, Seungmin Lee, Hwanhee Lee, and Young Min Kim. Event-driven storytelling with multiple lifelike humans in a 3d scene. In Int. Conf. Comput. Vis., 2025. 2, 3</p></main>
+</div>
+<dialog aria-labelledby="image-viewer-label" id="image-viewer">
+<div class="image-viewer-toolbar">
+<span id="image-viewer-label">原图 / Original image</span>
+<a href="" id="image-viewer-link" rel="noopener" target="_blank">单独打开 ↗</a>
+<button autofocus="" id="image-viewer-close" type="button">关闭 / Close</button>
+</div>
+<div class="image-viewer-content"><img alt="" id="image-viewer-image"/></div>
+</dialog>
+</body>
+</html>

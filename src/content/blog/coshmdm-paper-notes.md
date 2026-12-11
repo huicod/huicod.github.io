@@ -11,7 +11,7 @@ tags: ["CoShMDM", "IEEE TVCG 2026", "双人交互", "体型条件", "人体网�
 
 <nav class="reading-toc" aria-label="本文目录"><strong>阅读目录</strong><ol><li><a href="#reading-1">一句话总结</a></li><li><a href="#reading-2">研究背景与动机</a></li><li><a href="#reading-3">方法详解</a></li><li><a href="#reading-4">实验关键数据</a></li><li><a href="#reading-5">亮点与洞察</a></li><li><a href="#reading-6">局限与展望</a></li><li><a href="#reading-7">相关工作与启发</a></li><li><a href="#reading-8">来源</a></li></ol></nav>
 
-**阅读入口**　[可翻译的期刊全文 HTML（首次选择 IEEE PDF）][reader] · [IEEE 期刊 PDF][pdf] · [作者演示与原图][project] · [作者代码][repo]
+**阅读入口**　[本站期刊全文 HTML（14 页，可翻译）][reader] · [IEEE 期刊 PDF][pdf] · [作者演示与原图][project] · [作者代码][repo]
 
 <details class="paper-meta"><summary>论文信息与阅读范围 · IEEE TVCG 2026</summary>
 
@@ -173,7 +173,7 @@ InterHuman 有 **7,779** 段双人互动。每人的 22 个关节各用位置、
 
 ## 来源
 
-[期刊全文 HTML（首次选择个人 PDF）][reader] · [IEEE 出版记录][ieee] · [期刊 PDF][pdf] · [PubMed 书目][pubmed] · [作者演示、原图与三张原表][project] · [公开实现的核对版本][repo]。本文按期刊终稿正文撰写。正文提到的在线附录单独发布，不在这份 14 页 PDF 中。
+[本站期刊全文 HTML][reader] · [IEEE 出版记录][ieee] · [期刊 PDF][pdf] · [PubMed 书目][pubmed] · [作者演示、原图与三张原表][project] · [公开实现的核对版本][repo]。本文按期刊终稿正文撰写。正文提到的在线附录单独发布，不在这份 14 页 PDF 中。
 
 </div>
 

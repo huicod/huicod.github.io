@@ -11,7 +11,7 @@ tags: ["MM-LDM", "TPAMI 2026", "动作风格迁移", "局部文本控制", "潜�
 
 <nav class="reading-toc" aria-label="本文目录"><strong>阅读目录</strong><ol><li><a href="#reading-1">一句话总结</a></li><li><a href="#reading-2">研究背景与动机</a></li><li><a href="#reading-3">方法详解</a></li><li><a href="#reading-4">实验关键数据</a></li><li><a href="#reading-5">亮点与洞察</a></li><li><a href="#reading-6">局限与展望</a></li><li><a href="#reading-7">相关工作与启发</a></li><li><a href="#reading-8">来源</a></li></ol></nav>
 
-**读原文**　[IEEE Computer Society 阅读页][csdl] · [IEEE Xplore 论文页][ieee] · [期刊原版 PDF][pdf] · [作者单位中文介绍][univ]。期刊全文可能需要机构访问，文中的图表定位均给出 PDF 页码。
+[HTML 阅读版（本站，18 页，可翻译）](/paper-notes/mm-ldm/fulltext/) · [原文 PDF][pdf] · [IEEE 期刊记录][csdl] · [作者单位中文介绍][univ]
 
 <details class="paper-meta"><summary>论文信息与阅读版本 · IEEE TPAMI 2026</summary>
 
@@ -194,16 +194,16 @@ MM-LDM 在表 V 的八项检索指标上均落后于三个配对监督方法。�
 [smoodi]: /blog/eccv2024-smoodi/
 [mulsmo]: /blog/tip2026-mulsmo/
 
-[p2]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=2
-[p3]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=3
-[p5]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=5
-[p6]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=6
-[p7]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=7
-[p8]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=8
-[p9]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=9
-[p10]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=10
-[p11]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=11
-[p12]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=12
-[p13]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=13
-[p14]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=14
-[p15]: https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11661589#page=15
+[p2]: /paper-notes/mm-ldm/fulltext/#page-2
+[p3]: /paper-notes/mm-ldm/fulltext/#page-3
+[p5]: /paper-notes/mm-ldm/fulltext/#page-5
+[p6]: /paper-notes/mm-ldm/fulltext/#page-6
+[p7]: /paper-notes/mm-ldm/fulltext/#page-7
+[p8]: /paper-notes/mm-ldm/fulltext/#page-8
+[p9]: /paper-notes/mm-ldm/fulltext/#page-9
+[p10]: /paper-notes/mm-ldm/fulltext/#page-10
+[p11]: /paper-notes/mm-ldm/fulltext/#page-11
+[p12]: /paper-notes/mm-ldm/fulltext/#page-12
+[p13]: /paper-notes/mm-ldm/fulltext/#page-13
+[p14]: /paper-notes/mm-ldm/fulltext/#page-14
+[p15]: /paper-notes/mm-ldm/fulltext/#page-15

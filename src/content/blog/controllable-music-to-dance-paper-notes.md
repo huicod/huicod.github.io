@@ -12,7 +12,7 @@ tags: ["Controllable Music-to-Dance", "IEEE TVCG 2026", "参考动作", "音乐�
 
 <nav class="reading-toc" aria-label="本文目录"><strong>阅读目录</strong><ol><li><a href="#reading-1">一句话总结</a></li><li><a href="#reading-2">研究背景与动机</a></li><li><a href="#reading-3">方法详解</a></li><li><a href="#reading-4">实验关键数据</a></li><li><a href="#reading-5">亮点与洞察</a></li><li><a href="#reading-6">局限与展望</a></li><li><a href="#reading-7">相关工作与启发</a></li><li><a href="#reading-8">来源</a></li></ol></nav>
 
-**读原文**　[IEEE 论文页][ieee] · [IEEE 原版 PDF 入口][pdf] · [公开摘要与书目信息][pubmed]
+**读原文**　[本站 HTML 阅读版（可翻译，16 页录用稿）](/paper-notes/controllable-music-to-dance/fulltext/) · [IEEE 原版 PDF 入口][pdf] · [IEEE 出版记录][ieee] · [公开摘要与书目信息][pubmed]
 
 <details class="paper-meta"><summary>论文信息与阅读范围 · IEEE TVCG 2026</summary>
 
