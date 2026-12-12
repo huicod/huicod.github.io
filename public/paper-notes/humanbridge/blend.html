@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HumanBridge · 两端参考的初始融合权重</title>
+<style>
+:root{color-scheme:light dark;--pre:#1b60ac;--net:#007c64;--suf:#7743a8;--line:#ccdae3;--paper:#f7fafc;--ink:#173654;--sub:#43627a}
+@media(prefers-color-scheme:dark){:root{--pre:#8ac9ff;--net:#55ddba;--suf:#cfa8ff;--paper:#152532;--line:#425667;--ink:#eef6ff;--sub:#bed2e2}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:850px;margin:auto;padding:14px 20px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+header,label,.readings,.range{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header strong{font-size:16px}
+select{background:var(--paper);border:1px solid var(--line);padding:4px;border-radius:6px;color:inherit;font:inherit}
+.readings{padding:9px 0 7px;text-align:center}
+.readings>div{flex:1}
+b{font-size:21px;display:block;line-height:1.25}
+.pre{color:var(--pre)}.net{color:var(--net)}.suf{color:var(--suf)}
+svg{display:block;height:112px;width:100%;overflow:visible}
+.plot{margin:3px 8px 0}
+path{stroke-width:2.6;stroke:currentColor;fill:none;vector-effect:non-scaling-stroke}
+line{stroke:var(--line);vector-effect:non-scaling-stroke}
+#indicator{stroke:var(--sub);stroke-dasharray:4 3;stroke-width:1.2}
+input{accent-color:var(--net);width:100%;display:block;margin:8px 0 0;cursor:pointer;height:28px}
+.range{color:var(--sub);font-size:13px}
+output{font-weight:650;color:var(--ink)}
+p{font-size:13px;color:var(--sub);margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line);text-align:center}
+@media(max-width:445px){main{padding:12px 9px}header strong{font-size:14px}.readings,label,p{font-size:12px}b{font-size:18px}}
+@media(max-width:315px){label span{display:none}.range{font-size:12px}main{padding:9px 6px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>两次融合后，谁占多少？</strong><label><span>过渡</span><select id="length" aria-label="过渡长度"><option value="30">30 帧</option><option value="45">45 帧</option></select></label></header>
+<div class="readings">
+<div class="pre">前段外推 a<b></b></div>
+<div class="net">网络预测<b></b></div>
+<div class="suf">后段外推<b></b></div>
+</div>
+<div class="plot">
+<svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="初始融合权重曲线。前段权重逐渐下降，后段逐渐上升，网络预测在中间占比最高。纵轴由下到上从零到百分之百。">
+<line x2="600" y1="0" y2="0"/><line x2="600" y1="50" y2="50" stroke-dasharray="3 4"/><line x2="600" y1="100" y2="100"/>
+<path class="pre"/><path class="net"/><path class="suf"/>
+<line y2="100" id="indicator"/>
+<g id="points"><ellipse rx="5" ry="4" fill="var(--pre)"/><ellipse rx="5" ry="4" fill="var(--net)"/><ellipse rx="5" ry="4" fill="var(--suf)"/></g>
+</svg>
+</div>
+<input id="frame" type="range" min="1" max="30" value="15" aria-label="当前过渡帧">
+<div class="range"><span>靠近前段</span><output id="position" for="frame length"></output><span>靠近后段</span></div>
+<p id="explain"></p>
+<noscript>请启用 JavaScript 查看按原文式 (2) 和式 (3) 计算的初始权重。</noscript>
+</main>
+<script>
+const frame=document.querySelector('#frame'), len=document.querySelector('#length');
+const curves=document.querySelectorAll('path'), dots=document.querySelectorAll('ellipse');
+const fields=document.querySelectorAll('b'), marker=document.querySelector('#indicator');
+const pct=v=>(v*100).toFixed(1)+'%';
+const sigmoid=x=>1/(1+Math.exp(-x));
+function weights(i,k){
+ const tau=i/(k+1),a=sigmoid(-8*(tau-.2)),b=sigmoid(8*(tau-.6));
+ return [a,(1-a)*(1-b),(1-a)*b,b];
+}
+function plot(){
+ const k=+len.value;
+ for(let n=0;n<3;n++){
+  const data=Array.from({length:k},(_,j)=>[600*j/(k-1),100*(1-weights(j+1,k)[n])]);
+  curves[n].setAttribute('d','M'+data.join(' L'));
+ }
+ update();
+}
+function update(){
+ const i=+frame.value,k=+len.value,w=weights(i,k),x=600*(i-1)/(k-1);
+ marker.setAttribute('x1',x);marker.setAttribute('x2',x);
+ dots.forEach((dot,n)=>{
+  dot.setAttribute('cx',x);dot.setAttribute('cy',100*(1-w[n]));
+  fields[n].textContent=pct(w[n]);
+ });
+ document.querySelector('#position').textContent='第 '+i+' / '+k+' 帧';
+ document.querySelector('#explain').textContent='初始后段权重 b 为 '+pct(w[3])+'，再融合前段后剩 '+pct(w[2])+'。';
+}
+len.addEventListener('change',()=>{
+ const ratio=(+frame.value-1)/(+frame.max-1);
+ frame.max=len.value;frame.value=1+Math.round(ratio*(+len.value-1));plot();
+});
+frame.addEventListener('input',update);
+plot();
+</script>
+</body>
+</html>

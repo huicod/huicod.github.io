@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1774" viewBox="0 0 1080 1774" role="img" aria-labelledby="title desc">
+  <title id="title">HumanBridge 的动作衔接、接触规划和全链训练</title>
+  <desc id="desc">先对齐前后两段动作，准备观测条件、双脚接触计划与两条外推参考。每个 DDIM 步都通过八层 DiT 注入计划，再先后向后段与前段参考融合。最终只使用生成的中间帧，原样回填两端。训练时冻结规划器，沿全采样链更新主干、适配器与融合权重网络。</desc>
+  <defs>
+    <marker id="arr-line" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A6478"/></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086858"/></marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#A25A18"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235D98"/></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#704DA2"/></marker>
+    <style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} path{stroke-linecap:round;stroke-linejoin:round}</style>
+  </defs>
+  <rect width="100%" height="100%" fill="white"/>
+  <g id="entry">
+  <text x="30" y="51" font-size="36" text-anchor="start" fill="#162F44" font-weight="700">HumanBridge 怎样让两段动作自然接上？</text>
+  <text x="31" y="89" font-size="18" text-anchor="start" fill="#486476" font-weight="400">据 Hong、Tang、Wonka 的图 2、3 与附录 A、B 重绘</text>
+  <path d="M598 82h39" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <text x="649" y="89" font-size="18" text-anchor="start" fill="#486476" font-weight="400">生成</text>
+  <path d="M713 82h39" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <text x="764" y="89" font-size="18" text-anchor="start" fill="#486476" font-weight="400">迭代</text>
+  <path d="M828 82h39" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <text x="880" y="89" font-size="18" text-anchor="start" fill="#486476" font-weight="400">训练监督</text>
+  <path d="M30 111H1050" fill="none" stroke="#CAD8E2" stroke-width="1.6"/>
+  <text x="30" y="151" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">01  输入两段动作，准备三类信息</text>
+  <text x="737" y="151" font-size="18" text-anchor="start" fill="#486476" font-weight="400">主实验示例   30 帧／秒，K = 30</text>
+  <text x="30" y="189" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">后段整体平移和转向，使它的起始地面位置与朝向对齐前段末帧。两段内部的动作保持不变。</text>
+  <rect class="panel" x="30" y="213" width="337" height="82" rx="10" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="198" y="246" font-size="22" text-anchor="middle" fill="#235D98" font-weight="700">前段  ·  30 帧</text>
+  <text x="198" y="277" font-size="18" text-anchor="middle" fill="#486476" font-weight="400">保留原片段</text>
+  <rect class="panel" x="370" y="213" width="337" height="82" rx="10" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="538" y="246" font-size="22" text-anchor="middle" fill="#086858" font-weight="700">过渡  ·  K 帧</text>
+  <text x="538" y="277" font-size="18" text-anchor="middle" fill="#486476" font-weight="400">仅生成中间一段</text>
+  <rect class="panel" x="710" y="213" width="337" height="82" rx="10" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="878" y="246" font-size="22" text-anchor="middle" fill="#704DA2" font-weight="700">后段  ·  30 帧</text>
+  <text x="878" y="277" font-size="18" text-anchor="middle" fill="#486476" font-weight="400">保留对齐后的片段</text>
+  <path d="M198 295v17" fill="none" stroke="#4A6478" stroke-width="2.4"/>
+  <path d="M878 295v17" fill="none" stroke="#4A6478" stroke-width="2.4"/>
+  <path d="M538 295v17H169v18" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M538 312H508v18" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M538 312H886v18" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="30" y="333" width="278" height="246" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="47" y="369" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">观测条件  c、m</text>
+  <text x="47" y="408" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">c  保留两段动作，</text>
+  <text x="47" y="441" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">中间填入线性插值。</text>
+  <text x="47" y="487" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">m  两端为 1，中间为 0。</text>
+  <text x="47" y="531" font-size="18" text-anchor="start" fill="#486476" font-weight="400">每步都能读取插值，</text>
+  <text x="47" y="560" font-size="18" text-anchor="start" fill="#486476" font-weight="400">最终过渡由模型生成。</text>
+  <rect class="panel" x="325" y="333" width="364" height="246" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="343" y="369" font-size="22" text-anchor="start" fill="#086858" font-weight="700">接触规划器  ·  已冻结</text>
+  <text x="343" y="407" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">前段末 10 帧与后段首 10 帧</text>
+  <text x="343" y="438" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">结合过渡长度，预测双脚触地状态</text>
+  <text x="343" y="470" font-size="18" text-anchor="start" fill="#486476" font-weight="400">4 层 Transformer，概率阈值 0.5</text>
+  <text x="343" y="500" font-size="18" text-anchor="start" fill="#086858" font-weight="400">左脚</text>
+  <rect x="396" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="419" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="442" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="465" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="488" y="485" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="511" y="485" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="534" y="485" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="557" y="485" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="580" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="603" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="626" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="649" y="485" width="20" height="17" rx="4" fill="#197E70"/>
+  <text x="343" y="527" font-size="18" text-anchor="start" fill="#086858" font-weight="400">右脚</text>
+  <rect x="396" y="512" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="419" y="512" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="442" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="465" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="488" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="511" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="534" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="557" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <rect x="580" y="512" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="603" y="512" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="626" y="512" width="20" height="17" rx="4" fill="#C9E8DF"/>
+  <rect x="649" y="512" width="20" height="17" rx="4" fill="#197E70"/>
+  <text x="343" y="559" font-size="18" text-anchor="start" fill="#486476" font-weight="400">K × 2 接触计划，深色表示触地（示意）</text>
+  <rect class="panel" x="706" y="333" width="344" height="246" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="724" y="369" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">两条边界参考</text>
+  <text x="724" y="406" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">根据根速度与关节角速度，</text>
+  <text x="724" y="436" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">速度逐帧乘以 0.9 再外推。</text>
+  <text x="724" y="477" font-size="18" text-anchor="start" fill="#235D98" font-weight="700">前段末帧</text>
+  <path d="M809 471h112" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="934" y="477" font-size="18" text-anchor="start" fill="#235D98" font-weight="400">向未来</text>
+  <text x="724" y="515" font-size="18" text-anchor="start" fill="#704DA2" font-weight="400">向过去</text>
+  <path d="M928 509H798" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <text x="943" y="515" font-size="18" text-anchor="start" fill="#704DA2" font-weight="700">后段首帧</text>
+  <text x="724" y="558" font-size="18" text-anchor="start" fill="#486476" font-weight="400">两条参考都来自输入片段。</text>
+  </g>
+  <g id="ddim-loop">
+  <path d="M169 579v43" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M508 579v43" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M878 579v43" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="30" y="625" width="659" height="327" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="50" y="665" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">02  每一步先预测整段干净动作</text>
+  <text x="51" y="701" font-size="18" text-anchor="start" fill="#486476" font-weight="400">初始为高斯噪声。之后用上一步的结果作为带噪输入。</text>
+  <text x="51" y="739" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">逐帧拼接带噪动作、观测条件与掩码，送入 8 层 DiT。</text>
+  <rect class="panel" x="49" y="763" width="619" height="139" rx="10" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="66" y="795" font-size="22" text-anchor="start" fill="#086858" font-weight="700">每层的接触适配器</text>
+  <text x="66" y="832" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">查询 Q 读取本帧特征、进度 τ 和左右脚趾的触地状态。</text>
+  <text x="66" y="862" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">键 K 读取各帧特征与进度，值 V 读取各帧特征。</text>
+  <text x="66" y="890" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">交叉注意力结果经门控，只有过渡帧接收这项残差。</text>
+  <text x="50" y="935" font-size="18" text-anchor="start" fill="#486476" font-weight="400">每帧 135 维 = 22 个关节 × 6 维局部旋转 + 3 维根位置</text>
+  <rect class="panel" x="706" y="625" width="344" height="327" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="724" y="665" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">两条可学习的权重曲线</text>
+  <text x="724" y="700" font-size="18" text-anchor="start" fill="#486476" font-weight="400">τ 表示过渡进度，t 表示扩散步。</text>
+  <text x="724" y="731" font-size="18" text-anchor="start" fill="#486476" font-weight="400">两者共同决定本次融合的强度。</text>
+  <path d="M738 762v89h285" fill="none" stroke="#AB9EBE" stroke-width="1.6"/>
+  <path d="M738.00 780.28 L740.84 781.25 L743.68 782.28 L746.52 783.36 L749.36 784.49 L752.20 785.68 L755.04 786.91 L757.88 788.20 L760.72 789.53 L763.56 790.92 L766.40 792.35 L769.24 793.83 L772.08 795.35 L774.92 796.90 L777.76 798.49 L780.60 800.11 L783.44 801.76 L786.28 803.42 L789.12 805.11 L791.96 806.80 L794.80 808.50 L797.64 810.20 L800.48 811.89 L803.32 813.58 L806.16 815.24 L809.00 816.89 L811.84 818.51 L814.68 820.10 L817.52 821.65 L820.36 823.17 L823.20 824.65 L826.04 826.08 L828.88 827.47 L831.72 828.80 L834.56 830.09 L837.40 831.32 L840.24 832.51 L843.08 833.64 L845.92 834.72 L848.76 835.75 L851.60 836.72 L854.44 837.65 L857.28 838.52 L860.12 839.35 L862.96 840.13 L865.80 840.87 L868.64 841.56 L871.48 842.21 L874.32 842.82 L877.16 843.39 L880.00 843.93 L882.84 844.43 L885.68 844.90 L888.52 845.34 L891.36 845.75 L894.20 846.13 L897.04 846.48 L899.88 846.81 L902.72 847.12 L905.56 847.41 L908.40 847.67 L911.24 847.92 L914.08 848.15 L916.92 848.36 L919.76 848.56 L922.60 848.74 L925.44 848.91 L928.28 849.07 L931.12 849.21 L933.96 849.35 L936.80 849.47 L939.64 849.59 L942.48 849.69 L945.32 849.79 L948.16 849.88 L951.00 849.97 L953.84 850.05 L956.68 850.12 L959.52 850.19 L962.36 850.25 L965.20 850.31 L968.04 850.36 L970.88 850.41 L973.72 850.45 L976.56 850.50 L979.40 850.53 L982.24 850.57 L985.08 850.60 L987.92 850.63 L990.76 850.66 L993.60 850.69 L996.44 850.71 L999.28 850.73 L1002.12 850.75 L1004.96 850.77 L1007.80 850.79 L1010.64 850.81 L1013.48 850.82 L1016.32 850.83 L1019.16 850.85 L1022.00 850.86" fill="none" stroke="#235D98" stroke-width="3.7"/>
+  <path d="M738.00 850.31 L740.84 850.25 L743.68 850.19 L746.52 850.12 L749.36 850.05 L752.20 849.97 L755.04 849.88 L757.88 849.79 L760.72 849.69 L763.56 849.59 L766.40 849.47 L769.24 849.35 L772.08 849.21 L774.92 849.07 L777.76 848.91 L780.60 848.74 L783.44 848.56 L786.28 848.36 L789.12 848.15 L791.96 847.92 L794.80 847.67 L797.64 847.41 L800.48 847.12 L803.32 846.81 L806.16 846.48 L809.00 846.13 L811.84 845.75 L814.68 845.34 L817.52 844.90 L820.36 844.43 L823.20 843.93 L826.04 843.39 L828.88 842.82 L831.72 842.21 L834.56 841.56 L837.40 840.87 L840.24 840.13 L843.08 839.35 L845.92 838.52 L848.76 837.65 L851.60 836.72 L854.44 835.75 L857.28 834.72 L860.12 833.64 L862.96 832.51 L865.80 831.32 L868.64 830.09 L871.48 828.80 L874.32 827.47 L877.16 826.08 L880.00 824.65 L882.84 823.17 L885.68 821.65 L888.52 820.10 L891.36 818.51 L894.20 816.89 L897.04 815.24 L899.88 813.58 L902.72 811.89 L905.56 810.20 L908.40 808.50 L911.24 806.80 L914.08 805.11 L916.92 803.42 L919.76 801.76 L922.60 800.11 L925.44 798.49 L928.28 796.90 L931.12 795.35 L933.96 793.83 L936.80 792.35 L939.64 790.92 L942.48 789.53 L945.32 788.20 L948.16 786.91 L951.00 785.68 L953.84 784.49 L956.68 783.36 L959.52 782.28 L962.36 781.25 L965.20 780.28 L968.04 779.35 L970.88 778.48 L973.72 777.65 L976.56 776.87 L979.40 776.13 L982.24 775.44 L985.08 774.79 L987.92 774.18 L990.76 773.61 L993.60 773.07 L996.44 772.57 L999.28 772.10 L1002.12 771.66 L1004.96 771.25 L1007.80 770.87 L1010.64 770.52 L1013.48 770.19 L1016.32 769.88 L1019.16 769.59 L1022.00 769.33" fill="none" stroke="#704DA2" stroke-width="3.7"/>
+  <text x="783" y="783" font-size="18" text-anchor="start" fill="#235D98" font-weight="700">前段</text>
+  <text x="910" y="783" font-size="18" text-anchor="start" fill="#704DA2" font-weight="700">后段</text>
+  <text x="727" y="879" font-size="18" text-anchor="start" fill="#486476" font-weight="400">τ = 0</text>
+  <text x="979" y="879" font-size="18" text-anchor="start" fill="#486476" font-weight="400">τ = 1</text>
+  <text x="724" y="907" font-size="18" text-anchor="start" fill="#486476" font-weight="400">图示为初始曲线。训练时，</text>
+  <text x="724" y="933" font-size="18" text-anchor="start" fill="#486476" font-weight="400">两个 MLP 学习如何修正权重。</text>
+  <path d="M359 952v35" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M878 952v35" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="30" y="990" width="1020" height="125" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="51" y="1027" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">按顺序融合每个过渡帧的预测  ·  式 (2)</text>
+  <text x="51" y="1069" font-size="21" text-anchor="start" fill="#704DA2" font-weight="700">先向后段参考靠近</text>
+  <text x="247" y="1069" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">y = (1 − b) x + b R后</text>
+  <path d="M456 1062H513" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <text x="537" y="1069" font-size="21" text-anchor="start" fill="#235D98" font-weight="700">再向前段参考靠近</text>
+  <text x="736" y="1069" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">z = (1 − a) y + a R前</text>
+  <text x="51" y="1100" font-size="18" text-anchor="start" fill="#486476" font-weight="400">x 是本步干净预测，a 和 b 分别是前、后段权重。靠近两端时参考更强，中间主要由 DiT 决定。</text>
+  <path d="M572 1115v31" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="132" y="1149" width="880" height="81" rx="12" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="154" y="1182" font-size="22" text-anchor="start" fill="#086858" font-weight="700">DDIM 更新  ·  用融合结果 z 算出下一次去噪的输入</text>
+  <text x="154" y="1212" font-size="18" text-anchor="start" fill="#486476" font-weight="400">采样共 20 步。每一步都复用同一份接触计划与边界参考，并重新计算融合权重。</text>
+  <path d="M132 1190H13V697H28" fill="none" stroke="#086858" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+  <path d="M572 1230v33" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="29" y="1266" width="1020" height="85" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="49" y="1300" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">最终输出</text>
+  <text x="291" y="1300" font-size="22" text-anchor="middle" fill="#235D98" font-weight="700">原前段</text>
+  <text x="395" y="1300" font-size="22" text-anchor="middle" fill="#486476" font-weight="700">＋</text>
+  <text x="555" y="1300" font-size="22" text-anchor="middle" fill="#086858" font-weight="700">生成的 K 帧</text>
+  <text x="710" y="1300" font-size="22" text-anchor="middle" fill="#486476" font-weight="700">＋</text>
+  <text x="878" y="1300" font-size="22" text-anchor="middle" fill="#704DA2" font-weight="700">对齐后的原后段</text>
+  <text x="49" y="1334" font-size="18" text-anchor="start" fill="#486476" font-weight="400">采样结束后，用给定片段逐帧回填两端。原片段精确保留，接缝速度与落脚质量靠学习改善。</text>
+  </g>
+  <g id="supervision">
+  <path d="M967 1351v38" fill="none" stroke="#A25A18" stroke-width="2.5" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <text x="30" y="1406" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">03  训练时，怎样在没有标准过渡的情况下学习？</text>
+  <text x="909" y="1414" font-size="18" text-anchor="start" fill="#A25A18" font-weight="700">评估最终过渡</text>
+  <rect class="panel" x="30" y="1437" width="1020" height="307" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="50" y="1475" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">连续动作预训练</text>
+  <text x="257" y="1475" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">DiT 主干先学补帧，后加入脚部接触损失。</text>
+  <text x="257" y="1508" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">规划器单独学习由脚趾高度与速度推算的触地标签，训练后冻结。</text>
+  <path d="M50 1530H1029" fill="none" stroke="#E8CCAA" stroke-width="1.4"/>
+  <text x="50" y="1567" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">跨片段联合微调</text>
+  <text x="257" y="1567" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">独立抽取两段动作，随机选 K（5 至 45 帧）。沿全部 20 步反向传播，</text>
+  <text x="257" y="1600" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">共同更新 DiT 主干、每层接触适配器和两条融合曲线。</text>
+  <path d="M50 1622H1029" fill="none" stroke="#E8CCAA" stroke-width="1.4"/>
+  <text x="50" y="1658" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">最终输出监督</text>
+  <text x="257" y="1658" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">检查末端与后段参考的偏差、接缝加速度、平滑度、滑脚、触地计划、</text>
+  <text x="257" y="1691" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">穿地与髋高。另给生成动作加噪，再由冻结的预训练主干副本去噪，</text>
+  <text x="257" y="1724" font-size="18" text-anchor="start" fill="#486476" font-weight="400">以还原动作与原生成动作的差异衡量自然性。推理时无需此副本。</text>
+  </g>
+</svg>

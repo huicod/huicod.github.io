@@ -1688,6 +1688,19 @@
       "streaming"
     ]
   },
+  "humanbridge-paper-notes": {
+    "topics": [
+      "editing",
+      "generation"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "time",
+      "space"
+    ]
+  },
   "humanmac-paper-notes": {
     "topics": [
       "generation",
