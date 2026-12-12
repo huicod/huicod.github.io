@@ -1,239 +1,241 @@
 ---
 title: "[SIGGRAPHAsia2026] Kinematic Frequency Motion：用运动频段分开粗风格与细节"
-description: "项目与代码解读，未取得论文全文。核查MEMD自适应频段、粗细风格条件、潜在扩散训练与编辑接口，区分公开配置、作者演示、定量证据缺口与脚部后处理。"
+description: "解读 Learning Kinematic Frequency-Aware Disentanglement for Motion Style Transfer and Editing。用四向行走和舞蹈解释 MEMD、双风格 DiT 与两个引导强度，核对 FineMotion 数据、三张实验表和消融，分析细节、滑脚与路径保持的取舍。"
 pubDate: "2026-11-16T10:03:00+08:00"
-updatedDate: "2026-11-16"
+updatedDate: "2026-12-12"
 badge: "Paper"
-tags: ["Motion-Style-Transfer", "Motion-Editing", "Frequency", "Diffusion", "Paper-Notes"]
+tags: ["Kinematic Frequency Motion", "FineMotion", "MEMD", "Hilbert-Huang Transform", "Dual-Style DiT", "动作风格迁移", "SIGGRAPH Asia 2026", "Motion-Style-Transfer", "Motion-Editing", "Frequency", "Diffusion", "Paper-Notes"]
 ---
 
 <link rel="stylesheet" href="/paper-notes/paper-reading.css?v=20261026-batch" />
 <div class="paper-reading" lang="zh-CN">
 <nav class="reading-toc" aria-label="本文目录"><strong>阅读目录</strong><ol><li><a href="#reading-1">一句话总结</a></li><li><a href="#reading-2">研究背景与动机</a></li><li><a href="#reading-3">方法详解</a></li><li><a href="#reading-4">实验关键数据</a></li><li><a href="#reading-5">亮点与洞察</a></li><li><a href="#reading-6">局限与展望</a></li><li><a href="#reading-7">相关工作与启发</a></li><li><a href="#reading-8">来源</a></li></ol></nav>
 
-**项目与代码解读，未取得论文全文。** 截至2026-11-16，作者项目的Paper入口尚未开放。本文依据官方会议条目、项目架构图、公开实现与演示说明展开，保留固定解读模板；实验部分列出可核查材料和配置，不补造论文的主表或消融结果。
+**2026-12-12 全文更新。** 已按 SIGGRAPH Asia 2026 正式论文重写。建议先看[图 10 的四向行走][fig10]，再看[图 6 的双参数实验][fig6]。前者展示能迁移什么，后者解释哪些细节可以单独调节。
 
-[作者项目与视频][project] · [正式会议记录][venue] · [官方代码][code] · [在线演示入口][demo] · [模型权重][weights] · [FineMotion-Style数据][data]。
+[HTML 阅读版][html] · [原文 PDF][pdf] · [ACM 出版页][doi] · [作者项目与视频][project] · [代码][code] · [预训练权重][weights] · [FineMotion 数据][data]
 
-<details class="paper-meta"><summary>论文信息与阅读范围 · SIGGRAPH Asia 2026 · 项目与代码解读</summary>
+<details class="paper-meta"><summary>论文信息与阅读范围 · SIGGRAPH Asia 2026</summary>
 
-论文：*Learning Kinematic Frequency-Aware Disentanglement for Motion Style Transfer and Editing*。作者：**Ran Dong、Haoran Xie、Xi Yang**，分别来自Chukyo University、JAIST、吉林大学。SIGGRAPH Asia 2026官方日程已将其列入**Technical Papers / Motion Synthesis & Style**，报告时间为2026-12-03；作者BibTeX标为Conference Papers、to appear。本次未核得正式DOI与论文页码。[会议记录][venue]、[项目][project]
+*Learning Kinematic Frequency-Aware Disentanglement for Motion Style Transfer and Editing*，**Ran Dong、Haoran Xie、Xi Yang**，分别来自中京大学、北陆先端科学技术大学院大学和吉林大学。收录于 *Proceedings of the SIGGRAPH Asia 2026 Conference Papers*，共 11 页，DOI [10.1145/3829340.3842231][doi]。本文沿用作者项目短名 Kinematic Frequency Motion。[会议记录][venue]
 
-研究方向：动作风格迁移、动作编辑、运动频率表示、潜在扩散。本文使用项目短名 **Kinematic Frequency Motion** 方便阅读。源码固定在2026-11-13提交的[827f3dba][version]，检查输入、条件分支、训练目标、采样和后处理；**没有下载约2.4GB权重、运行推理或复现指标**。作者演示是公开结果，本文架构图是源码教学重绘。原文未取得，不能确认当前发布实现与投稿版本的每一处对应关系。
+这次按正式论文核对了图 1–10、式 (1)–(9) 和表 1–3，并对照了[公开代码 827f3dba][version]、输入样例与[固定数据划分][protocol]。下文实验数值来自论文，代码分析只说明该版本的实现。未重新训练或运行模型。ACM 单列的[补充材料][supp]尚未取得可核对的正文，扩展实验只引用主文明确给出的结果。
 
 </details>
 
 <span id="reading-1" class="reading-anchor"></span>
+
 ## 一句话总结
 
-这项工作让一段已有动作提供“做什么”，让参考动作提供“怎样动”，通过学习**高、中、低三个自适应运动频段**，分别组织整体风格、细微运动变化和轨迹条件，再用潜在扩散生成连续动作。[项目][project]、[条件与生成代码][dual]
-
-它最值得研究的是风格控制如何接入生成器：高频不是可读动作词，低频也不天然等于纯内容；这里的分离来自条件结构和训练目标，而非一种有严格语义保证的信号分解。
+让一个按指定路线行走的人，走出舞者的重拍和摆臂。作者在 MCM-LDM 上加了一条**可以单独调强弱的中高频风格分支**，让生成器在学习整体体态之外，也学习参考动作里短促的发力、起伏和回弹。[图 1][p1] · [图 2][fig2]
 
 <span id="reading-2" class="reading-anchor"></span>
+
 ## 研究背景与动机
 
-**领域现状：** 动作风格迁移希望保留源动作的基本过程，再把另一段动作的姿态习惯、节奏或表现方式迁移过来。公开视频中的应用包括人物风格迁移、运动细节夸张和舞蹈编辑。[项目][project]
-
-**现有痛点：** 让走路人物变得更弓背或更活泼，比较容易从整体姿态上看见变化；短促顿挫、局部震颤、落脚前后的细小变化却可能被抹平。反过来，过强的风格条件又可能把原本的行走过程改坏。
-
-**核心矛盾：** “风格”并不只存在于一个时间尺度：慢变化的体态与快变化的细节可以同时存在。把它们压进同一个控制量，难以分别调节；但单纯将高频当风格、低频当内容，也会错过跳跃、急转等动作本身必需的快速变化。
-
-**本文目标：** 作者希望在保持内容结构的同时，提高细风格的迁移和控制能力，并用FineMotion-Style组织相关数据与评价。官方摘要声称取得改善，但改善幅度和比较协议尚无原表可核。[会议摘要][venue]
-
-**切入角度：** 从运动随时间变化的尺度入手，用多变量经验模态分解提供可追踪的频率监督，再训练一个可学习提取器。这样推理时不必重复整套离线分解，同时能为不同条件分支提供不同频率的运动信息。[频段构建][bands]、[提取器配置][extractor-config]
-
-**核心 idea：** 内容动作提供潜在表示与根运动，风格参考提供完整风格嵌入和三频段信息。较低频摘要补充粗风格，高中频进入细风格及轨迹细节支路；生成器在这些条件共同作用下去噪，并解码为新的关节动作。[发布架构图][author-figure]、[实现][dual]
+- **领域现状**　已有方法可以把动作内容、风格和运动轨迹分别编码。给定一段走路和一段舞蹈，可以要求角色沿原路线走，同时借用舞者的姿态。
+- **现有痛点**　两个人都做出拳动作，一个平稳伸手，另一个在出拳前收肩蓄力，手臂突然加速，身体随即回收。全局风格向量容易抓住架势，却可能把那一瞬间的差异抹平。[原文图 4][fig4]
+- **核心矛盾**　想让出拳更有力，需要手、躯干和支撑脚一起变。若只调高手臂幅度，身体配合容易丢失。若放大整段风格，原有步法和路线也可能跟着改变。
+- **本文目标**　保留源动作的基本任务与路线，让使用者能够在选好整体风格之后，继续调节局部节奏、瞬时变化和伴随动作。
+- **切入角度**　同一个关节上也有不同时间尺度的运动。例如手腕随身体缓慢前移，又随手臂摆动，还会在落点附近快速回弹。按时间尺度拆分，可以保留这些变化在全身各关节上的对应关系。
+- **核心 idea**　先从真实动作中自适应地分出快慢变化，教网络直接预测这些分量。再让低频帮助确定整体风格，中高频补进细节，根部的中高频起伏单独参与轨迹控制。[引言与相关工作][p2] · [运动表示][p3]
 
 <span id="reading-3" class="reading-anchor"></span>
+
 ## 方法详解
 
 ### 整体框架
 
-完整链条分三部分：**离线构造频率监督 → 学习并冻结前端 → 条件潜在扩散生成**。模型输入是已有的内容、粗风格、细风格动作；粗细参考可以相同，也可以分开提供。输出是连续动作及22关节位置，公开演示接口没有把文字或音乐作为直接生成条件。[演示入口实现][demo-code]、[模型forward][dual]
+从原文图 10 的例子出发。**内容动作**给出一条向四个方向行走的路线，**参考动作**给出一段舞蹈。目标是让人继续按原来的方向走，同时把舞者的重拍、手脚配合和身体起伏带过来。模型接收骨架动作，输出一段重新生成的全身动作。论文里的文本实验先用 StableMoFusion 把文字变成内容动作，再走同一套迁移流程。[§3.2][p4] · [§5.1][p6] · [§6.3][p10]
 
-<figure class="reading-figure"><a href="/paper-notes/kinematic-frequency-motion/architecture.svg" target="_blank" rel="noopener"><img src="/paper-notes/kinematic-frequency-motion/architecture.svg" alt="项目与代码教学架构：离线MEMD对齐训练频率提取器，内容潜在表示与根运动、粗细风格和接触条件进入Dual-Style DiT，DDIM迭代后VAE解码；原始输出与可选软接触清理分开，训练为同片段条件去噪" loading="lazy" /></a><figcaption>依据作者公开架构图与固定源码827f3dba教学重绘，非论文原图；尚未取得全文。实线表示数据流，虚线表示训练关系。点击查看大图；可与<a href="https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/asset/model-all.jpg" target="_blank" rel="noopener">作者原图</a>对照。</figcaption></figure>
+<figure class="reading-figure"><a href="/paper-notes/kinematic-frequency-motion/architecture.svg" target="_blank" rel="noopener"><img src="/paper-notes/kinematic-frequency-motion/architecture.svg" width="1080" height="1490" alt="顶部用多变量经验模态分解训练频段提取器，中部把两段动作分成五个条件送入双风格扩散模型，底部从解码结果监督动作频率" /></a><figcaption>依据 Dong、Xie、Yang 的<a href="/paper-notes/kinematic-frequency-motion/fulltext/#figure-2">原文图 2</a>与式 (1)–(9) 重绘。实线为数据流，虚线为训练监督。波形仅示意不同的变化速度。点击可放大。</figcaption></figure>
 
-先看上方频段监督如何建立，再沿中部从内容与风格两路读到生成输出，最后看底部训练。**离线MEMD不是每次推理的必经步骤；脚部清理也不属于扩散去噪主干。** 图内冻结提取器与可训练条件编码器是不同模块，后者仍需学习如何使用频率信息。
+读图时先看中间的五条线。内容侧负责“做什么、往哪走”，风格侧负责“整体姿态、细节、根部起伏”。再看上下两端，**同一个频段提取器用两次**。第一次读参考动作，给生成器提供条件。第二次在训练时读生成结果，检查这些细节有没有真的出现在动作里。
 
 ### 关键设计
 
-1. **先定义数据集共享的频率位置，再讨论高、中、低频。**
+1. **怎样从一段动作里分出快慢变化？**
 
-   离线把SMPL动作变成69维时间信号：根旋转3维、21个身体关节轴角63维、根平移3维，在20Hz下进行多变量经验模态分解（MEMD）。其输出是若干模态对齐的IMF；不同动作得到的模态数量不同，不能直接规定“第一个IMF永远对应同一种风格”。[信号构建][pose69]、[对齐算法][bands]
+   作者使用 Hilbert–Huang 变换（HHT）。先用多变量经验模态分解（MEMD）共同处理各关节的运动，使同一层振荡分量在不同通道之间对齐。得到的每一层叫作本征模态函数（IMF）。式 (1) 把原信号写成**所有 IMF 之和加上剩余趋势**。再对每一层做 Hilbert 变换，解析信号的模长给出瞬时振幅，相位随时间的变化率除以 2π 得到瞬时频率。[式 (1)][eq1] · [式 (2)][eq2]
 
-   当前算法移除最后的残差模态，保留幅值加权频率至少0.5Hz的候选；每段取幅值最大的三个模态并按频率排序，再在数据集上对各排序位置求平均，得到三个目标频率。随后让每段动作的有效模态与这些目标做最近频率匹配，且不能重复使用同一个模态；不足三个合格模态的片段被排除。[对齐代码][bands]
+   例如，摆臂过程中突然加速再放慢，整段的平均频率很难说明加速发生在哪。瞬时频率可以随时间变化，振幅还告诉模型这段振荡有多强。这里的优势在于分量随动作本身变化，代价是每段动作分出的层数、各层的典型频率也会变化。
 
-   因此这里的“三频段”更准确地说是**三个数据自适应的模态位置**，不是三个固定FFT区间。0.5Hz只是候选过滤门槛，不是粗细风格的统一分界。README记录发布标签用了160个MEMD投影方向；69维分解要求输入至少70帧，这与下游训练时截取40–196帧窗口是不同步骤。[准备说明][readme]
+2. **不同动作分出的第一个 IMF 未必可比，怎样把它们对齐？**
 
-2. **学习提取器替代重复分解，但保留根、身体、平移分组。**
+   发布实现将 20 Hz 的 SMPL 动作写成 69 维信号，包括根旋转 3 维、21 个身体关节的轴角 63 维和根平移 3 维。丢弃剩余趋势后，保留幅值加权频率至少 0.5 Hz 的候选。每段取振幅最大的三个候选，按频率高低排序，再在数据集上分别求三个位置的平均频率。最后回到每段动作，为三个目标频率各选一个最接近、互不重复的模态。有效候选不足三个的片段不参与这套监督。[信号转换][pose69] · [对齐代码][bands]
 
-   可学习IMF提取器接收HumanML263动作，输出三组69维时间信号。共享时间卷积编码器之后，每个频段有适配器，再分根旋转、身体、根平移解码支路。当前发布配置还包含身体63维分支的残差细化器。[提取器][extractor]、[配置][extractor-config]
+   因此 **0.5 Hz 只用于初筛**。高、中、低由数据集估计，选出的三个分量也只代表原信号的一部分。每一层都包含根旋转、身体和根平移。低频里常见骨盆和姿态缓慢变化，中频里常见肘膝的节奏，高频里常见腕踝的快速变化，同一个手腕可以同时出现在三层中。[§3.1][p3]
 
-   这种结构提供的是连续运动信号，没有生成“挥手”“冲击”等离散语义词。它学的是离线MEMD伪目标；提取误差会传入后续模型，因此不能把网络预测的IMF当作每个输入的精确数学分解。
+3. **为什么再训练一个提取器？**
 
-3. **内容与根运动分路，给风格变化留下空间。**
+   迭代分解耗时，扩散训练还需要反复检查生成动作。作者预先用 MEMD 制作目标，再训练一个共享时序编码器，接三个频段适配器，每个适配器都分组解码根旋转、身体和根平移。按时间在前的写法，输入为 HumanML3D 的 `[T, 263]`，输出为三组 `[T, 69]`。输入和目标来自同一段动作的两种表示。[图 2b][fig2] · [式 (8)][eq8] · [实现][extractor]
 
-   内容条件不是简单保留原数组：代码将标准化动作的前三个根运动通道置零，经冻结VAE编码；原前三通道另交根运动编码器。后续对内容latent做Instance Normalization，加入时间步信息并编码成内容token，再与带噪latent拼接送入DiT。[内容路径][base]、[去噪器][denoiser]
+   仅让曲线数值接近可能漏掉峰值。式 (9) 同时检查波形、时间均值与极值密度、上下包络的中心是否接近零，以及瞬时振幅和频率。训练完成后冻结提取器，后续直接预测频段。具体的风格编码器仍会学习怎样使用它们。[式 (9)][eq9] · [提取器配置][extractor-config]
 
-   这样可以让主干分别接收身体过程和根运动条件，减少一条表示同时承担所有信息的负担。但“前三通道置零”发生在标准化特征里，不能逐字解释成把世界坐标轨迹锁在零点；内容token也没有证明已经完全去除源风格。最终整个动作重新生成，没有逐帧拷回源关节的硬保持步骤。
+4. **两段动作变成哪五个条件？**
 
-4. **粗风格是完整动作嵌入加低频摘要，不是低频直接进入MotionCLIP。**
+   论文保留了 MCM-LDM 的内容与根运动路径，将原有单一风格条件展开为三路。下表把[式 (3)][eq3]和[条件构造代码][dual]对在一起。
 
-   README有一句话容易造成混淆：它把低频摘要与MotionCLIP连成了一条路径。实际代码先对粗风格参考做反标准化、清除前三个根运动通道，再用冻结MotionCLIP编码完整参考动作；另一路从同一参考提取低频IMF，将其编码和投影后相加。作者公开图也画出了这两条支路。[MotionCLIP输入][base]、[低频融合][dual]、[作者图][author-figure]
+   | 条件 | 从哪里来 | 如何影响生成 |
+   | --- | --- | --- |
+   | 内容 c<sub>cont</sub> | 内容动作标准化后，将根转速与水平速度三个通道置零，再经冻结的动作 VAE 编码 | 作为内容 token 与带噪动作拼接，提供行走、转身等动作过程 |
+   | 根运动 r<sub>traj</sub> | 单独编码内容动作的前三个通道 | 各层都收到行进方向与速度提示 |
+   | 粗风格 s<sub>coarse</sub> | 参考动作去掉三个根运动通道后送进 MotionCLIP，另将低频摘要投影后加上去 | 在全部层调节整体姿态、运动强弱与缓慢起伏 |
+   | 细风格 s<sub>fine</sub> | 编码参考动作的高、中频分量 | 只在后几层调节短促发力、摆动和回弹 |
+   | 轨迹风格 s<sub>traj</sub> | 单独取高、中频中表示根平移的最后三维 | 经投影后汇入根运动条件，让走路过程带有舞者的重心起伏 |
 
-   <div class="equation">粗风格条件 = MotionCLIP(处理后的参考动作) + 投影(低频IMF嵌入)</div>
+   有两处容易看反。第一，**MotionCLIP 看到的是保留各频段的参考动作**，低频沿旁路相加。第二，内容前三维描述根运动速度，参考 IMF 的最后三维来自根平移，两侧的表示不同。冻结的接触预测器还会从内容动作估计接触时序，给轨迹分支一个软提示。它没有把支撑脚固定在世界坐标里。[内容与 MotionCLIP 输入][base] · [轨迹与接触实现][dual]
 
-   这是源码流程的教学简写，不是论文编号公式。**粗风格分支仍然看到了完整动作信息**，所以“粗风格只含低频、绝不含细节”不是当前实现能支持的结论。
+5. **细节在哪一步进入 DiT？**
 
-5. **高中频先压成条件嵌入，再调制去噪器后段。**
+   公开配置用 7 个 256 维向量表示动作潜变量。内容潜变量经实例归一化、加入扩散步信息和 Transformer 编码，压成 6 个向量，再与 7 个带噪向量拼成 13 个 token。粗风格通过自适应层归一化调制注意力分支，轨迹和接触条件调制前馈分支。9 层网络里，细风格从索引 6 开始注入，也就是**每次去噪调用中的最后 3 层**。50 步采样时，这个层次安排会重复 50 次。[去噪器][denoiser] · [采样配置][scheduler]
 
-   细风格分支保留高、中频IMF，经过时间卷积与有效帧平均池化，形成512维条件嵌入；低频以相同类型的编码路径形成摘要。高中频的根平移部分，即69维中的66:69切片，还单独编码为轨迹细节条件。[频率条件编码][frequency]、[频段选择][dual]
+   中高频信号最初有逐帧数值，经过时序卷积和有效帧平均池化后，细风格条件变成一个 512 维摘要。生成器可以借用参考动作的发力方式，但外部没有一条逐帧指令规定“第 32 帧必须出拳”。这一点决定了它适合改动作质感，难以直接满足指定帧落点。[频率编码器][frequency]
 
-   默认DiT共有九层：粗风格参与注意力支路的平移、缩放和门控调制；细风格从索引6开始，即最后三层参与调制；内容根运动、参考平移IMF及内容接触条件则汇合后调制MLP支路。代码是对latent的条件生成，**没有把一条高频曲线直接加到最终关节上**。[DiT实现][denoiser]
+6. **全局强度 γ 和细节强度 γ<sub>f</sub> 为什么会互相影响？**
 
-   平均池化也意味着细风格不是一条逐帧照搬的编辑时间线。参考里的某次顿挫是否落到目标的指定时刻，仍需要额外的事件对齐或输出测量，不能仅凭“时间频率信息”就认为已保证。
+   <div class="equation">s′<sub>fine</sub> = γ<sub>f</sub> · s<sub>fine</sub>　　ε̂ = ε<sub>基准</sub> + γ · (ε<sub>带条件</sub>(s′<sub>fine</sub>) − ε<sub>基准</sub>)</div>
 
-6. **两个编辑旋钮作用不同，不能把界面名称当成严格解耦。**
+   按[式 (5)][eq5]，细节系数先乘在中高频嵌入上，全局系数再放大两次噪声预测的差。公开实现的基准分支保留内容，关闭相应的风格条件。假如固定当前带噪动作和时间步，只改变细节系数，两次输出的差还要乘一次 γ。图 6 中，当 γ 很小时，横向调细节的效果就很弱。[条件处理][dual] · [采样循环][sampling]
 
-   演示把全局尺度称为global或coarse scale，默认示例为2.5；它实际进入最终的classifier-free guidance：以保留内容条件的基准预测为起点，放大带风格条件与基准预测之间的差。细尺度则直接乘在高中频条件嵌入上，默认演示为1.5。它们不是两个对称、互不影响的CFG分支。[演示脚本][demo-code]、[条件缩放][dual]、[采样循环][sampling]
-
-   <div class="equation">ε̂ = ε基准 + s全局 · (ε带条件(α细节 · e细节, …) − ε基准)</div>
-
-   此式仅说明代码中的两种作用位置。调大α会改变模型收到的细风格条件，调大s则放大总体条件差；两个量会共同影响结果。作者展示细尺度10的舞蹈强调，但它没有物理单位，不等于关节幅度或频率严格变为10倍。
-
-7. **接触条件、生成结果和可视化清理是三个层次。**
-
-   当前配置从内容动作预测接触时序，通过可训练编码器加入轨迹条件；`phase_timing_enabled`为false，不能把仓库里的可选phase分支当成发布模型已经采用的核心机制。[配置][config]、[接触条件实现][dual]
-
-   生成之后另有默认开启的foot-contact cleanup：从原始输出的脚部高度与速度判断接触，优化全部22关节坐标，以脚点、骨长、根位置和运动平滑等加权损失改善显示。代码使用800步Adam软优化，不是精确接触约束或物理模拟。[后处理][foot]
-
-   作者将扩散原始输出存为`joints_raw`，清理结果存为`joints`，并说明论文数字使用前者。本文只能确认公开代码和作者声明的这一区分，尚不能核对论文每张表的具体评测路径。[README][readme]、[保存流程][demo-code]
+   反过来，设 γ<sub>f</sub> = 0 也不等于滤掉了全部快速运动。MotionCLIP 的全局表示、独立的根平移频率分支仍在，原内容也可能带有快速变化。把细节系数调到 3，更不能解释成手腕速度或步频会变为三倍。
 
 ### 一个完整例子
 
-作者仓库展示“**转弯行走＋舞蹈踢腿风格**”。下面沿这一设置追踪数据流，**本次没有运行模型，具体观感请看[官方示例][walk-demo]**：
+<figure class="reading-figure"><a href="/paper-notes/kinematic-frequency-motion/fulltext/#figure-10"><img loading="lazy" src="/paper-notes/kinematic-frequency-motion/fulltext/assets/figure-10.png" alt="参考舞蹈、四向行走、MCM-LDM 与本文结果的动作及路径对照" /></a><figcaption>原文图 10。先看内容行转向的位置，再比较下方两组动作在同一方向上如何抬脚、摆臂和转移重心。彩色轨迹便于对照方向与动作幅度。Dong、Xie、Yang，2026，CC BY 4.0。</figcaption></figure>
 
-1. 内容是转弯行走片段，风格是舞蹈踢腿片段，均转换为20Hz、未标准化的`[T,263]`特征；模型内部再按训练统计量标准化。
-2. 内容提供VAE latent、独立根运动条件及预测接触时序。输出长度采用内容片段长度，而不是照搬参考的时长。[forward][dual]
-3. 参考动作经MotionCLIP提供整体嵌入，低频IMF补充粗风格；高中频提供细风格嵌入，其平移部分另补充轨迹条件。
-4. 使用全局2.5、细节10的公开展示设置，从随机latent进行50步DDIM去噪；模型尝试让行走带上参考的细节表现。这里没有“第几秒必须踢腿”的事件指令。
-5. VAE解码为动作特征和22关节位置，首先保存原始结果；可选软接触清理随后产生展示版本。仓库中的棍棒人和网格示例使用了清理结果，不能据视频直接推算raw输出的脚滑指标。
+沿用四向行走的直觉，再看仓库里可以直接检查的近似例子 [turn_footwork][example]。两个文件均为 `[196, 263]`，20 Hz 下各为 9.8 秒。这里按发布代码追踪形状，不假设文件正是图 10 所用片段。
 
-公开代码还支持分别输入粗、细参考。例如用一段人物动作提供整体姿态、另一段提供局部节奏，是该接口允许的教学使用方式；其所有组合的效果并没有在本次得到验证。
+1. 转弯行走提供内容序列、根运动和接触提示。即使换成更长的风格参考，输出仍按内容片段的帧数生成。
+2. 舞步参考给出整体向量和三组 `[196, 69]` 频段。低频补充粗风格，中高频编码细节，其中的根平移另走轨迹分支。演示脚本默认让同一段参考同时提供粗、细风格，也能分别传入两段参考。
+3. 先用主实验设置 γ = 2.5、γ<sub>f</sub> = 1.5，从噪声开始运行 50 步 DDIM，再用 VAE 解码成动作特征，恢复 22 个关节的位置。想看细节控制效果，可固定内容、参考和随机种子，只改 γ<sub>f</sub>，对照落脚时的起伏和转弯处的路径。[演示脚本][demo-run] · [作者控制示例][control]
+4. 评测时读 `joints_raw`。展示用的 `joints` 默认还经过 800 步 Adam 软优化，综合脚点稳定、骨长、根位置和平滑性。作者说明论文指标取自原始输出，因此展示动画的滑脚程度要与原始结果分开判断。[输出约定][readme] · [脚部清理][foot]
 
-### 训练/推理
+### 训练与推理
 
-**阶段一：准备表示和前端。** README给出的路线是SMPL统一、HumanML263转换、MEMD频段对齐，再训练VAE、IMF提取器和接触预测器；MotionCLIP使用MCM-LDM的预训练版本。下游扩散训练冻结这些前端，但频率条件编码、低频投影与DiT仍可训练。新的动作数据集需要重新估计频段并适配提取器，不能只替换文件夹就假定原模型完全适用。[训练说明][readme]
+**先训练提取器，再训练迁移器。** 迁移阶段沿用预训练动作 VAE 和 MCM-LDM 提供的 MotionCLIP 权重，冻结频段提取器和接触预测器。发布的从头训练配置中，扩散网络的预训练路径为空。沿用 MCM-LDM 的条件结构与加载整个去噪器权重是两个不同问题。[训练说明][readme] · [训练配置][config]
 
-**阶段二：当前配置是同片段条件去噪。** `train_diffusion_forward`从同一`batch['motion']`构造目标latent、内容、粗风格、细风格及接触输入；源码虽支持跨样本风格混合，`style_source_mix_enabled`默认false，发布scratch配置没有开启。可核实的默认训练因此是同一片段的条件去噪重建，**不能描述为已有“内容A＋风格B→人工目标A×B”的成对迁移监督**。不同参考的重组发生在推理入口。[训练路径][dual]、[配置][config]
+**训练时只有一段动作。** 将同一段 X 编成干净潜变量，加噪，同时从 X 构造内容、轨迹与风格条件。网络预测噪声，反推干净潜变量并解码得到 X̂。这样就能检查“输出与原动作差多少”，无需收集“甲的路线配乙的舞步”这种逐帧配对的标准答案。推理时才把内容、风格换成不同片段。[§3.2.3][p4]
 
-**阶段三：去噪与频率一致性联合训练。** 对目标latent随机加噪，预测噪声；由预测噪声估计干净latent并解码，再通过冻结IMF提取器计算信号、振幅、瞬时频率和嵌入相关损失。当前`HHT_TARGET_MODE: online`的目标IMF也由冻结提取器生成；离线MEMD主要负责此前的提取器监督，而非每个扩散训练batch实时分解。[目标生成][base]、[辅助损失][dual]
+| 训练项 | 在哪里比较 | 想约束什么 |
+| --- | --- | --- |
+| 扩散损失 | 预测噪声与实际加入的噪声，均方误差 | 从带噪潜变量恢复动作 |
+| IMF 损失 | 用同一个冻结提取器读 X̂ 与 X，比较各频段波形的 L1 距离 | 生成动作是否保留局部变化 |
+| HHT 损失 | 瞬时振幅与瞬时频率的 L1 距离，各占一半 | 区分摆动幅度与摆动快慢 |
+| 嵌入对齐 | 生成动作编码与参考中高频编码的均方误差，参考端停止梯度 | 让生成动作能被读出目标细节风格 |
 
-**推理：** 内容与参考分别编码，从随机latent开始50步DDIM迭代，VAE恢复连续动作，可选软接触清理。没有LLM规划、可执行动作程序或物理约束求解器。代码中的`condition: text`名称及`t2m_eval`文本评测字段也不等于公开demo支持文本生成：该评测函数同样把同一动作作为内容和风格，文本词向量进入后续评价器。[评测路径][dual]
+这里有两层监督。提取器训练时对照离线 MEMD，扩散训练时由已冻结的提取器在线生成参照。因此扩散损失下降只能说明模型更符合这套频率表示，最终仍要看动作、轨迹和独立识别器。[式 (6)–(7)][eq6] · [式 (9)][eq9]
 
-**训练成本与复现范围：** 单设备、batch128、2000epoch是公开配置，不能由此推算真实GPU小时。原文未取得，当前材料没有可核的GPU型号、实际训练总时长和显存峰值。IMF训练配置还引用`imf_pose69_init.pt`，发布五个权重列出的是最终`imf_extractor.pt`；初始化来源尚需确认，所以README命令齐全也不等于已完成从零训练复现。[配置][config]、[提取器配置][extractor-config]
+**复现设置。** 公开训练配置为 batch 128、AdamW、学习率 0.0001、上限 2,000 个 epoch，训练噪声时间表 1,000 步。训练文件内的引导默认值为 5 和 1，论文主表与演示脚本采用 **2.5 和 1.5**。复现主表应明确指定后者。配置中的设备编号和训练上限不能换算成实际 GPU 小时。[训练文件][config] · [调度器][scheduler] · [主实验设置][p6] · [演示脚本][demo-run]
 
 <span id="reading-4" class="reading-anchor"></span>
+
 ## 实验关键数据
+
+### FineMotion 的训练集和评测集怎么分
+
+内容分为走、跑、转身和绕圈。细风格分为全身短促冲击（Impact）、有方向的肢体击打（Strike）、维持平衡的姿态修正（Balance）和叠加在主动作上的小幅振荡（Shake）。Periodic 与 Secondary 分别观察有节律重复、伴随动作丰富的片段，两者可重叠，都沿用这四类风格标签。[§4 与图 3][p5]
+
+这里有几组容易混用的数字。我按作者发布的 [FineMotion 固定划分][protocol]逐项统计了片段 ID，并对风格与动作可用清单做了交集。
+
+| 统计对象 | 总数 | 训练 | 验证 | 测试 |
+| --- | ---: | ---: | ---: | ---: |
+| 有 263 维动作特征与描述的候选池 | 67,907 | 54,360 | 6,749 | 6,798 |
+| 有可用 69 维运动信号的片段 | 59,038 | 47,236 | 5,866 | 5,936 |
+| 严格命中一类风格的描述 | 13,357 | 10,627 | 1,361 | 1,369 |
+| 上述风格清单与 69 维可用清单的交集 | 11,591 | 9,222 | 1,185 | 1,184 |
+
+主文写六个来源共 **59,039** 段，作者记录存档清单少 1 段，原因尚未查明。通用模型训练使用可用清单里的 47,236 段，包含四类以外的动作。**13,357 是从更大的描述池筛出的风格清单**，其中 Impact 4,196 段、Strike 3,809 段、Balance 4,726 段、Shake 626 段。表中这些计数也不能直接当作迁移测试的内容与风格配对数。
+
+筛选会合并主描述与细节描述，只有恰好命中一类关键词的片段进入严格清单。跳跃可能触发 Impact，描述中的 *with* 或 *then* 也可能触发伴随动作属性。识别器得分说明生成动作呈现了该类别的特征，无法据此判断某个手势是否恰好在指定时刻发生。[作者的筛选规则与版本说明][protocol]
 
 ### 主实验
 
-**未取得论文全文，尚无可核的原始主表。** 以下两类表格分别记录公开证据与实现数值，既不冒充论文结果，也不把参数配置当成性能。会议摘要所称的细风格识别、动作质量和控制改善，暂不能给出基线、数值或统计显著性。[会议摘要][venue]
+**FineMotion，动作到动作与文本到动作的风格迁移，原表 1。** 各方法按相同协议在 FineMotion 上训练。本文主实验默认全局引导 γ = 2.5、细风格强度 γ<sub>f</sub> = 1.5。下表将同一组的 Top-1 和 Top-2 识别率并列，单位为 %，横线表示原表未报告。[实验设置，第 6 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-6) · [原表 1，第 7 页][tab1]
 
-**公开材料核查表（核查日期2026-11-16）：**
+| 任务与方法 | CRA FID ↓ | 主风格 Top-1 / Top-2 ↑ | Style FID ↓ | 周期动作 Top-1 / Top-2 ↑ | 伴随动作 Top-1 / Top-2 ↑ | FSF ↓ | TSI ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 真实动作 | — | 70.90 / 86.91 | — | 62.01 / 76.17 | 62.99 / 83.79 | 2.0858 | — |
+| M2M · MCM-LDM | 0.7120 | 42.09 / 68.39 | 1.1214 | 38.79 / 69.00 | 36.42 / 62.92 | 4.0883 | **0.7194** |
+| M2M · 本文 | **0.6278** | **46.53 / 71.64** | **1.1036** | **40.85 / 71.90** | **39.02 / 64.52** | **3.6736** | 0.7634 |
+| T2M · SMooDi | 1.0044 | 33.79 / 59.28 | 1.4788 | 30.66 / 56.15 | 30.27 / 57.81 | 4.4928 | — |
+| T2M · Semantically Consistent T2M | 0.7381 | 35.84 / 62.01 | 1.4399 | 36.13 / 61.13 | 32.62 / 62.21 | **3.6949** | — |
+| T2M · StableMoFusion + MCM-LDM | 0.7704 | 44.82 / 76.07 | 1.2249 | 42.48 / 71.19 | 38.67 / 72.17 | 4.2519 | — |
+| T2M · StableMoFusion + 本文 | **0.7293** | **47.66 / 77.83** | **1.1711** | **48.05 / 75.49** | **40.72 / 73.14** | 4.0127 | — |
 
-| 项目 | 公开材料能确认什么 | 目前不能据此确认什么 |
-|---|---|---|
-| 正式会议记录 | SIGGRAPH Asia 2026 Technical Papers收录、作者、报告安排 | 论文全文、原表、最终DOI |
-| 项目与架构图 | 内容/风格条件、三频段提取器、迁移和编辑应用 | 每个模块的独立性能贡献 |
-| 官方代码 | 输入、冻结部件、实际分支、损失及采样流程 | 本机推理成功或指标复现 |
-| 作者定性示例 | 转弯行走＋舞蹈踢腿；楼梯行走＋活力风格 | 大样本成功率、精确接触与原始脚滑指标 |
-| FineMotion-Style | 四类风格Impact、Strike、Balance、Shake；公开数据与协议入口 | 单次下载已包含完整六来源语料 |
-| 模型权重 | 五个模型文件与下载、校验入口 | 已下载验证、特定GPU可运行及实时性 |
+**怎样读这些数。** CRA FID 和 Style FID 分别在冻结的内容、风格识别器特征空间中比较动作分布。SRA 是风格识别率，FSF 衡量滑脚，TSI 衡量偏离原内容轨迹的程度。论文在识别器验证中报告 Top-1 约 80%、Top-2 超过 96%，表 1 的真实动作行则是 70.90% 和 86.91%。这两组结果对应不同的报告位置，比较迁移方法时应使用表内同一口径。[§4–5.1，第 6 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-6) · [原表 1，第 7 页][tab1]
 
-**固定代码版本中的数值，不是论文实验表：**[配置][config]、[调度器][scheduler]、[README][readme]
+<figure class="reading-figure"><a href="/paper-notes/kinematic-frequency-motion/fulltext/#figure-4"><img loading="lazy" src="/paper-notes/kinematic-frequency-motion/fulltext/assets/figure-4.png" alt="拳击风格迁移的动作与文本两组对照，蓝线为上身快速运动的网格轨迹" /></a><figcaption>原文图 4。上方对比输入为动作时的出拳，下方对比输入为文字时的出拳。蓝线追踪上身快速移动的网格点。看手臂伸收时，留意肩部与支撑脚是否一起配合。Dong、Xie、Yang，2026，CC BY 4.0。</figcaption></figure>
 
-| 设置 | 发布值 | 用途 / 比较边界 |
-|---|---:|---|
-| 动作特征 / 帧率 | 263维 / 20Hz | 用户输入表示，原始外部数组不预先标准化 |
-| IMF目标 | 3频段 × 69维 | 根旋转3＋身体63＋平移3 |
-| 候选模态频率门槛 | 0.5Hz | 非高/中/低三段的分界 |
-| 发布MEMD投影方向 | 160 | 离线数据准备 |
-| VAE latent配置 | 7 × 256 | 连续latent，不是7个动作词 |
-| DiT层数 / 注意力头 | 9 / 4 | 细风格默认在最后3层进入 |
-| DDPM训练步数 / DDIM采样步数 | 1000 / 50 | 不是1000次或50次模型训练 |
-| 去噪器batch / 训练epoch | 128 / 2000 | 配置，不是实际GPU耗时 |
-| AdamW学习率 | 0.0001 | 去噪器公开训练配置 |
-| 演示全局 / 细尺度 | 2.5 / 1.5 | 运行示例默认值；不同于yaml的5 / 1 |
-| 舞蹈强调 / 楼梯展示细尺度 | 10 / 3 | 两个定性展示设置，不是消融最优点 |
+**跨域测试，原表 2。** 最后两行都在 FineMotion 训练，测试时换成 MCM-LDM 官方发布的识别器与参考特征。首行是官方发布结果，单列作参考。CRA、SRA 在这里分别报告内容、风格的识别率（%）。[§5.4 与表 2，第 7 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-7)
 
-**公开损失配置：** 这些是生成结果经过频率监督支路后的权重，没有对应消融表可推断哪项带来多少收益。[辅助损失实现][dual]
+| 模型 | CRA Top-1 ↑ | CRA Top-2 ↑ | FID ↓ | SRA Top-1 ↑ | SRA Top-2 ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MCM-LDM 官方发布版 | 34.06 | 51.62 | 27.22 | 58.44 | 81.56 |
+| MCM-LDM（FineMotion） | **27.44** | **42.06** | 88.93 | 50.00 | 79.33 |
+| 本文（FineMotion） | 25.12 | 40.94 | **70.86** | **51.89** | **83.11** |
 
-| 损失项 | 权重 | 实际比较对象 |
-|---|---:|---|
-| IMF信号 | 0.1 | 预测与目标IMF的有效帧L1差 |
-| HHT振幅 | 0.02 | 预测与目标模态的振幅特征 |
-| HHT频率 | 0.02 | 预测与目标模态的瞬时频率特征 |
-| 全局频率嵌入 | 0.01 | 提取器全局表示的余弦距离 |
-| 细频率分支 | 0.1 | 生成动作嵌入与目标IMF嵌入的MSE |
+**PerMo 人物风格迁移，原表 3。** 两个模型都为演员个体特征重新训练。PRA 衡量从生成动作中识别出目标人物的准确率，表中识别率单位为 %。[表 3 与 §6.1，第 8 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-8)
 
-**数据与权重的数量口径：** 数据卡区分完整研究语料和当前可下载包：Hugging Face主要提供同一Bandai来源的两个表示包，其余来源需分别取得；保存的可用motion池为59,038个ID，作者说明论文59,039计数仍有一个ID差异。67,907个基础文本/特征ID与13,357个严格风格标签是不同范围，不能相加或互相替代。[数据卡][data-card]
-
-五个权重在README中列为VAE 929MB、IMF提取器91MB、接触预测器1MB、MotionCLIP 217MB、去噪器1.03GB，总量约2.4GB；**文件大小不是运行显存需求**。首次调用CLIP还涉及另行加载ViT-B/32。[权重说明][readme]
+| 方法 | CRA FID ↓ | SRA Top-1 ↑ | SRA Top-2 ↑ | Style FID ↓ | PRA Top-1 ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MCM-LDM | 140.91 | 25.36 | 36.99 | 76.71 | 39.61 |
+| 本文 | **132.34** | **31.63** | **43.77** | **71.46** | **47.28** |
 
 ### 消融实验
 
-**粗/细频段分支：** 公开源码存在分支开关和注入层参数，但没有取得与之对应的原始对照表。不能写成“移除细分支下降多少”或据默认值宣布九层/后三层最优。
+**把可学习的 IMF 表示换成 FFT 或 DWT。** 在强全局引导 γ = 5 下，内容分布距离 CRA FID 从 **18.86** 上升到 **80.81** 或 **84.53**。这个对照检验的是强引导时内容分布能否保持稳定。表 1 采用另一组引导强度，数值应在各自设置内比较。[§5.2，第 6 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-6)
 
-**频率损失与分解方式：** 仓库包含其他频率处理选项及相关损失，当前发布配置采用IMF；代码可切换不等于作者已经用一致协议完成并公布FFT、DWT、MEMD的性能比较。
+**一起去掉三项频域损失。** 同时移除 IMF 波形、HHT 瞬时幅值与频率、频率嵌入对齐三项监督，在 γ<sub>f</sub> = 10 时，Main Style FID 从 **10.80 升至 13.05**。该结果检验的是三项监督的合并效果，单项贡献仍需逐项消融。[§5.2，第 6 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-6)
 
-**接触与脚部清理：** 训练中的内容接触条件与推理后的软优化可以分别辨认，但目前没有相同输入上“有/无”两者的量化表。公开清理后的演示不构成生成器消融结果。
+**检验提取器有没有学到频率次序。** 图 5 左侧对比预测和 MEMD 目标的平均归一化频谱，右侧统计“高频减中频”和“中频减低频”的差值。大部分片段的差值为正，零点左侧仍有样本。这个实验支持频带大体有序，无法由此给每个频带指定唯一的动作语义。[图 5，第 7 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-7)
+
+**固定同一组内容和拳击参考，分别改变两项强度。** 图 6 纵向将 γ 从 1 增加到 5，横向比较 γ<sub>f</sub> 为 0、1.5 和 3 的五帧轨迹。γ 较小时，横向改变细风格的影响很弱。全局迁移增强后，改变 γ<sub>f</sub> 才更容易看出手臂瞬时发力和伴随动作的变化。每行颜色都以该行 γ<sub>f</sub> = 1 为参照，表示高频与低频变化量之比，黄色代表高频相对响应更强。[§5.3，第 6 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-6) · [图 6，第 8 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-8)
+
+<figure class="reading-figure"><a href="/paper-notes/kinematic-frequency-motion/fulltext/#figure-6"><img loading="lazy" src="/paper-notes/kinematic-frequency-motion/fulltext/assets/figure-6.png" alt="固定出拳的内容和风格，纵向增加全局引导，横向增加细风格强度" /></a><figcaption>原文图 6。左侧 MCM-LDM 的明暗表示时间顺序。右侧各行都用细节强度为 1 的输出作基准，这个基准没有单列展示。颜色反映高低频变化量的比值，不能用黄色面积直接读取拳速。Dong、Xie、Yang，2026，CC BY 4.0。</figcaption></figure>
 
 ### 关键发现
 
-1. **目前最扎实的结论是控制路径可追踪。** 低频摘要、细风格嵌入和根运动进入不同位置，且发布代码允许分别提供参考；这证明接口存在，尚不证明因素完全独立。
-2. **细节放大与细节精确指定不同。** 细尺度改变条件嵌入，最终仍由扩散模型综合生成。它适合研究风格强度，却不能直接代替逐时刻、逐关节的编辑曲线。
-3. **定性结果要保留后处理口径。** 作者展示包括脚部软优化后的输出；正式定量提升需要在论文协议及原始输出上继续核查。
-4. **性能判断仍然开放。** 尚不能排名比较其与MCM-LDM、其他风格模型的质量、速度或成本；同片段条件评测也不能自动代表跨内容、跨风格迁移能力。
+1. **出拳特征更鲜明，原路线也会受影响。** 对照 MCM-LDM，动作迁移的主风格 Top-1 提升 **4.44 个百分点**。图 4 可以沿蓝色轨迹观察拳头的快速伸收、躯干配合和支撑步。表 1 同时显示滑脚减轻，轨迹偏差却从 0.7194 增至 0.7634。要求角色严格沿给定路径前进时，仍需单独检查根轨迹。[图 4 与表 1，第 7 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-7)
+2. **要判断文字条件下的收益，最有用的是表 1 最后两行。** 两组都由 StableMoFusion 先把文字变成内容动作，再从相同的参考池迁移风格。更换迁移器后，主风格 Top-1 提高 **2.84 个百分点**，周期子集提高 **5.57 个百分点**。这一协议衡量生成内容上的风格迁移效果。滑脚最低的 T2M 方法仍是 Semantically Consistent T2M。[§5.1，第 6 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-6) · [表 1，第 7 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-7)
+3. **换评测域和换演员是两种不同的考验。** 表 2 同训练来源下，风格 Top-1 提高 1.89 个百分点，内容 Top-1 下降 2.32 个百分点。表 3 重新训练后，人物识别率提高 **7.67 个百分点**。图 7 的跳跃例子给了观察线索，可以看演员起跳和落地时怎样迈步、放脚和调整重心。[表 2，第 7 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-7) · [表 3，第 8 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-8) · [图 7，第 9 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-9)
+4. **强风格编辑的边界在动作兼容性。** 图 8 给握手加入踢腿式重音，图 9–10 将舞蹈节奏带到快走或四向行走。作者报告，新组合的细风格识别高于随机水平，但跨多种内容复用同一风格仍较难，过强的夸张可能损害平衡与接触一致性。正文通过轨迹和动作示例展示这些变化，未报告人工偏好率。完整的频带干预、重组实验以及 Motion Puzzle 和 MoMo 的诊断对照由作者另列在补充材料中。[重组结果，第 6–7 页](/paper-notes/kinematic-frequency-motion/fulltext/#section-97) · [图 8–9，第 9 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-9) · [图 10 与局限，第 10 页](/paper-notes/kinematic-frequency-motion/fulltext/#page-10)
 
 <span id="reading-5" class="reading-anchor"></span>
+
 ## 亮点与洞察
 
-- **频率监督有来源：** 通过真实运动的MEMD结果训练提取器，让“细风格”不只依赖一个任意命名的latent，也能回到信号变化进行分析。
-- **内容、风格和轨迹分别进入模型：** 哪些信息用于保持过程、哪些信息用于改变表现，有了具体可检查的位置；这为后续设计干预和失效测试提供了基础。
-- **离线慢分解与在线学习提取分开：** 复杂的频段准备可以预先完成，推理用网络提取参考条件。但没有实际计时，不能据结构宣布其适合实时系统。
-- **允许粗细参考分开：** 用户可以探索同一内容下不同来源的组合，比只有一个风格标签多了操作空间；组合是否协调仍需评价。
+- **同一套表示同时负责输入和验收。** 如果只把中高频当作额外输入，生成器仍可能忽略它。作者把去噪结果解码回动作，再用冻结的提取器读一遍。这让模型需要在输出中保留可检测的频率特征。图 5 检查提取是否有序，§5.2 的损失消融再检查这套监督是否有用。[图 5][fig5] · [消融][p6]
+- **根部既提供方向，也参与风格。** 舞者落在重拍时会压低重心，随后回弹。如果把根部完全复制，舞步容易只剩四肢在摆。作者让内容提供路线，再把参考的中高频根平移单独送进轨迹分支。表 1 中滑脚减少、路径偏差增加，恰好说明两种误差要分开评估。主表没有单独关闭该分支，不能把偏差全部归因于它。[式 (3)][eq3] · [表 1][tab1]
+- **作者对“解耦”的定义很具体。** §3 开头将目标限定为编辑时可以分别控制粗、细特征。这个定义允许两路信息重叠，也允许两个调节量互相影响。图 6 展示的是在一对固定动作上改变参数的响应，不能证明高频天然只表示风格，低频天然只表示内容。[§3][p2] · [图 6][fig6]
 
 <span id="reading-6" class="reading-anchor"></span>
+
 ## 局限与展望
 
-- **频率不提供唯一语义。** 同样的高频变化可能是风格震颤、动作本身的快速摆动，也可能是噪声。三个模态位置不能直接命名为通用动作原语。
-- **内容保持是学习目标，非输出硬约束。** 原动作通过latent与根条件影响去噪，源关节没有逐点锁定；若应用要求指定脚点、精确根路径或动作事件不变，需要另设约束与输出检查。
-- **局部时间控制仍有缺口。** 频率条件被卷积与池化汇总，公开入口没有显式“第2秒增加一次强调”的时间表。内容接触预测也只是软条件。
-- **频段依赖数据与预处理。** 原始骨架要重定向、转换、统一帧率；目标频率由数据集估计，缺少三个有效模态的样本被过滤。跨来源泛化不能从表示名称直接推出。
-- **公开训练配方尚有复现问题待解决。** IMF初始化文件、完整多来源数据取得与实际训练成本仍需补证。当前源码比摘要更具体，但不代替完整论文协议及运行验证。
-- **缺少原表限制了评价深度。** 不能确定性能增益来自频率表示、额外条件、模型容量还是后处理，也无法核查失败例分布。这些是本篇证据范围的限制，不预先断定方法无效。
+1. **参考和内容可能冲突。** 图 8 把踢腿式的动作重音加到握手里，适合观察夸张效果。真要让角色与对方握手，还需测量两手距离、接触持续时间和重心稳定性。作者在结尾明确指出，强编辑可能破坏平衡、接触与动力学可行性。[图 8][fig8] · [局限][p10]
+2. **有节奏不代表能对准某一拍。** 原始 IMF 有逐时刻的振幅和频率，细风格分支随后做了时间池化。舞蹈示例的节奏来自参考动作，迁移器没有直接读取音乐，也没有指定第几秒落脚的接口。仅凭图 10 无法推出能跟一段新音乐逐拍同步。
+3. **识别率有上限，跨域结论有限。** 四类风格的样本量差异很大，真实动作在表 1 上的主风格 Top-1 也只有 70.90%。表 2 换用另一组识别器后，内容与风格指标呈现相反方向。要判断特定角色的个人习惯能否迁移，还需区分表 3 的重新训练与未见演员的直接测试。
 
 <span id="reading-7" class="reading-anchor"></span>
+
 ## 相关工作与启发
 
-- **[MCM-LDM][mcm]：** 本项目明确复用其训练好的MotionCLIP权重，整体风格表示存在预训练前提。这里重点增加可学习频率提取器及粗细条件路径，不能把全部前端都当作本篇从零提出或训练。
-- **[HumanML3D][humanml]：** 本实现沿用HumanML263的动作特征和转换路线；与同一表示兼容不代表任意BVH、SMPL参数和角色骨架可以不经处理互换。
-- **[DeepPhase](/blog/siggraph2022-deepphase/)：** 两者都关注动作中的时间变化结构。本文公开实现用MEMD监督的连续模态条件服务于风格迁移，不应将它等同于一个可直接控制角色周期状态的相位流形。
-- **[FineMotion-Style][data]：** 它是这项工作的配套风格数据与协议，含Impact、Strike、Balance、Shake等评价分组；这些数据类别不能反过来证明每个IMF就对应一个类别，也应与其他同名FineMotion工作区分。
-- **启发：** 可以分别评价“内容事件有没有保留”“风格变化有没有迁移”“接触和轨迹有没有满足”，再研究可读控制接口。仅证明某个频段或风格嵌入发生变化，仍不够证明目标动作正确完成。
+- **[MCM-LDM][mcm] 与 [MM-LDM](/blog/tpami2026-mm-ldm/)**　两条后续路线都把内容、风格与轨迹分开。MM-LDM 让人用部位描述指定“手抬到胸前”。本文更适合已有参考动作，想改变“抬手有多突然，收手有没有回弹”。前者提供了语言接口，后者提供了调节时间细节的入口。
+- **[Motion Puzzle](/blog/siggraph2022-motion-puzzle/)**　它能让手臂和腿借用不同参考。本文的每个频段覆盖全身，适合观察一次发力如何从支撑脚传到躯干和手腕。若要求只有右手变快，还要检查左手和双腿是否被带动。
+- **[DeepPhase](/blog/siggraph2022-deepphase/)**　它在潜空间拟合周期变化，适合讨论两个动作当前走到周期的哪里。本文借助 IMF 关注不同尺度的振幅和瞬时频率，能够描述持续周期之外的短促变化。两篇都用到相位相关的计算，本文发布配置中的可选相位时序分支处于关闭状态。[配置][config]
+- **[SMooDi](/blog/eccv2024-smoodi/)**　它直接接收内容文本和动作风格参考。本文的文字实验经过 StableMoFusion，比较表 1 时应把前端生成内容的能力和后端迁移风格的能力分开看。
+
+**值得补做的实验。** 取同一段转弯行走，做两段风格参考，让它们只有一次明显的跺脚，分别落在前半段和后半段。固定随机种子、内容和两项强度，只交换细风格参考，粗风格与轨迹频率条件保持不变。记录生成脚踝速度峰值出现的帧、支撑脚滑移和根路径偏差。如果峰值强度变了、时刻却没有跟着移动，就能把“借到发力方式”和“复制事件时间”分开。这个对照需要在实现里固定独立的轨迹分支，直接更换演示里的细参考还会一起更换根部频率信息。这是进一步验证的建议，论文没有报告这个实验。[分支构造][dual]
 
 <span id="reading-8" class="reading-anchor"></span>
+
 ## 来源
 
-1. [SIGGRAPH Asia 2026正式会议记录][venue]、[作者项目][project]：论文身份、收录状态、研究目标、作者公开图与视频。核查时Paper按钮未开放；本篇没有原文页码、公式号和实验表号。
-2. [固定源码827f3dba][version]：[README][readme]、[频段对齐][bands]、[SMPL69信号][pose69]、[提取器][extractor]与[提取器配置][extractor-config]。
-3. [基础条件与在线监督][base]、[Dual-Style模型][dual]、[DiT调制][denoiser]、[频率条件编码][frequency]、[扩散采样][sampling]：本文方法细节与训练/推理区分的直接依据。
-4. [发布配置][config]、[DDPM/DDIM调度器][scheduler]、[演示脚本][demo-code]、[脚部软优化][foot]：参数、输入输出、展示后处理口径。
-5. [数据仓库][data]、[数据卡][data-card]与[权重][weights]：公开数据范围、计数差异、下载入口。本文未执行模型或重建完整语料。
-
-架构图为依据公开材料重绘的教学图；示例链接指向作者结果。本文涉及控制保证、时间池化、同片段训练及泛化边界的判断属于静态实现分析，不能当成作者未公开的实验结论。
+- **正式论文**　[ACM 出版记录][doi] · [11 页 HTML 阅读版][html] · [PDF 原文][pdf] · [会议日程][venue]。本站按 [CC BY 4.0][cc] 将双栏正文转为单栏，重排公式与表格，保留原图和页码定位。文中图 4、6、10 来自 Dong、Xie、Yang 的原文，中文架构图据原文重绘。
+- **实验依据**　[表 1，FineMotion][tab1] · [表 2，跨域测试][tab2] · [表 3，PerMo][tab3] · [§5.2，正文消融][p6] · [ACM 补充材料入口][supp]。本文只列出正文能核对的消融数字。
+- **代码与演示**　[项目视频][project] · [固定版本][version] · [在线演示][demo] · [模型权重][weights] · [推理入口][demo-code] · [脚部优化][foot]。
+- **数据**　[FineMotion-Style 仓库][data] · [原始划分与标签规则][protocol] · [可下载数据及来源说明][data-card]。公开的划分清单只含片段编号，复训还需要按各数据来源准备动作文件。
 
 </div>
 
@@ -242,7 +244,6 @@ tags: ["Motion-Style-Transfer", "Motion-Editing", "Frequency", "Diffusion", "Pap
 [code]: https://github.com/dongran/kinematic-frequency-motion
 [version]: https://github.com/dongran/kinematic-frequency-motion/tree/827f3dba9a58e4493e6621e9f83ddb4afddd82b2
 [readme]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/README.md
-[author-figure]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/asset/model-all.jpg
 [bands]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/prep/frequency_bands/alignment.py
 [pose69]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/prep/frequency_bands/pose69.py
 [extractor]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/imf_extractor/models/imf_extractor.py
@@ -256,10 +257,40 @@ tags: ["Motion-Style-Transfer", "Motion-Editing", "Frequency", "Diffusion", "Pap
 [scheduler]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/configs/dual_style/scheduler.yaml
 [demo-code]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/demo_dual_style.py
 [foot]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/mld/postprocess/foot_fix.py
-[walk-demo]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/asset/turning_walk.gif
 [demo]: https://huggingface.co/spaces/randong/kinematic-frequency-motion
 [weights]: https://huggingface.co/randong/kinematic-frequency-motion-weights
 [data]: https://github.com/dongran/finemotion-style
 [data-card]: https://huggingface.co/datasets/randong/FineMotion-Style
 [mcm]: https://xingliangjin.github.io/MCM-LDM-Web/
-[humanml]: https://github.com/EricGuo5513/HumanML3D
+[html]: /paper-notes/kinematic-frequency-motion/fulltext/
+[pdf]: /paper-notes/kinematic-frequency-motion/fulltext/source.pdf
+[doi]: https://doi.org/10.1145/3829340.3842231
+[cc]: https://creativecommons.org/licenses/by/4.0/
+[supp]: https://dl.acm.org/doi/suppl/10.1145/3829340.3842231/suppl_file/KinematicFrequencyMotion_Supplementary.pdf
+[control]: https://www.dr-lab.org/projects/kinematic-frequency-motion/#control
+[protocol]: https://github.com/dongran/finemotion-style/blob/main/docs/BENCHMARK_PROTOCOL.md
+[example]: https://github.com/dongran/kinematic-frequency-motion/tree/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/data/examples/turn_footwork
+[demo-run]: https://github.com/dongran/kinematic-frequency-motion/blob/827f3dba9a58e4493e6621e9f83ddb4afddd82b2/scripts/run_demo.sh
+[p1]: /paper-notes/kinematic-frequency-motion/fulltext/#page-1
+[p2]: /paper-notes/kinematic-frequency-motion/fulltext/#page-2
+[p3]: /paper-notes/kinematic-frequency-motion/fulltext/#page-3
+[p4]: /paper-notes/kinematic-frequency-motion/fulltext/#page-4
+[p5]: /paper-notes/kinematic-frequency-motion/fulltext/#page-5
+[p6]: /paper-notes/kinematic-frequency-motion/fulltext/#page-6
+[p10]: /paper-notes/kinematic-frequency-motion/fulltext/#page-10
+[fig2]: /paper-notes/kinematic-frequency-motion/fulltext/#figure-2
+[fig4]: /paper-notes/kinematic-frequency-motion/fulltext/#figure-4
+[fig5]: /paper-notes/kinematic-frequency-motion/fulltext/#figure-5
+[fig6]: /paper-notes/kinematic-frequency-motion/fulltext/#figure-6
+[fig8]: /paper-notes/kinematic-frequency-motion/fulltext/#figure-8
+[fig10]: /paper-notes/kinematic-frequency-motion/fulltext/#figure-10
+[tab1]: /paper-notes/kinematic-frequency-motion/fulltext/#table-1
+[tab2]: /paper-notes/kinematic-frequency-motion/fulltext/#table-2
+[tab3]: /paper-notes/kinematic-frequency-motion/fulltext/#table-3
+[eq1]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-1
+[eq2]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-2
+[eq3]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-3
+[eq5]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-5
+[eq6]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-6
+[eq8]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-8
+[eq9]: /paper-notes/kinematic-frequency-motion/fulltext/#eq-9

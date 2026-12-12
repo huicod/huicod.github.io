@@ -1,71 +1,160 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1800" viewBox="0 0 1440 1800" role="img" aria-labelledby="title desc">
-<title id="title">Kinematic Frequency Motion：项目与代码数据流教学图</title>
-<desc id="desc">区分离线MEMD频段监督、内容与粗细风格条件的推理、冻结前端后的扩散训练。全文未取得，不能作为论文架构逐项复核版本。</desc>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#445b72"/></marker><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#c17827"/></marker>
-<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#233648} .title{font-size:30px;font-weight:700} .section{font-size:24px;font-weight:700}.node{font-size:20px;font-weight:700}.small{font-size:18px}.note{font-size:17px;fill:#52657a}.flow{fill:none;stroke:#445b72;stroke-width:2.5;marker-end:url(#arrow)}.super{fill:none;stroke:#c17827;stroke-width:2.5;stroke-dasharray:7 6;marker-end:url(#orange)}.box{fill:#fff;stroke:#9baec0;stroke-width:1.6;rx:12}.blue{fill:#edf5ff;stroke:#80a7d2;stroke-width:1.7;rx:12}.purple{fill:#f3edfb;stroke:#b498d0;stroke-width:1.7;rx:12}.green{fill:#edf7f0;stroke:#89b59a;stroke-width:1.7;rx:12}.orangebox{fill:#fff5e9;stroke:#d6aa70;stroke-width:1.7;rx:12}</style></defs>
-<rect width="1440" height="1800" fill="#fff"/>
-<text x="42" y="47" class="title">Kinematic Frequency Motion｜连续频率条件如何进入动作生成</text>
-<text x="42" y="80" class="note">项目与代码解读 · 依据公开架构图与代码 827f3dba · 未取得论文全文，未运行模型</text>
-
-<rect x="28" y="103" width="1384" height="275" rx="17" fill="#fbf6ee" stroke="#dfc6a2"/>
-<text x="48" y="139" class="section">A　离线频率监督：先为当前数据集定义三个可对齐的模态</text>
-<rect x="50" y="162" width="280" height="91" class="orangebox"/><text x="67" y="191" class="node">SMPL 69维时间信号</text><text x="67" y="219" class="small">根旋转3 + 身体63 + 平移3</text><text x="67" y="243" class="note">20Hz；与HumanML263配对</text>
-<rect x="370" y="162" width="270" height="91" class="orangebox"/><text x="387" y="191" class="node">多变量EMD（MEMD）</text><text x="387" y="219" class="small">产生对齐的可变数量IMF</text><text x="387" y="243" class="note">去残差；保留 ≥0.5Hz模态</text>
-<rect x="680" y="162" width="330" height="91" class="orangebox"/><text x="697" y="191" class="node">数据集自适应频段对齐</text><text x="697" y="219" class="small">幅值Top3 → 频率排序 → 均值</text><text x="697" y="243" class="note">每段不重复匹配高 / 中 / 低</text>
-<rect x="1050" y="162" width="310" height="91" class="orangebox"/><text x="1067" y="191" class="node">学习IMF提取器</text><text x="1067" y="219" class="small">263维输入 → 3 × 69维输出</text><text x="1067" y="243" class="note">根 / 身体 / 平移分组解码</text>
-<path d="M330 207H366" class="flow"/><path d="M640 207H676" class="flow"/><path d="M1010 207H1046" class="flow"/>
-<text x="52" y="295" class="small">频段是数据集相关的连续信号；0.5Hz是候选过滤门槛，不是固定的粗 / 细风格分界。</text>
-<text x="52" y="330" class="note">IMF伪目标用于训练提取器。缺少三个有效模态的片段不进入该监督集；不是语义标签或可读动作程序。</text>
-
-<rect x="28" y="405" width="1384" height="1000" rx="17" fill="#f5f8fb" stroke="#b6c7d5"/>
-<text x="48" y="443" class="section">B　推理：内容与风格分别提供软条件，扩散生成连续动作</text>
-<rect x="52" y="474" width="245" height="103" class="blue"/><text x="68" y="506" class="node">内容动作</text><text x="68" y="537" class="small">HumanML263，20Hz</text><text x="68" y="562" class="note">例：转弯行走</text>
-<rect x="352" y="472" width="255" height="78" class="blue"/><text x="370" y="501" class="node">冻结VAE编码器</text><text x="370" y="529" class="small">前三通道置零 → latent</text>
-<rect x="352" y="581" width="255" height="78" class="blue"/><text x="370" y="610" class="node">根运动编码器</text><text x="370" y="638" class="small">从内容提取轨迹条件</text>
-<rect x="352" y="691" width="255" height="78" class="blue"/><text x="370" y="720" class="node">接触时序预测器</text><text x="370" y="748" class="small">内容侧软接触条件</text>
-<path d="M297 512H348" class="flow"/><path d="M319 512V620H348" class="flow"/><path d="M319 620V730H348" class="flow"/>
-<rect x="682" y="580" width="300" height="112" class="green"/><text x="699" y="612" class="node">轨迹条件融合</text><text x="699" y="640" class="small">内容根运动 + 参考平移IMF</text><text x="699" y="669" class="small">+ 内容侧接触时序编码</text>
-<path d="M607 620H678" class="flow"/><path d="M607 730H643V673H678" class="flow"/>
-
-<rect x="52" y="843" width="245" height="113" class="purple"/><text x="68" y="876" class="node">风格动作参考</text><text x="68" y="906" class="small">可分别提供粗 / 细参考</text><text x="68" y="934" class="note">例：舞蹈踢腿动作</text>
-<rect x="352" y="803" width="255" height="78" class="purple"/><text x="370" y="832" class="node">冻结MotionCLIP</text><text x="370" y="860" class="small">参考动作 → 风格嵌入</text>
-<rect x="352" y="911" width="255" height="104" class="purple"/><text x="370" y="941" class="node">冻结IMF提取器</text><text x="370" y="972" class="small">高 / 中 / 低三频段</text><text x="370" y="999" class="note">每频段分根、身体、平移</text>
-<path d="M297 880H323V842H348" class="flow"/><path d="M323 880V961H348" class="flow"/>
-<rect x="682" y="782" width="300" height="100" class="purple"/><text x="699" y="813" class="node">粗风格条件</text><text x="699" y="842" class="small">MotionCLIP嵌入</text><text x="699" y="869" class="small">+ 投影后的低频IMF摘要</text>
-<rect x="682" y="918" width="300" height="80" class="purple"/><text x="699" y="947" class="node">细风格条件</text><text x="699" y="977" class="small">卷积 / 时间池化 → 嵌入 × α</text>
-<path d="M607 841H678" class="flow"/><path d="M607 943H645V870H678" class="flow"/><path d="M607 965H678" class="flow"/>
-<path d="M607 994H627V1084H998V650H982" class="flow"/>
-<text x="658" y="1072" class="note">高中频中的根平移部分 → 轨迹细节</text>
-
-<rect x="1050" y="535" width="310" height="463" class="green"/>
-<text x="1070" y="570" class="node">Dual-Style DiT 去噪器</text><text x="1070" y="608" class="small">内容token与带噪latent</text>
-<text x="1070" y="674" class="small">轨迹条件 → MLP调制</text>
-<text x="1070" y="814" class="small">粗风格 → 注意力调制</text>
-<text x="1070" y="952" class="small">细风格 → 后段层调制</text>
-<path d="M607 511H1025V592H1046" class="flow"/><path d="M982 636H1046" class="flow"/><path d="M982 832H1046" class="flow"/><path d="M982 958H1046" class="flow"/>
-<rect x="1100" y="462" width="260" height="54" class="box"/><text x="1116" y="496" class="small">初始噪声 zT + 时间步</text><path d="M1230 516V531" class="flow"/>
-<rect x="1050" y="1042" width="310" height="82" class="green"/><text x="1067" y="1071" class="node">DDIM50步 → VAE解码</text><text x="1067" y="1100" class="small">预测噪声迭代 → 连续动作特征</text>
-<path d="M1205 998V1038" class="flow"/>
-<rect x="1050" y="1180" width="310" height="85" class="green"/>
-<text x="1067" y="1211" class="node">原始22关节输出</text><text x="1067" y="1241" class="small">先保存 joints_raw</text>
-<path d="M1205 1124V1176" class="flow"/>
-<rect x="650" y="1180" width="330" height="85" class="orangebox"/>
-<text x="667" y="1211" class="node">可选：接触与姿态软优化</text><text x="667" y="1241" class="small">后处理展示版本 joints</text>
-<path d="M1050 1223H984" class="flow"/>
-<text x="52" y="1307" class="small">全局尺度 s 作用于整体CFG；细节尺度 α 乘条件嵌入。两者不是对称、完全独立的控制器。</text>
-<text x="52" y="1343" class="note">作者称定量指标使用raw输出；展示另有软优化。内容、轨迹、接触都不是由结构直接保证的硬约束。</text>
-<text x="52" y="1376" class="note">粗风格参考 → MotionCLIP，与低频摘要分别编码后相加；不是把低频曲线直接送入MotionCLIP。</text>
-
-<rect x="28" y="1430" width="1384" height="340" rx="17" fill="#fbf6ee" stroke="#dfc6a2"/>
-<text x="48" y="1470" class="section">C　训练：固定前端，同片段条件去噪 + 频率一致性</text>
-<rect x="53" y="1505" width="370" height="135" class="orangebox"/>
-<text x="72" y="1537" class="node">同一真实动作片段</text><text x="72" y="1568" class="small">构造目标latent及内容 / 风格条件</text><text x="72" y="1598" class="small">VAE、IMF、接触、MotionCLIP冻结</text><text x="72" y="1625" class="note">默认未开启跨样本风格混合</text>
-<rect x="480" y="1505" width="370" height="135" class="orangebox"/>
-<text x="500" y="1537" class="node">可训练条件编码与DiT</text><text x="500" y="1568" class="small">目标latent加噪 → 预测噪声</text><text x="500" y="1598" class="small">估计干净latent → VAE解码</text><text x="500" y="1625" class="note">去噪损失 + 频率相关辅助损失</text>
-<rect x="907" y="1505" width="450" height="135" class="orangebox"/>
-<text x="927" y="1537" class="node">冻结IMF提取器提供比较空间</text><text x="927" y="1568" class="small">生成动作与真实动作 → 各自IMF</text><text x="927" y="1598" class="small">比较信号 / 振幅 / 频率 / 嵌入</text><text x="927" y="1625" class="note">当前online目标不在每个batch运行MEMD</text>
-<path d="M423 1572H476" class="super"/><path d="M907 1572H854" class="super"/>
-<text x="52" y="1682" class="small">公开默认训练可核为同片段条件重建；不能写成已经存在内容A＋风格B→目标A×B的配对监督。</text>
-<text x="52" y="1720" class="note">前端先训练 / 复用，再冻结用于去噪器训练。频率损失不是输出频率、接触或事件时刻的精确约束。</text>
-<text x="52" y="1750" class="note">依据公开实现教学重绘；作者原图可在正文链接查看。论文原表与消融未取得，配置选项不代表实验结论。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1490" viewBox="0 0 1080 1490" role="img" aria-labelledby="title desc">
+  <title id="title">频率感知的动作风格迁移与编辑</title>
+  <desc id="desc">训练时用 MEMD 监督三频段提取器，随后冻结它。内容动作提供内容和根轨迹，风格动作提供中高频根平移、全局和低频风格、中高频细节。粗风格和轨迹调制去噪器所有层，细风格只注入后段。采样解码得到全身动作。底部说明自重建训练与两种控制尺度。</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#445c72"/></marker>
+    <marker id="train" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#af692e"/></marker>
+    <style>
+      text {font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#182f44}
+      .title {font-weight:700;font-size:33px}
+      .section {font-weight:700;font-size:25px}
+      .node {font-weight:700;font-size:21px}
+      .text {font-size:19px}
+      .note {font-size:17px;fill:#4e6173}
+      .key {font-weight:700;font-size:17px;letter-spacing:.3px;fill:#4e6173}
+      .blue {fill:#eaf4ff;stroke:#93b5d8}
+      .violet {fill:#f4eefe;stroke:#baa1de}
+      .teal {fill:#e9f7f4;stroke:#82b8ac}
+      .orange {fill:#fff3e7;stroke:#daa475}
+      .slate {fill:#f4f7fa;stroke:#b9cbd9}
+      .white {fill:#fff;stroke:#c8d5e1}
+      .wire {fill:none;stroke-width:2.3;stroke:#445c72;marker-end:url(#tip);stroke-linejoin:round}
+      .super {fill:none;stroke-width:2.3;stroke:#af692e;stroke-dasharray:7 5;marker-end:url(#train)}
+      .rule {stroke:#cbd7e0;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1080" height="1490" fill="#fff"/>
+  <g id="heading">
+  <text x="30" y="48" class="title" text-anchor="start">动作风格迁移中，频率信息在哪里起作用？</text>
+  <text x="30" y="82" class="note" text-anchor="start">SIGGRAPH Asia 2026   ·   Dong、Xie、Yang   ·   按论文图 2 与式 (1)–(9) 重绘</text>
+  <path d="M30 105 L1050 105" class="rule"/>
+  </g>
+  <g id="extractor-training">
+  <text x="30" y="146" class="section" text-anchor="start">先训练频段提取器，再冻结它</text>
+  <path class="wire" d="M768 137H805"/>
+  <text x="818" y="143" class="note" text-anchor="start">数据流</text>
+  <path class="super" d="M894 137H931"/>
+  <text x="944" y="143" class="note" text-anchor="start">训练监督</text>
+  <rect class="blue" x="30" y="176" width="238" height="100" rx="12" stroke-width="1.6"/>
+  <text x="46" y="221.0" class="node" text-anchor="start">动作特征 X</text>
+  <text x="46" y="247.0" class="text" text-anchor="start">HumanML3D 序列</text>
+  <rect class="slate" x="308" y="176" width="246" height="100" rx="12" stroke-width="1.6"/>
+  <text x="324" y="221.0" class="node" text-anchor="start">共享时序编码器</text>
+  <text x="324" y="247.0" class="text" text-anchor="start">提取运动特征 H</text>
+  <path class="wire" d="M268 226H303"/>
+  <path class="wire" d="M554 226H590"/>
+  <rect class="teal" x="594" y="176" width="456" height="195" rx="12" stroke-width="1.6"/>
+  <text x="612" y="208" class="node" text-anchor="start">三个频段适配器，各自分组解码</text>
+  <text x="612" y="252" class="text" text-anchor="start">高频</text>
+  <polyline points="669.0,246.0 669.78,242.58 670.57,239.65 671.35,237.78 672.13,237.37 672.91,238.56 673.7,241.19 674.48,244.81 675.26,248.78 676.05,252.37 676.83,254.89 677.61,255.85 678.39,255.02 679.18,252.53 679.96,248.8 680.74,244.49 681.53,240.38 682.31,237.22 683.09,235.58 683.87,235.77 684.66,237.76 685.44,241.2 686.22,245.49 687.01,249.85 687.79,253.55 688.57,255.94 689.35,256.63 690.14,255.54 690.92,252.87 691.7,249.11 692.49,244.91 693.27,240.97 694.05,237.93 694.83,236.25 695.62,236.15 696.4,237.59 697.18,240.3 697.97,243.78 698.75,247.48 699.53,250.82 700.31,253.31 701.1,254.62 701.88,254.61 702.66,253.36 703.45,251.12 704.23,248.26 705.01,245.23 705.79,242.45 706.58,240.3 707.36,239.04 708.14,238.77 708.93,239.46 709.71,240.98 710.49,243.06 711.27,245.41 712.06,247.71 712.84,249.68 713.62,251.1 714.41,251.83 715.19,251.84 715.97,251.15 716.75,249.89 717.54,248.22 718.32,246.36 719.1,244.52 719.89,242.89 720.67,241.64 721.45,240.89 722.23,240.7 723.02,241.09 723.8,241.99 724.58,243.31 725.37,244.92 726.15,246.66 726.93,248.36 727.71,249.85 728.5,250.98 729.28,251.64 730.06,251.76 730.85,251.32 731.63,250.33 732.41,248.88 733.19,247.1 733.98,245.13 734.76,243.16 735.54,241.37 736.33,239.94 737.11,239.01 737.89,238.69 738.67,239.03 739.46,240.03 740.24,241.62 741.02,243.67 741.81,246.03 742.59,248.48 743.37,250.81 744.15,252.81 744.94,254.29 745.72,255.1 746.5,255.14 747.29,254.39 748.0699999999999,252.9 748.85,250.77 749.63,248.18 750.42,245.33 751.2,242.48 751.98,239.86 752.77,237.7 753.55,236.21 754.33,235.52 755.11,235.69 755.9,236.72 756.6800000000001,238.54 757.46,240.99 758.25,243.87 759.03,246.94 759.81,249.92 760.59,252.57 761.38,254.66 762.16,256.01 762.94,256.51 763.73,256.11 764.51,254.86 765.29,252.88 766.0699999999999,250.35 766.86,247.5 767.64,244.57 768.42,241.84 769.21,239.54 769.99,237.86 770.77,236.95 771.55,236.86 772.34,237.59 773.12,239.05 773.9,241.08 774.69,243.48 775.47,246.03 776.25,248.47 777.03,250.58 777.8199999999999,252.17 778.6,253.12 779.38,253.35 780.17,252.86 780.95,251.73 781.73,250.08 782.51,248.1 783.3,246.0 784.08,243.98 784.86,242.25 785.65,240.97 786.4300000000001,240.26 787.21,240.17 787.99,240.71 788.78,241.79 789.56,243.31 790.34,245.08 791.13,246.92 791.91,248.64 792.69,250.03 793.47,250.96 794.26,251.3 795.04,251.02 795.8199999999999,250.13 796.61,248.72 797.39,246.96 798.17,245.03 798.95,243.17 799.74,241.63 800.52,240.6 801.3,240.25 802.09,240.67 802.87,241.83 803.65,243.63 804.4300000000001,245.85 805.22,248.21 806.0,250.38" fill="none" stroke="#aa5830" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="831" y="253" class="note" text-anchor="start">根旋转 · 身体 · 根平移</text>
+  <text x="612" y="295" class="text" text-anchor="start">中频</text>
+  <polyline points="669.0,289.0 669.78,287.22 670.57,285.47 671.35,283.8 672.13,282.27 672.91,280.94 673.7,279.84 674.48,279.02 675.26,278.5 676.05,278.31 676.83,278.44 677.61,278.89 678.39,279.64 679.18,280.66 679.96,281.93 680.74,283.38 681.53,284.98 682.31,286.66 683.09,288.37 683.87,290.06 684.66,291.68 685.44,293.17 686.22,294.49 687.01,295.61 687.79,296.51 688.57,297.16 689.35,297.55 690.14,297.69 690.92,297.59 691.7,297.25 692.49,296.71 693.27,295.99 694.05,295.11 694.83,294.12 695.62,293.04 696.4,291.92 697.18,290.78 697.97,289.65 698.75,288.57 699.53,287.55 700.31,286.62 701.1,285.8 701.88,285.09 702.66,284.5 703.45,284.04 704.23,283.71 705.01,283.51 705.79,283.43 706.58,283.47 707.36,283.62 708.14,283.87 708.93,284.22 709.71,284.65 710.49,285.16 711.27,285.73 712.06,286.36 712.84,287.04 713.62,287.75 714.41,288.5 715.19,289.26 715.97,290.03 716.75,290.79 717.54,291.55 718.32,292.28 719.1,292.97 719.89,293.62 720.67,294.2 721.45,294.72 722.23,295.16 723.02,295.5 723.8,295.74 724.58,295.88 725.37,295.89 726.15,295.79 726.93,295.56 727.71,295.2 728.5,294.72 729.28,294.12 730.06,293.4 730.85,292.58 731.63,291.67 732.41,290.68 733.19,289.62 733.98,288.51 734.76,287.38 735.54,286.23 736.33,285.1 737.11,284.0 737.89,282.95 738.67,281.97 739.46,281.08 740.24,280.3 741.02,279.63 741.81,279.11 742.59,278.72 743.37,278.49 744.15,278.41 744.94,278.49 745.72,278.72 746.5,279.11 747.29,279.64 748.0699999999999,280.31 748.85,281.1 749.63,282.01 750.42,283.0 751.2,284.07 751.98,285.2 752.77,286.37 753.55,287.55 754.33,288.73 755.11,289.89 755.9,291.01 756.6800000000001,292.08 757.46,293.07 758.25,293.97 759.03,294.78 759.81,295.48 760.59,296.06 761.38,296.52 762.16,296.86 762.94,297.07 763.73,297.15 764.51,297.12 765.29,296.97 766.0699999999999,296.72 766.86,296.36 767.64,295.92 768.42,295.39 769.21,294.8 769.99,294.15 770.77,293.46 771.55,292.73 772.34,291.99 773.12,291.23 773.9,290.47 774.69,289.72 775.47,288.99 776.25,288.29 777.03,287.61 777.8199999999999,286.97 778.6,286.38 779.38,285.83 780.17,285.34 780.95,284.9 781.73,284.52 782.51,284.21 783.3,283.96 784.08,283.78 784.86,283.68 785.65,283.65 786.4300000000001,283.7 787.21,283.84 787.99,284.06 788.78,284.37 789.56,284.78 790.34,285.27 791.13,285.85 791.91,286.51 792.69,287.26 793.47,288.07 794.26,288.95 795.04,289.87 795.8199999999999,290.83 796.61,291.81 797.39,292.78 798.17,293.72 798.95,294.61 799.74,295.43 800.52,296.14 801.3,296.72 802.09,297.16 802.87,297.43 803.65,297.51 804.4300000000001,297.38 805.22,297.05 806.0,296.5" fill="none" stroke="#3772b1" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="831" y="296" class="note" text-anchor="start">根旋转 · 身体 · 根平移</text>
+  <text x="612" y="338" class="text" text-anchor="start">低频</text>
+  <polyline points="669.0,332.0 669.78,331.4 670.57,330.81 671.35,330.23 672.13,329.68 672.91,329.15 673.7,328.65 674.48,328.18 675.26,327.74 676.05,327.33 676.83,326.96 677.61,326.63 678.39,326.33 679.18,326.07 679.96,325.85 680.74,325.66 681.53,325.51 682.31,325.4 683.09,325.32 683.87,325.27 684.66,325.25 685.44,325.26 686.22,325.29 687.01,325.35 687.79,325.43 688.57,325.52 689.35,325.64 690.14,325.76 690.92,325.9 691.7,326.04 692.49,326.2 693.27,326.36 694.05,326.52 694.83,326.69 695.62,326.85 696.4,327.02 697.18,327.19 697.97,327.36 698.75,327.53 699.53,327.7 700.31,327.87 701.1,328.04 701.88,328.21 702.66,328.38 703.45,328.56 704.23,328.75 705.01,328.94 705.79,329.13 706.58,329.34 707.36,329.55 708.14,329.78 708.93,330.01 709.71,330.26 710.49,330.52 711.27,330.8 712.06,331.09 712.84,331.4 713.62,331.72 714.41,332.06 715.19,332.41 715.97,332.77 716.75,333.15 717.54,333.54 718.32,333.94 719.1,334.36 719.89,334.78 720.67,335.21 721.45,335.64 722.23,336.08 723.02,336.52 723.8,336.96 724.58,337.39 725.37,337.82 726.15,338.24 726.93,338.66 727.71,339.06 728.5,339.44 729.28,339.81 730.06,340.17 730.85,340.5 731.63,340.81 732.41,341.09 733.19,341.35 733.98,341.59 734.76,341.79 735.54,341.97 736.33,342.12 737.11,342.24 737.89,342.33 738.67,342.39 739.46,342.42 740.24,342.42 741.02,342.39 741.81,342.33 742.59,342.24 743.37,342.13 744.15,341.99 744.94,341.82 745.72,341.64 746.5,341.43 747.29,341.2 748.0699999999999,340.96 748.85,340.7 749.63,340.42 750.42,340.13 751.2,339.84 751.98,339.53 752.77,339.22 753.55,338.9 754.33,338.58 755.11,338.26 755.9,337.93 756.6800000000001,337.61 757.46,337.3 758.25,336.98 759.03,336.67 759.81,336.37 760.59,336.07 761.38,335.79 762.16,335.5 762.94,335.23 763.73,334.97 764.51,334.71 765.29,334.46 766.0699999999999,334.22 766.86,333.98 767.64,333.75 768.42,333.53 769.21,333.31 769.99,333.09 770.77,332.88 771.55,332.66 772.34,332.45 773.12,332.24 773.9,332.02 774.69,331.8 775.47,331.57 776.25,331.34 777.03,331.1 777.8199999999999,330.85 778.6,330.59 779.38,330.33 780.17,330.05 780.95,329.76 781.73,329.46 782.51,329.15 783.3,328.83 784.08,328.5 784.86,328.16 785.65,327.81 786.4300000000001,327.45 787.21,327.08 787.99,326.71 788.78,326.34 789.56,325.96 790.34,325.58 791.13,325.21 791.91,324.84 792.69,324.47 793.47,324.12 794.26,323.78 795.04,323.45 795.8199999999999,323.14 796.61,322.86 797.39,322.59 798.17,322.35 798.95,322.14 799.74,321.96 800.52,321.81 801.3,321.7 802.09,321.62 802.87,321.58 803.65,321.58 804.4300000000001,321.61 805.22,321.69 806.0,321.81" fill="none" stroke="#147765" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="831" y="339" class="note" text-anchor="start">根旋转 · 身体 · 根平移</text>
+  <rect class="orange" x="30" y="298" width="238" height="82" rx="12" stroke-width="1.6"/>
+  <text x="46" y="334.0" class="node" text-anchor="start">同段 SMPL 运动 Y</text>
+  <text x="46" y="360.0" class="text" text-anchor="start">分组构造运动信号</text>
+  <rect class="orange" x="308" y="298" width="246" height="82" rx="12" stroke-width="1.6"/>
+  <text x="324" y="334.0" class="node" text-anchor="start">离线 MEMD 分解</text>
+  <text x="324" y="360.0" class="text" text-anchor="start">对齐高、中、低频目标</text>
+  <path class="wire" d="M268 339H303"/>
+  <path class="super" d="M554 339H590"/>
+  <text x="30" y="416" class="text" text-anchor="start">训练提取器时比较波形、极值密度、时间均值、包络中心和 Hilbert 瞬时振幅与频率。</text>
+  <text x="30" y="446" class="note" text-anchor="start">每个频段都覆盖三组运动量。曲线只示意快慢，频段由动作自适应确定。</text>
+  <path d="M30 472 L1050 472" class="rule"/>
+  </g>
+  <g id="conditioning">
+  <text x="30" y="514" class="section" text-anchor="start">迁移时，两个动作提供五个条件</text>
+  <text x="30" y="550" class="text" text-anchor="start">文本实验由 StableMoFusion 先生成内容动作。迁移阶段的输入仍是两段动作。</text>
+  <text x="30" y="594" class="key" text-anchor="start">输入动作</text>
+  <text x="275" y="594" class="key" text-anchor="start">条件如何形成</text>
+  <text x="690" y="594" class="key" text-anchor="start">Dual-Style DiT 如何使用</text>
+  <rect class="blue" x="30" y="614" width="202" height="180" rx="12" stroke-width="1.6"/>
+  <text x="48" y="656" class="node" text-anchor="start">内容动作</text>
+  <text x="48" y="691" class="text" text-anchor="start">例如四向行走</text>
+  <text x="48" y="735" class="text" text-anchor="start">保留原动作</text>
+  <text x="48" y="765" class="text" text-anchor="start">和行进路线。</text>
+  <rect class="violet" x="30" y="818" width="202" height="278" rx="12" stroke-width="1.6"/>
+  <text x="48" y="861" class="node" text-anchor="start">风格参考动作</text>
+  <text x="48" y="898" class="text" text-anchor="start">例如一段舞蹈</text>
+  <path d="M47 923 L215 923" class="rule"/>
+  <text x="48" y="960" class="text" text-anchor="start">冻结的提取器</text>
+  <text x="48" y="990" class="text" text-anchor="start">输出三个频段。</text>
+  <text x="48" y="1042" class="text" text-anchor="start">冻结的 MotionCLIP</text>
+  <text x="48" y="1071" class="text" text-anchor="start">提取全局风格。</text>
+  <path class="wire" d="M232 654H270"/>
+  <path class="wire" d="M232 748H270"/>
+  <path class="wire" d="M232 858H270"/>
+  <path class="wire" d="M232 957H270"/>
+  <path class="wire" d="M232 1056H270"/>
+  <rect class="blue" x="275" y="614" width="366" height="80" rx="12" stroke-width="1.6"/>
+  <text x="291" y="649.0" class="node" text-anchor="start">内容潜码</text>
+  <text x="291" y="675.0" class="text" text-anchor="start">用预训练动作 VAE 编码</text>
+  <rect class="blue" x="275" y="710" width="366" height="84" rx="12" stroke-width="1.6"/>
+  <text x="291" y="747.0" class="node" text-anchor="start">根轨迹</text>
+  <text x="291" y="773.0" class="text" text-anchor="start">从内容动作编码根部运动</text>
+  <rect class="teal" x="275" y="818" width="366" height="80" rx="12" stroke-width="1.6"/>
+  <text x="291" y="853.0" class="node" text-anchor="start">轨迹频率</text>
+  <text x="291" y="879.0" class="text" text-anchor="start">只编码中高频里的根平移分量</text>
+  <rect class="violet" x="275" y="917" width="366" height="80" rx="12" stroke-width="1.6"/>
+  <text x="291" y="952.0" class="node" text-anchor="start">粗风格</text>
+  <text x="291" y="978.0" class="text" text-anchor="start">MotionCLIP 全局向量 + 低频投影</text>
+  <rect class="orange" x="275" y="1016" width="366" height="80" rx="12" stroke-width="1.6"/>
+  <text x="291" y="1051.0" class="node" text-anchor="start">细风格</text>
+  <text x="291" y="1077.0" class="text" text-anchor="start">编码中高频分量，再乘细节尺度 γ<tspan dy="4" font-size="15">f</tspan><tspan dy="-4"> </tspan></text>
+  <path class="wire" d="M641 654H685"/>
+  <path class="wire" d="M641 752H685"/>
+  <path class="wire" d="M641 957H685"/>
+  <path class="wire" d="M641 1056H685"/>
+  <path class="wire" d="M641 858H665V803H685"/>
+  <rect class="slate" x="690" y="614" width="360" height="80" rx="12" stroke-width="1.6"/>
+  <text x="706" y="649.0" class="node" text-anchor="start">拼入主序列</text>
+  <text x="706" y="675.0" class="text" text-anchor="start">拼接带噪潜码，并给定去噪步 t</text>
+  <rect class="teal" x="690" y="710" width="360" height="188" rx="12" stroke-width="1.6"/>
+  <text x="707" y="746" class="node" text-anchor="start">所有层 · 轨迹调制</text>
+  <text x="707" y="784" class="text" text-anchor="start">根轨迹 + 轨迹频率投影</text>
+  <text x="707" y="812" class="text" text-anchor="start">融合行进路线与根部节奏。</text>
+  <path d="M707 831 L1032 831" class="rule"/>
+  <text x="707" y="856" class="note" text-anchor="start">冻结的接触预测器另从内容动作</text>
+  <text x="707" y="881" class="note" text-anchor="start">提供足部接触时序的软提示。</text>
+  <rect class="violet" x="690" y="917" width="360" height="80" rx="12" stroke-width="1.6"/>
+  <text x="706" y="952.0" class="node" text-anchor="start">所有层 · 粗风格调制</text>
+  <text x="706" y="978.0" class="text" text-anchor="start">通过 AdaLN 调整体态和运动强度</text>
+  <rect class="orange" x="690" y="1016" width="360" height="80" rx="12" stroke-width="1.6"/>
+  <text x="706" y="1051.0" class="node" text-anchor="start">后段层 · 细风格调制</text>
+  <text x="706" y="1077.0" class="text" text-anchor="start">增强短促发力、震颤和次级运动</text>
+  </g>
+  <g id="sampling">
+  <path class="wire" d="M870 1096V1129"/>
+  <rect class="slate" x="690" y="1134" width="360" height="90" rx="12" stroke-width="1.6"/>
+  <text x="706" y="1174.0" class="node" text-anchor="start">DiT 预测噪声并迭代去噪</text>
+  <text x="706" y="1200.0" class="text" text-anchor="start">全局尺度 γ 缩放两路噪声预测之差</text>
+  <path class="wire" d="M690 1179H646"/>
+  <rect class="slate" x="365" y="1134" width="276" height="90" rx="12" stroke-width="1.6"/>
+  <text x="381" y="1174.0" class="node" text-anchor="start">恢复干净潜码</text>
+  <text x="381" y="1200.0" class="text" text-anchor="start">由 VAE 解码全身动作</text>
+  <path class="wire" d="M365 1179H321"/>
+  <rect class="blue" x="30" y="1134" width="286" height="90" rx="12" stroke-width="1.6"/>
+  <text x="46" y="1174.0" class="node" text-anchor="start">输出风格化动作</text>
+  <text x="46" y="1200.0" class="text" text-anchor="start">沿原路线迈出舞蹈步伐</text>
+  <text x="30" y="1260" class="text" text-anchor="start">主实验用 γ = 2.5、γ<tspan dy="4" font-size="15">f</tspan><tspan dy="-4"> </tspan> = 1.5。γ 较小时，单独提高 γ<tspan dy="4" font-size="15">f</tspan><tspan dy="-4"> </tspan> 对动作细节的影响也较小。</text>
+  <path d="M30 1286 L1050 1286" class="rule"/>
+  </g>
+  <g id="diffusion-training">
+  <text x="30" y="1328" class="section" text-anchor="start">训练迁移网络时，用同一段动作自重建</text>
+  <rect class="slate" x="30" y="1354" width="277" height="95" rx="12" stroke-width="1.6"/>
+  <text x="46" y="1396.5" class="node" text-anchor="start">同一片段提供条件</text>
+  <text x="46" y="1422.5" class="text" text-anchor="start">干净潜码加噪后送入 DiT</text>
+  <rect class="slate" x="352" y="1354" width="295" height="95" rx="12" stroke-width="1.6"/>
+  <text x="368" y="1396.5" class="node" text-anchor="start">预测噪声并解码</text>
+  <text x="368" y="1422.5" class="text" text-anchor="start">比较预测噪声与所加噪声</text>
+  <rect class="orange" x="692" y="1354" width="358" height="95" rx="12" stroke-width="1.6"/>
+  <text x="708" y="1396.5" class="node" text-anchor="start">用冻结的提取器核对重建结果</text>
+  <text x="708" y="1422.5" class="text" text-anchor="start">比较波形、振幅、频率与细节嵌入</text>
+  <path class="wire" d="M307 1401H347"/>
+  <path class="super" d="M692 1401H652"/>
+  </g>
 </svg>
