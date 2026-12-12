@@ -3276,6 +3276,18 @@
       "style"
     ]
   },
+  "pami-paper-notes": {
+    "topics": [
+      "generation",
+      "representation"
+    ],
+    "methods": [
+      "flow"
+    ],
+    "controls": [
+      "interaction"
+    ]
+  },
   "parasitic-co-denoising-paper-notes": {
     "topics": [
       "generation",

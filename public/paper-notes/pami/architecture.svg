@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1712" viewBox="0 0 1080 1712" role="img" aria-labelledby="title desc">
+  <title id="title">PAMI 怎样让行李箱随人体一起动？</title>
+  <desc id="desc">训练时 PamiVAE 将真实动作编码到交互潜空间，生成时 PamiGen 从文本和物体几何等条件预测同形状的潜变量。解码器根据人体根节点、双腕、双踝与一个自由分支逐帧投票决定物体平移，单独预测旋转。PamiRefiner 反复感知表面并小步调整人体与物体姿态。</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#455d72"/></marker>
+    <marker id="learn" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#aa6728"/></marker>
+    <marker id="cycle" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#24796f"/></marker>
+    <style>
+      text { font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; fill:#182f44; font-size:19px }
+      .title { font-size:34px; font-weight:700 }
+      .section { font-size:25px; font-weight:700 }
+      .node { font-size:21px; font-weight:700 }
+      .hint { font-size:17px; fill:#4e6173 }
+      .tag { font-size:17px; font-weight:700; fill:#227063 }
+      .warm { font-size:17px; font-weight:700; fill:#97531e }
+      .eq { font-family:Georgia,"Times New Roman",serif; font-size:25px; font-style:italic }
+      .blue { fill:#eaf4ff; stroke:#93b5d8 }
+      .violet { fill:#f4eefe; stroke:#baa1de }
+      .teal { fill:#e9f7f4; stroke:#82b8ac }
+      .orange { fill:#fff3e7; stroke:#daa475 }
+      .slate { fill:#f4f7fa; stroke:#b9cbd9 }
+      .white { fill:#fff; stroke:#c8d5e1 }
+      .arrow,.training,.loop { fill:none; stroke-width:2.5; stroke-linejoin:round }
+      .arrow { stroke:#455d72; marker-end:url(#tip) }
+      .training { stroke:#aa6728; stroke-dasharray:7 5; marker-end:url(#learn) }
+      .loop { stroke:#24796f; marker-end:url(#cycle) }
+      .rule { stroke:#cbd7e0; stroke-width:1.5 }
+    </style>
+  </defs>
+  <rect width="1080" height="1712" fill="#fff"/>
+  <g id="heading">
+  <text x="30" y="50" class="title" text-anchor="start">PAMI 如何让行李箱随人一起移动？</text>
+  <text x="30" y="84" class="hint" text-anchor="start">以“提起箱子，走几步，再放下”为例  ·  据原文图 2、式 (1)–(5) 与附录 B 重绘</text>
+  <path class="arrow" d="M753 77H795"/>
+  <text x="807" y="84" class="hint" text-anchor="start">生成</text>
+  <path class="training" d="M878 77H920"/>
+  <text x="933" y="84" class="hint" text-anchor="start">训练时编码</text>
+  <path class="rule" d="M30 107H1050"/>
+  </g>
+  <g id="latent">
+  <text x="30" y="148" class="section" text-anchor="start">01   同一种交互表示，两条获得它的路径</text>
+  <rect x="30" y="171" width="482" height="108" rx="12" class="orange" stroke-width="1.6"/>
+  <text x="48" y="203" class="node" text-anchor="start">训练样本  ·  真实的人体与物体轨迹</text>
+  <text x="48" y="233" class="body" text-anchor="start">人体分为根、躯干、左右臂、左右腿、左右手</text>
+  <text x="48" y="262" class="body" text-anchor="start">物体用旋转、世界平移和相对人体的偏移表示</text>
+  <rect x="568" y="171" width="482" height="108" rx="12" class="blue" stroke-width="1.6"/>
+  <text x="586" y="203" class="node" text-anchor="start">生成条件  ·  指令与物体形状</text>
+  <text x="586" y="233" class="body" text-anchor="start">文本经 CLIP 编码，物体网格用 BPS 表示</text>
+  <text x="586" y="262" class="body" text-anchor="start">另给人体静止姿态，从高斯噪声开始采样</text>
+  <path class="training" d="M271 279V310"/>
+  <path class="arrow" d="M809 279V310"/>
+  <rect x="30" y="313" width="482" height="108" rx="12" class="orange" stroke-width="1.6"/>
+  <text x="48" y="345" class="node" text-anchor="start">PamiVAE  ·  编码真实交互</text>
+  <text x="48" y="375" class="body" text-anchor="start">8 个人体部位编码器与 1 个物体编码器</text>
+  <text x="48" y="404" class="body" text-anchor="start">时间压缩为 1/4，再经 6 层时空注意力交互</text>
+  <rect x="568" y="313" width="482" height="108" rx="12" class="blue" stroke-width="1.6"/>
+  <text x="586" y="345" class="node" text-anchor="start">PamiGen  ·  Rectified Flow 生成交互</text>
+  <text x="586" y="375" class="body" text-anchor="start">10 层 Transformer 预测潜空间速度场</text>
+  <text x="586" y="404" class="body" text-anchor="start">以 CFG 2.5 反向积分 50 步，得到潜变量</text>
+  <path class="training" d="M271 421V453"/>
+  <path class="arrow" d="M809 421V453"/>
+  <rect x="30" y="456" width="1020" height="104" rx="12" class="violet" stroke-width="1.6"/>
+  <text x="49" y="490" class="node" text-anchor="start">交互潜变量 Z</text>
+  <text x="49" y="524" class="body" text-anchor="start">每 4 帧压成一组，形状为 (T / 4) × 9 × 16</text>
+  <text x="770" y="492" class="hint" text-anchor="start">每格 16 维</text>
+  <text x="770" y="526" class="hint" text-anchor="start">蓝色为人体，绿色为物体</text>
+  <rect x="454" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="454" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="454" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="486" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="486" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="486" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="518" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="518" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="518" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="550" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="550" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="550" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="582" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="582" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="582" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="614" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="614" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="614" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="646" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="646" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="646" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="678" y="477" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="1"/>
+  <rect x="678" y="498" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.76"/>
+  <rect x="678" y="519" width="26" height="16" rx="3.5" fill="#78a3d6" opacity="0.52"/>
+  <rect x="710" y="477" width="26" height="16" rx="3.5" fill="#289987" opacity="1"/>
+  <rect x="710" y="498" width="26" height="16" rx="3.5" fill="#289987" opacity="0.76"/>
+  <rect x="710" y="519" width="26" height="16" rx="3.5" fill="#289987" opacity="0.52"/>
+  </g>
+  <g id="decoder">
+  <text x="30" y="609" class="section" text-anchor="start">02   PamiVAE 解码，逐帧确定箱子的位置</text>
+  <path class="arrow" d="M779 560 V623 H270 V642"/>
+  <path class="arrow" d="M779 623 V642"/>
+  <circle cx="779" cy="623" r="4" fill="#455d72" stroke="#455d72" stroke-width="0"/>
+  <rect x="30" y="645" width="482" height="107" rx="12" class="blue" stroke-width="1.6"/>
+  <text x="48" y="677" class="node" text-anchor="start">人体解码器  ·  恢复到原始帧率</text>
+  <text x="48" y="707" class="body" text-anchor="start">融合 8 路部位特征，恢复全身及手指姿态</text>
+  <text x="48" y="736" class="body" text-anchor="start">正向运动学给出各锚点的位置 p 和朝向 R</text>
+  <rect x="568" y="645" width="482" height="107" rx="12" class="teal" stroke-width="1.6"/>
+  <text x="586" y="677" class="node" text-anchor="start">物体解码器  ·  分开预测平移与旋转</text>
+  <text x="586" y="707" class="body" text-anchor="start">预测相对偏移 Δ、自由位置及每帧的权重分数</text>
+  <text x="586" y="736" class="body" text-anchor="start">另行解码物体的 6D 旋转表示</text>
+  <path class="arrow" d="M270 752V783"/>
+  <path class="arrow" d="M809 752V783"/>
+  <rect x="30" y="786" width="1020" height="260" rx="12" class="white" stroke-width="1.6"/>
+  <text x="49" y="821" class="node" text-anchor="start">5 个人体锚点 + 1 个自由分支</text>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M65 1018H387" fill="none" stroke="#d1dce6" stroke-width="2"/>
+    <path d="M153 875L155 904L157 926" fill="none" stroke="#96b7d5" stroke-width="34"/>
+    <path d="M153 858V882M131 879L152 877L177 881M143 927H168" fill="none" stroke="#6487a9" stroke-width="13"/>
+    <path d="M146 925L128 961L111 1008L100 1012M167 925L197 965L190 1008L206 1014" fill="none" stroke="#6487a9" stroke-width="14"/>
+    <path d="M129 880L105 906L99 940M177 881L209 905L240 928" fill="none" stroke="#6487a9" stroke-width="12"/>
+    <circle cx="153" cy="850" r="16" fill="#6487a9"/>
+    <rect x="207" y="940" width="86" height="62" rx="10" fill="#c3e9de" stroke="#287b6c" stroke-width="3"/>
+    <path d="M229 940V928H264V940M221 943V1000M279 943V1000" stroke="#287b6c" fill="none" stroke-width="3"/>
+    <path d="M99 940L250 971M155 925L250 971M111 1008L250 971M190 1008L250 971M240 928L250 971" fill="none" stroke="#b77733" stroke-width="1.8" stroke-dasharray="4 3"/>
+    </g>
+  <circle cx="99" cy="940" r="6" fill="#f5b452" stroke="#9d5c1b" stroke-width="1.7"/>
+  <circle cx="155" cy="925" r="6" fill="#f5b452" stroke="#9d5c1b" stroke-width="1.7"/>
+  <circle cx="111" cy="1008" r="6" fill="#f5b452" stroke="#9d5c1b" stroke-width="1.7"/>
+  <circle cx="190" cy="1008" r="6" fill="#f5b452" stroke="#9d5c1b" stroke-width="1.7"/>
+  <circle cx="240" cy="928" r="6" fill="#f5b452" stroke="#9d5c1b" stroke-width="1.7"/>
+  <circle cx="250" cy="971" r="6" fill="#147460" stroke="#fff" stroke-width="2"/>
+  <text x="231" y="868" class="hint" text-anchor="start">根节点</text>
+  <text x="231" y="894" class="hint" text-anchor="start">双腕、双踝</text>
+  <text x="302" y="973" class="tag" text-anchor="start">箱子位置</text>
+  <path class="rule" d="M405 806V1026"/>
+  <text x="432" y="822" class="node" text-anchor="start">先把各票转回同一个世界坐标系</text>
+  <text x="432" y="856" class="body" text-anchor="start">人体锚点  ·  用该部位的位置、朝向和偏移计算 p + RΔ</text>
+  <text x="432" y="887" class="body" text-anchor="start">自由分支  ·  直接预测位置，便于松手后让箱子留在地上</text>
+  <text x="432" y="929" class="node" text-anchor="start">再用 softmax 权重对六个候选位置求加权和</text>
+  <text x="432" y="965" class="body" text-anchor="start">每一帧重新分配权重，物体旋转单独输出。</text>
+  <text x="432" y="1003" class="tag" text-anchor="start">粗结果 = 人体动作 + 物体平移与旋转</text>
+  <text x="432" y="1029" class="hint" text-anchor="start">权重反映预测贡献，无法直接当作手指接触标签。</text>
+  </g>
+  <g id="refine">
+  <text x="30" y="1091" class="section" text-anchor="start">03   PamiRefiner 重算表面几何，递归修正接触</text>
+  <path class="arrow" d="M813 1046V1109H262V1126"/>
+  <path class="arrow" d="M813 1109V1126"/>
+  <circle cx="813" cy="1109" r="4" fill="#455d72" stroke="#455d72" stroke-width="0"/>
+  <rect x="30" y="1129" width="466" height="109" rx="12" class="blue" stroke-width="1.6"/>
+  <text x="48" y="1161" class="node" text-anchor="start">远程探针  ·  观察全身与箱子的距离</text>
+  <text x="48" y="1191" class="body" text-anchor="start">从 512 个物体表面采样点中找最近点</text>
+  <text x="48" y="1220" class="body" text-anchor="start">编码关节指向表面的方向、距离和法线</text>
+  <rect x="531" y="1129" width="464" height="109" rx="12" class="teal" stroke-width="1.6"/>
+  <text x="549" y="1161" class="node" text-anchor="start">近程探针  ·  观察手指附近的形状</text>
+  <text x="549" y="1191" class="body" text-anchor="start">在 16,384 个表面采样点中，查询指关节</text>
+  <text x="549" y="1220" class="body" text-anchor="start">和指尖周围 4 cm 内的点，每处最多 64 个</text>
+  <path class="arrow" d="M262 1238V1270"/>
+  <path class="arrow" d="M762 1238V1254H414V1270"/>
+  <rect x="30" y="1273" width="466" height="105" rx="12" class="violet" stroke-width="1.6"/>
+  <text x="48" y="1305" class="node" text-anchor="start">每帧 54 个 token，经过 4 层时空网络</text>
+  <text x="48" y="1335" class="body" text-anchor="start">22 个身体关节 + 30 个手指关节</text>
+  <text x="48" y="1364" class="body" text-anchor="start">再加入物体与全局 token，预测小幅修正</text>
+  <rect x="531" y="1273" width="464" height="105" rx="12" class="teal" stroke-width="1.6"/>
+  <text x="549" y="1305" class="node" text-anchor="start">更新人体及箱子的位姿</text>
+  <text x="549" y="1335" class="body" text-anchor="start">调整关节旋转、根运动与物体刚体位姿</text>
+  <text x="549" y="1364" class="body" text-anchor="start">单步物体平移与转角上限为 5 cm、10°</text>
+  <path class="arrow" d="M496 1325H528"/>
+  <path class="loop" d="M995 1325H1035V1109H813"/>
+  <text x="876" y="1091" class="tag" text-anchor="start">更新后重测</text>
+  <path class="arrow" d="M762 1378V1405"/>
+  <rect x="30" y="1408" width="965" height="63" rx="12" class="teal" stroke-width="1.6"/>
+  <text x="50" y="1448" class="node" text-anchor="start">推理共 4 轮</text>
+  <text x="194" y="1448" class="body" text-anchor="start">得到 SMPL-H 全身和手指动作，以及同一时间轴上逐帧的物体位置与朝向。</text>
+  </g>
+  <g id="training">
+  <path class="rule" d="M30 1491H1050"/>
+  <text x="30" y="1530" class="section" text-anchor="start">训练时，各阶段分别学习什么？</text>
+  <text x="30" y="1567" class="warm" text-anchor="start">PamiVAE</text>
+  <text x="196" y="1567" class="hint" text-anchor="start">重建真实交互并监督投票后的位置。用小于 1 cm 的距离标记接触，无接触时鼓励选择自由分支。</text>
+  <text x="30" y="1604" class="warm" text-anchor="start">PamiGen</text>
+  <text x="196" y="1604" class="hint" text-anchor="start">学习潜空间速度场，解码后检查轨迹，并在接触帧约束自由票与人体票的一致性。</text>
+  <text x="30" y="1641" class="warm" text-anchor="start">PamiRefiner</text>
+  <text x="196" y="1641" class="hint" text-anchor="start">冻结前两项，交替用扰动过的重建动作和生成动作训练，按 1 ∶ 1 取批次，展开 3 轮。</text>
+  <text x="196" y="1674" class="hint" text-anchor="start">前者对照真实动作恢复，后者优化接触、穿透、支撑、平滑与非交互区域的保持。</text>
+  </g>
+</svg>
