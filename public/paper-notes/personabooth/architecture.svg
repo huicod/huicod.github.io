@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1778" viewBox="0 0 1080 1778" role="img" aria-labelledby="title desc">
+  <title id="title">PersonaBooth 如何把参考动作中的个人风格用于新的文本指令？</title>
+  <desc id="desc">参考动作经冻结的动作编码器和可训练的 Transformer 生成个性特征和个性词向量。多参考推理时，先用平均词向量和指令编码查询，按动作与查询的相关性选取参考并加权。合成的词向量与动作特征分别送入文本编码器和动作扩散模型。冻结原始主干，训练新增模块时使用去噪与同一角色的对比监督。</desc>
+  <defs>
+    <marker id="arr-line" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A6478"/></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086858"/></marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#A25A18"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235D98"/></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#704DA2"/></marker>
+    <style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} path{stroke-linecap:round;stroke-linejoin:round}</style>
+  </defs>
+  <rect width="100%" height="100%" fill="white"/>
+  <g id="entry">
+  <text x="30" y="50" font-size="35" text-anchor="start" fill="#162F44" font-weight="700">PersonaBooth 如何把参考动作的风格带到新动作中？</text>
+  <text x="31" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">依据论文图 2、3 和式 (1)–(11) 重绘，跳舞指令沿用图 2。</text>
+  <path d="M635 81h33" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <text x="681" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">推理</text>
+  <path d="M749 81h31" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <text x="793" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">迭代</text>
+  <path d="M866 81h34" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <text x="913" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">训练监督</text>
+  <path d="M30 110H1050" fill="none" stroke="#CAD8E2" stroke-width="1.6"/>
+  <text x="30" y="149" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">01  同一角色的多段参考，哪些更适合这条指令？</text>
+  <rect class="panel" x="30" y="174" width="636" height="93" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="50" y="210" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">参考动作集  M₁ … Mₙ</text>
+  <text x="50" y="246" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">同一演员以相同风格做不同动作，20 帧/秒，每帧 263 维。</text>
+  <rect class="panel" x="697" y="174" width="353" height="93" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="717" y="210" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">目标文本</text>
+  <text x="717" y="246" font-size="21" text-anchor="start" fill="#162F44" font-weight="400">“A person is dancing.”</text>
+  <path d="M344 267V296" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <path d="M873 267V296" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <rect class="panel" x="30" y="299" width="636" height="176" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="50" y="335" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">逐段提取个性特征</text>
+  <rect class="panel" x="50" y="351" width="245" height="48" rx="8" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="172" y="382" font-size="19" text-anchor="middle" fill="#235D98" font-weight="700">Motion CLIP · 冻结</text>
+  <path d="M300 375h43" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <rect class="panel" x="350" y="351" width="295" height="48" rx="8" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="498" y="382" font-size="19" text-anchor="middle" fill="#235D98" font-weight="700">个性 Transformer · 可训练</text>
+  <text x="50" y="430" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">输出动作特征序列 Vᵢ*，首位 [CLS] 经 MLP 得到 512 维 Pᵢ*。</text>
+  <text x="50" y="456" font-size="18" text-anchor="start" fill="#486476" font-weight="400">另保留每段 Motion CLIP 的全局特征，供下方计算相似度。</text>
+  <path d="M666 418H695" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <rect class="panel" x="697" y="299" width="353" height="176" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="716" y="335" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">用平均词向量预选参考</text>
+  <text x="716" y="372" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">先对所有 Pᵢ* 取平均，</text>
+  <text x="716" y="404" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">结合目标文本，调用下方的</text>
+  <text x="716" y="436" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">个性化文本编码器得到查询。</text>
+  <path d="M344 475V503" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <path d="M873 475V503" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <rect class="panel" x="30" y="506" width="1020" height="212" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="50" y="543" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">上下文感知融合  CAF</text>
+  <text x="50" y="581" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">计算各段全局特征与查询的余弦相似度。</text>
+  <text x="50" y="613" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">选出最相关的至多 5 段，用 softmax 分配权重。</text>
+  <text x="50" y="645" font-size="18" text-anchor="start" fill="#486476" font-weight="400">单段推理直接使用这段的 P* 与 V*，无需筛选。</text>
+  <text x="615" y="542" font-size="18" text-anchor="start" fill="#486476" font-weight="400">7 段参考的权重示意，灰色表示未选入</text>
+  <rect x="623" y="579" width="37" height="29" rx="3" fill="#24796F"/>
+  <text x="641.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">1</text>
+  <rect x="681" y="605" width="37" height="3" rx="3" fill="#ABBDCB"/>
+  <text x="699.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">2</text>
+  <rect x="739" y="560" width="37" height="48" rx="3" fill="#24796F"/>
+  <text x="757.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">3</text>
+  <rect x="797" y="571" width="37" height="37" rx="3" fill="#24796F"/>
+  <text x="815.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">4</text>
+  <rect x="855" y="605" width="37" height="3" rx="3" fill="#ABBDCB"/>
+  <text x="873.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">5</text>
+  <rect x="913" y="587" width="37" height="21" rx="3" fill="#24796F"/>
+  <text x="931.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">6</text>
+  <rect x="971" y="568" width="37" height="40" rx="3" fill="#24796F"/>
+  <text x="989.5" y="635" font-size="17" text-anchor="middle" fill="#486476" font-weight="400">7</text>
+  <path d="M50 660H1030" fill="none" stroke="#CAD8E2" stroke-width="1.4"/>
+  <text x="280" y="696" font-size="21" text-anchor="middle" fill="#704DA2" font-weight="700">同一组权重  →  P* = Σ wᵢ Pᵢ*</text>
+  <text x="797" y="696" font-size="21" text-anchor="middle" fill="#235D98" font-weight="700">同一组权重  →  V* = Σ wᵢ Vᵢ*</text>
+  <path d="M280 718V746" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M797 718V746" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  </g>
+  <g id="adapters">
+  <rect class="panel" x="30" y="749" width="498" height="202" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="50" y="784" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">文本分支  ·  用融合后的 P* 重新编码</text>
+  <text x="50" y="818" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">原句与个性化句共享冻结的 CLIP。</text>
+  <text x="50" y="850" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">“[P*] person is dancing.”</text>
+  <text x="50" y="882" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">用 P* 替换占位词的嵌入，保留原句信息。</text>
+  <path d="M50 899H508" fill="none" stroke="#CEC1E4" stroke-width="1.4"/>
+  <text x="279" y="931" font-size="19" text-anchor="middle" fill="#704DA2" font-weight="700">T* = 原句特征 + sₜ tanh(γₜ) × 个性化句特征</text>
+  <rect class="panel" x="552" y="749" width="498" height="202" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="572" y="784" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">动作分支  ·  把 V* 送入新增适配层</text>
+  <text x="572" y="818" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">V* 保留参考动作中的时序信息。</text>
+  <text x="572" y="850" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">适配层将 V* 与当前动作隐状态 z 拼接，</text>
+  <text x="572" y="882" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">做自注意力，再用门控残差调整 z。</text>
+  <path d="M572 899H1030" fill="none" stroke="#AECBE3" stroke-width="1.4"/>
+  <text x="801" y="931" font-size="20" text-anchor="middle" fill="#235D98" font-weight="700">z′ = z + sᵥ tanh(γᵥ) × Adapt([z, V*])</text>
+  </g>
+  <g id="sampling">
+  <text x="540" y="996" font-size="25" text-anchor="middle" fill="#162F44" font-weight="700">02  两路条件共同引导 MDM，迭代去噪 50 步</text>
+  <rect class="panel" x="30" y="1022" width="1020" height="267" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <rect class="panel" x="50" y="1046" width="309" height="113" rx="13" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <path d="M203 951V1043" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M878 951V1010H545V1043" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="204" y="1078" font-size="21" text-anchor="middle" fill="#086858" font-weight="700">原自注意力 · 冻结</text>
+  <text x="204" y="1112" font-size="19" text-anchor="middle" fill="#162F44" font-weight="400">输入 T*、扩散步 t、</text>
+  <text x="204" y="1140" font-size="19" text-anchor="middle" fill="#162F44" font-weight="400">带噪动作，得到 z</text>
+  <path d="M365 1102H389" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="395" y="1046" width="300" height="113" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="545" y="1078" font-size="21" text-anchor="middle" fill="#235D98" font-weight="700">新增适配层 · 可训练</text>
+  <text x="545" y="1112" font-size="19" text-anchor="middle" fill="#162F44" font-weight="400">参考动作条件 V*</text>
+  <text x="545" y="1140" font-size="19" text-anchor="middle" fill="#162F44" font-weight="400">在此把 z 更新为 z′</text>
+  <path d="M701 1102H725" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="731" y="1046" width="299" height="113" rx="13" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="880" y="1078" font-size="21" text-anchor="middle" fill="#086858" font-weight="700">原前馈层 · 冻结</text>
+  <text x="880" y="1112" font-size="19" text-anchor="middle" fill="#162F44" font-weight="400">继续通过其余网络层，</text>
+  <text x="880" y="1140" font-size="19" text-anchor="middle" fill="#162F44" font-weight="400">预测干净动作</text>
+  <path d="M880 1159V1181" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="50" y="1185" width="980" height="85" rx="10" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="70" y="1219" font-size="22" text-anchor="start" fill="#086858" font-weight="700">双条件引导 CFG</text>
+  <text x="276" y="1219" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">用完整条件、去掉文本条件、去掉动作条件的预测，分别算两路引导。</text>
+  <text x="70" y="1252" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">按 b 和 1 − b 加权两路结果，更新带噪动作。首轮从高斯噪声开始，后续轮次接收上轮结果。</text>
+  <path d="M50 1227H13V1102H48" fill="none" stroke="#086858" stroke-width="2.6" marker-end="url(#arr-teal)"/>
+  <path d="M540 1289V1318" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="30" y="1321" width="1020" height="70" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="50" y="1364" font-size="22" text-anchor="start" fill="#086858" font-weight="700">最终输出</text>
+  <text x="192" y="1364" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">按文本指令生成一段跳舞动作，在生成的三维骨架运动中体现参考角色的风格。</text>
+  </g>
+  <g id="training">
+  <text x="30" y="1439" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">03  训练阶段如何学会跨动作保留风格？</text>
+  <text x="769" y="1439" font-size="18" text-anchor="start" fill="#486476" font-weight="400">单段重建 + 对比监督  ·  无 CAF</text>
+  <rect class="panel" x="30" y="1464" width="497" height="159" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="50" y="1500" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">动作重建  ·  同一动作裁两次</text>
+  <text x="50" y="1537" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">一份作参考，另一份作为干净目标再加噪。</text>
+  <text x="50" y="1570" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">用目标与预测的误差、几何损失训练去噪。</text>
+  <text x="50" y="1602" font-size="18" text-anchor="start" fill="#486476" font-weight="400">训练时 T* 和 V* 各有 10% 的概率被丢弃。</text>
+  <rect class="panel" x="553" y="1464" width="497" height="159" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="573" y="1500" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">个性聚合  ·  同一角色的正样本</text>
+  <text x="573" y="1537" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">另取演员与风格相同的动作作为正样本。</text>
+  <text x="573" y="1570" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">比较投影后的 [CLS] 特征，拉近同一角色，</text>
+  <text x="573" y="1603" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">同时拉开不同角色的距离。</text>
+  <path d="M278 1623V1653" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <path d="M801 1623V1653" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <rect class="panel" x="30" y="1656" width="1020" height="98" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="50" y="1693" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">联合训练</text>
+  <text x="190" y="1693" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">重建目标 + 0.01 × 个性聚合损失，更新个性提取模块、适配层与门控参数。</text>
+  <text x="50" y="1731" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">保持冻结的部分包括预先对齐的动作编码器、CLIP 文本编码器以及 MDM 原有参数。</text>
+  </g>
+</svg>

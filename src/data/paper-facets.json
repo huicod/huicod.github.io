@@ -3367,6 +3367,19 @@
       "interaction"
     ]
   },
+  "personabooth-paper-notes": {
+    "topics": [
+      "generation",
+      "representation"
+    ],
+    "methods": [
+      "diffusion",
+      "retrieval"
+    ],
+    "controls": [
+      "style"
+    ]
+  },
   "personagest-paper-notes": {
     "topics": [
       "gesture",
