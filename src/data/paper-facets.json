@@ -3753,6 +3753,19 @@
       "style"
     ]
   },
+  "riven-paper-notes": {
+    "topics": [
+      "video",
+      "generation"
+    ],
+    "methods": [
+      "tokens",
+      "language"
+    ],
+    "controls": [
+      "interaction"
+    ]
+  },
   "rmg-paper-notes": {
     "topics": [
       "generation",

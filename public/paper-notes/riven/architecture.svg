@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1850" viewBox="0 0 1080 1850" role="img" aria-labelledby="title desc">
+  <title id="title">RIVEN 如何根据第一视角视频生成佩戴者的反应？</title>
+  <desc id="desc">模型从同一次视觉语言前向计算读取第 36、27、18 层的特征。RIV 作为自注意力前缀，AEM 作为交叉注意力的键和值，二者共同引导掩码和残差生成，最后通过冻结的解码器输出全身动作。下方说明训练期监督。</desc>
+  <defs>
+    <marker id="arr-line" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A6478"/></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086858"/></marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#A25A18"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235D98"/></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#704DA2"/></marker>
+    <style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} path{stroke-linecap:round;stroke-linejoin:round}</style>
+  </defs>
+  <rect width="100%" height="100%" fill="white"/>
+  <g id="entry">
+  <text x="30" y="50" font-size="34" text-anchor="start" fill="#162F44" font-weight="700">RIVEN 如何从第一视角视频生成拍摄者的下一步反应？</text>
+  <text x="31" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">依据原文图 2、式 (1)–(2) 与附录 A、C.5 重绘。</text>
+  <path d="M533 81h33" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <text x="580" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">全局前缀</text>
+  <path d="M677 81h31" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <text x="721" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">证据记忆</text>
+  <path d="M830 81h34" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <text x="875" y="88" font-size="18" text-anchor="start" fill="#486476" font-weight="400">训练与初始化</text>
+  <path d="M30 110H1050" fill="none" stroke="#CAD8E2" stroke-width="1.6"/>
+  <text x="30" y="149" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">01  只看反应开始前的视频，读取模型作答前的隐藏状态</text>
+  <rect class="panel" x="30" y="173" width="493" height="92" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <rect class="panel" x="544" y="173" width="506" height="92" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="50" y="209" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">第一视角视频</text>
+  <text x="50" y="242" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">例如，镜头中出现菜单，画面在抬手前结束。</text>
+  <text x="564" y="209" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">固定任务指令</text>
+  <text x="564" y="242" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">所有样本都询问拍摄者接下来会做什么。</text>
+  <path d="M272 265v28" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M798 265v28" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="30" y="296" width="1020" height="85" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="50" y="331" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">Qwen3-VL-4B-Instruct  ·  冻结</text>
+  <text x="465" y="331" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">视频与指令一起前向计算一次，无需生成文字回答。</text>
+  <text x="50" y="363" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">RoleAdapter 从同一次计算中分两路取特征，两路在进入动作生成器之前互不依赖。</text>
+  </g>
+  <g id="conditions">
+  <path d="M232 381v29" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M754 381v29" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="30" y="413" width="405" height="360" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <rect class="panel" x="453" y="413" width="597" height="360" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="50" y="450" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">RIV  ·  反应意图向量</text>
+  <text x="473" y="450" font-size="22" text-anchor="start" fill="#086858" font-weight="700">AEM  ·  可查询的证据记忆</text>
+  <rect class="panel" x="50" y="469" width="365" height="130" rx="9" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="66" y="502" font-size="20" text-anchor="start" fill="#704DA2" font-weight="700">第 36 层  ·  提示末尾 16 个位置</text>
+  <text x="66" y="539" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">逐位置投影，对有效位置求均值，</text>
+  <text x="66" y="570" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">再做层归一化和线性映射。</text>
+  <path d="M232 599v26" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <rect class="panel" x="50" y="628" width="365" height="53" rx="9" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="232" y="661" font-size="21" text-anchor="middle" fill="#704DA2" font-weight="700">全局前缀  r  ·  1 × 512</text>
+  <text x="50" y="716" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">把 r 放在动作序列最前面。</text>
+  <text x="50" y="748" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">每层自注意力都能读到这个前缀。</text>
+  <rect class="panel" x="471" y="469" width="263" height="130" rx="9" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <rect class="panel" x="748" y="469" width="284" height="130" rx="9" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="602" y="502" font-size="19" text-anchor="middle" fill="#086858" font-weight="700">第 27 层  ·  视觉序列</text>
+  <text x="890" y="502" font-size="19" text-anchor="middle" fill="#086858" font-weight="700">第 18 层  ·  提示末尾</text>
+  <text x="602" y="539" font-size="18" text-anchor="middle" fill="#162F44" font-weight="400">按词元顺序分为 16 段，</text>
+  <text x="602" y="570" font-size="18" text-anchor="middle" fill="#162F44" font-weight="400">各段求均值再投影。</text>
+  <text x="890" y="539" font-size="18" text-anchor="middle" fill="#162F44" font-weight="400">4 个可学习的查询读取</text>
+  <text x="890" y="570" font-size="18" text-anchor="middle" fill="#162F44" font-weight="400">末尾 16 个位置的投影。</text>
+  <path d="M602 599v26" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <path d="M890 599v26" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="471" y="628" width="561" height="53" rx="9" fill="#FFFFFF" stroke="#C2D1DF" stroke-width="1.6"/>
+  <text x="751" y="661" font-size="20" text-anchor="middle" fill="#086858" font-weight="700">16 个视觉词元 + 4 个提示词元  →  20 × 512</text>
+  <text x="473" y="716" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">加上类型嵌入后拼接并归一化，得到记忆 e。</text>
+  <text x="473" y="748" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">每层交叉注意力用动作特征作 Q，以 e 为 K、V。</text>
+  </g>
+  <g id="generation">
+  <path d="M61 773V1207H104" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M1019 773V1207H976" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <path d="M61 1035H104" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M1019 1035H976" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <text x="107" y="827" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">02  基础码与残差码共用两路条件</text>
+  <text x="972" y="827" font-size="18" text-anchor="end" fill="#486476" font-weight="400">以 3 秒反应为例，长度由评测给定</text>
+  <rect class="panel" x="107" y="851" width="866" height="91" rx="11" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="128" y="886" font-size="20" text-anchor="start" fill="#162F44" font-weight="700">目标长度 L = 60 帧，压缩 4 倍后有 15 个待填位置。</text>
+  <text x="128" y="921" font-size="18" text-anchor="start" fill="#486476" font-weight="400">起始序列</text>
+  <rect x="230" y="901" width="53" height="26" rx="4" fill="#E6DBF9" stroke="#9777BD" stroke-width="1.4"/>
+  <text x="256" y="921" font-size="18" text-anchor="middle" fill="#704DA2" font-weight="700">r</text>
+  <rect x="292" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="323" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="354" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="385" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="416" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="447" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="478" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="509" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="540" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="571" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="602" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="633" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="664" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="695" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <rect x="726" y="901" width="24" height="26" rx="4" fill="#E2EAF1" stroke="#ADC2D3" stroke-width="1.4"/>
+  <text x="775" y="921" font-size="18" text-anchor="start" fill="#486476" font-weight="400">15 个 [MASK]</text>
+  <path d="M540 942v28" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="107" y="973" width="866" height="126" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="128" y="1009" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">基础码  ·  掩码 Transformer</text>
+  <text x="952" y="1009" font-size="20" text-anchor="end" fill="#235D98" font-weight="700">18 轮并行填空</text>
+  <text x="128" y="1045" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">双向读取上下文，保留置信度高的预测，其余位置重新遮住，下一轮再填。</text>
+  <text x="128" y="1078" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">得到第 1 层的 15 个基础码，先确定整段反应的大致结构。</text>
+  <path d="M540 1099v39" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="107" y="1141" width="866" height="129" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="128" y="1178" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">残差码  ·  残差 Transformer</text>
+  <text x="952" y="1178" font-size="20" text-anchor="end" fill="#235D98" font-weight="700">按量化层级生成 5 步</text>
+  <text x="128" y="1215" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">根据已生成的低层码，依次预测第 2 到第 6 层，补充动作细节。</text>
+  <text x="128" y="1248" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">每层都覆盖这 15 个位置，共得到 6 组码序列。</text>
+  <rect class="panel" x="30" y="1303" width="359" height="102" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <rect class="panel" x="422" y="1303" width="628" height="102" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <path d="M540 1270v15H209V1300" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <text x="50" y="1341" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">冻结的 RVQ 解码器</text>
+  <text x="50" y="1377" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">将离散码重建为连续动作。</text>
+  <path d="M389 1354H419" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <text x="444" y="1341" font-size="22" text-anchor="start" fill="#086858" font-weight="700">输出  ·  以身体为中心的三维全身反应</text>
+  <text x="444" y="1377" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">22 个关节、20 帧/秒。例如，拍摄者朝菜单抬起右臂。</text>
+  </g>
+  <g id="train">
+  <text x="30" y="1461" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">03  训练时，反应描述和重演动捕分别用在哪里？</text>
+  <rect class="panel" x="30" y="1486" width="500" height="181" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <rect class="panel" x="550" y="1486" width="500" height="181" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="50" y="1523" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">视觉语言模型  ·  LoRA 适配</text>
+  <text x="50" y="1559" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">先用 1 万条第一视角记录预训练。</text>
+  <text x="50" y="1591" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">再用从动作提取的结构化计划与人工描述</text>
+  <text x="50" y="1623" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">作监督，微调后冻结。生成时不提供答案。</text>
+  <text x="570" y="1523" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">残差 VQ-VAE  ·  学习动作码</text>
+  <text x="570" y="1559" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">演员依描述重演反应，提供动捕序列。</text>
+  <text x="570" y="1591" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">仅首级量化器用 HumanML3D 权重初始化。</text>
+  <text x="570" y="1623" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">在 EgoReReal 上训练后，固定编码与解码。</text>
+  <path d="M280 1667v28" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <path d="M800 1667v28" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)" stroke-dasharray="7 7"/>
+  <rect class="panel" x="30" y="1698" width="1020" height="126" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="50" y="1734" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">从头训练 RoleAdapter 和两种动作 Transformer</text>
+  <text x="50" y="1771" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">训练残差层时给定真实的低层码。RIV、AEM 各自以 10% 的概率被替换成学到的空条件。</text>
+  <text x="50" y="1804" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">主实验推理时保留两路条件，残差层改用模型生成的低层码。</text>
+  </g>
+</svg>

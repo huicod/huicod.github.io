@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIVEN · 从动作到五项计划标签</title>
+<style>
+:root{color-scheme:light dark;--fg:#17364b;--sub:#436374;--line:#cadde0;--bg:#f5faf9;--box:#fff;--green:#086b5b;--purple:#6542a1}
+@media(prefers-color-scheme:dark){:root{--fg:#eff9fb;--sub:#bdd3df;--line:#355368;--bg:#152634;--box:#203342;--green:#71e0c9;--purple:#d0b5ff}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{border-radius:14px;border:1px solid var(--line);padding:16px 18px 14px;background:var(--bg);max-width:830px;margin:auto}
+header,.hand,.hint,.sub{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header strong{font-size:17px}
+header span{font-size:12px;color:var(--purple)}
+button,select{font:inherit;color:inherit;background:var(--box);padding:5px 9px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+button{font-size:13px}
+.hand{justify-content:flex-start;margin:11px 0}
+.hand button{margin-left:auto}
+.line{display:grid;grid-template-columns:82px 1fr 82px;align-items:center;min-height:34px;gap:10px}
+.line output{text-align:right;font-weight:650}
+input{min-width:0;width:100%;height:25px;margin:0;accent-color:var(--green);cursor:pointer}
+.hint{color:var(--sub);font-size:12px;margin:6px 0 12px}
+.sub{border-top:1px solid var(--line);padding-top:10px;margin-bottom:7px}
+.sub span{color:var(--sub);font-size:12px}
+#fields{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#fields div{display:flex;flex-direction:column;gap:3px;text-align:center;padding:7px 0;border:1px solid var(--line);border-radius:6px;background:var(--box);font-size:12px;color:var(--sub)}
+#fields b{font:600 14px/1.4 ui-monospace,Consolas,monospace;color:var(--green)}
+#contrast{margin:10px 0 8px;line-height:1.55}
+#actual{padding:8px 10px;border-left:3px solid var(--purple);border-radius:3px;background:var(--box);color:var(--purple);font-weight:600;font-size:13px}
+@media(max-width:510px){body{font-size:13px}main{padding:13px 11px}header strong{font-size:15px}header span,.sub span,.hint{font-size:11px}.line{grid-template-columns:66px 1fr 69px;gap:6px}.hint{flex-wrap:wrap;gap:2px}.hand{gap:6px}#fields{gap:4px}#fields b{font-size:12px}#fields div{font-size:11px}#actual{font-size:12px;padding:7px}}
+@media(max-width:319px){body{font-size:12px}header strong{font-size:14px}header span{font-size:10px}button,select{padding:4px 5px}#fields{gap:2px}#fields b{font-size:10.5px}.line{grid-template-columns:58px 1fr 63px}.sub span{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>哪些动作会改变计划？</strong><span>表 8 · 规则演算</span></header>
+<div class="hand"><label for="arm">手臂动作</label>
+<select id="arm"><option>右手指向</option><option>右手挥动</option><option>双手下垂</option></select>
+<button type="button" id="reset">重置</button></div>
+<label class="line">向前位移<input type="range" aria-label="向前位移，厘米" id="distance" min="0" max="600" value="0" step="10"><output for="distance" id="dist"></output></label>
+<label class="line">骨盆下沉<input type="range" aria-label="骨盆下沉，厘米" id="drop" min="0" max="55" value="0" step="1"><output for="drop" id="height"></output></label>
+<label class="line">动作帧数<input type="range" aria-label="动作帧数" id="frames" min="24" max="88" value="60" step="4"><output for="frames" id="duration"></output></label>
+<div class="hint"><span>匀速直行，无转身、无上跃</span><span id="speed"></span></div>
+<div class="sub"><strong>训练用的五项计划</strong><span>时长按最近档位取值</span></div>
+<div id="fields" aria-live="polite">
+<div>移动<b id="loc"></b></div><div>方向<b id="dir"></b></div><div>转身<b>none</b></div><div>姿态<b id="pose"></b></div><div>时长 / 秒<b id="bin"></b></div>
+</div>
+<p id="contrast"></p>
+<div id="actual"></div>
+<noscript>请启用 JavaScript 查看训练标签与实际动作长度。</noscript>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function show(id,text){el(id).textContent=text}
+function update(){
+ const cm=Number(el('distance').value),drop=Number(el('drop').value),n=Number(el('frames').value);
+ const speed=(cm/100)*20/(n-1),t=n/20;
+ const bin=n<=40?'1.5':n<=60?'2.5':n<=79?'3.5':'4.4';
+ show('dist',(cm/100).toFixed(1)+' 米');
+ show('height',drop+' 厘米');
+ show('duration',n+' 帧');
+ show('speed','速度 '+speed.toFixed(2)+' 米/秒');
+ show('loc',cm<30?'stay':cm<100?'step':cm*20<220*(n-1)?'walk':'run');
+ show('dir',cm<30?'none':'forward');
+ show('pose',drop>25?'crouch':'upright');
+ show('bin',bin);
+ const detail=drop>25?'下沉超过 25 厘米，姿态记为蹲下。':drop===25?'正好下沉 25 厘米仍记为直立。':'把骨盆下沉调到 26 厘米，姿态才记为蹲下。';
+ show('contrast','“'+el('arm').value+'”不在计划字段中。'+detail);
+ show('actual','动作头按 '+t.toFixed(1)+' 秒 × 20 帧/秒 = '+n+' 帧，生成 '+Math.floor(n/4)+' 个时间位置。');
+}
+for(const id of ['distance','drop','frames','arm'])el(id).addEventListener('input',update);
+el('reset').addEventListener('click',()=>{el('arm').selectedIndex=0;el('distance').value=0;el('drop').value=0;el('frames').value=60;update()});
+update();
+</script>
+</body>
+</html>
