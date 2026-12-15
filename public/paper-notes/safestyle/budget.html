@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SafeStyle · 风格残差限幅演算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#172f40;background:white;font-variant-numeric:tabular-nums}
+main{max-width:750px;margin:auto;border:1px solid #bfd8d2;border-radius:14px;background:#f6faf9;padding:16px}
+header,.line{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:16px;color:#123d38}p{margin:5px 0 0;color:#4b626c;font-size:13px}
+button{color:#135c54;background:#fff;border:1px solid #b6d2cb;border-radius:8px;cursor:pointer;font:inherit;padding:4px 10px}
+button:hover{background:#e9f2f0}button:focus-visible,input:focus-visible{outline:2px solid #17457b;outline-offset:2px}
+label{display:grid;grid-template-columns:9.3em 1fr 3.35em;gap:10px;align-items:center;min-height:38px}
+input{min-width:0;width:100%;margin:0;accent-color:#0c756c;cursor:pointer;height:25px}
+output{color:#0e6159;font-weight:650;text-align:right}
+.inputs{padding:8px 0 6px;border-bottom:1px solid #cedfda;margin-bottom:10px}
+.bar{height:10px;border-radius:3px;overflow:hidden;background:#e2eae9;margin:5px 0 10px}
+.bar span{display:block;height:100%;background:#547291;border-radius:3px}
+#clippedBar{background:#188071}#finalBar{background:#7852a0}
+.line b{font-weight:650}
+#note{padding:9px 10px;background:white;color:#224939;border-left:3px solid #188071;border-radius:3px;font-size:13px}
+@media(max-width:480px){body{font-size:13px}main{padding:12px}label{grid-template-columns:7.4em minmax(35px,1fr) 3.3em;gap:5px}p,#note{font-size:12px}h1{font-size:15px}button{font-size:12px;padding:5px 8px} }
+</style>
+</head>
+<body>
+<main>
+<header><h1>风格能改动多少？</h1><button type="button" id="reset">重置</button></header>
+<p>式 (4) · 教学示例，原特征范数取 10</p>
+<div class="inputs">
+<label for="raw">原始残差 ‖r‖<input type="range" id="raw" min="0" max="10" step="0.1" value="6"><output id="rawText" for="raw">6.0</output></label>
+<label for="cap">预算 η<input type="range" id="cap" min="0" max="100" step="1" value="20"><output id="capText" for="cap">20%</output></label>
+<label for="gain">层与时间 λγ<input type="range" id="gain" min="0" max="1" step="0.05" value="0.5"><output id="gainText" for="gain">0.50</output></label>
+</div>
+<div class="line">三路合并后的残差<b id="rawPct">60%</b></div>
+<div class="bar" aria-hidden="true"><span id="rawBar" style="width:60%"></span></div>
+<div class="line">预算限幅后<b id="clippedPct">20%</b></div>
+<div class="bar" aria-hidden="true"><span id="clippedBar" style="width:20%"></span></div>
+<div class="line">实际注入的改变量<b id="finalPct">10%</b></div>
+<div class="bar" aria-hidden="true"><span id="finalBar" style="width:10%"></span></div>
+<div role="status" id="note">残差从 6 缩到 2。再乘 0.5，最终改变量为 1，占原特征范数的 10%。</div>
+<p>三条均以原特征范数为基准。只演算数值，不生成图像。</p>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const set=(id,v)=>{byId(id).textContent=v};
+const fmt=n=>Number(n.toFixed(3));
+function update(){
+ const r=Number(byId('raw').value),eta=Number(byId('cap').value)/100,g=Number(byId('gain').value);
+ const limit=10*eta,cut=Math.min(r,limit),change=cut*g;
+ set('rawText',r.toFixed(1));set('capText',Math.round(eta*100)+'%');set('gainText',g.toFixed(2));
+ for(const [id,value] of Object.entries({raw:r,clipped:cut,final:change})){
+  const percent=fmt(value*10)+'%';
+  set(id+'Pct',percent);
+  byId(id+'Bar').style.width=percent;
+ }
+ const line=r>limit+1e-9?'残差从 '+r+' 缩到 '+fmt(cut)+'。':'残差 '+r+' 未超预算，保持不变。';
+ set('note',line+'再乘 '+g+'，最终改变量为 '+fmt(change)+'，占原特征范数的 '+fmt(change*10)+'%。');
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',update));
+byId('reset').addEventListener('click',()=>{document.querySelectorAll('input').forEach(i=>i.value=i.defaultValue);update()});
+update();
+</script>
+</body></html>

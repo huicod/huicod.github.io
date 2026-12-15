@@ -3833,6 +3833,17 @@
       "streaming"
     ]
   },
+  "safestyle-paper-notes": {
+    "topics": [
+      "video"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "style"
+    ]
+  },
   "salad-paper-notes": {
     "topics": [
       "generation",

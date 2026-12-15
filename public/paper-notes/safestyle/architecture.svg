@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1840" viewBox="0 0 1080 1840" role="img" aria-labelledby="title desc">
+  <title id="title">SafeStyle 怎样把红车的油画风格迁移到茶壶上？</title>
+  <desc id="desc">离线用三组校准图像估计风格和内容子空间，并从风格集提取键值原型。生成时先减弱参考图中的非风格内容，再结合重加权的风格原型，按细、中、粗三种空间尺度传递风格。合并三路残差后按当前 U-Net 特征的范数限制幅度，最后加回文本条件下的去噪网络。</desc>
+  <defs>
+    <marker id="arr-line" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A6478"/></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086858"/></marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#A25A18"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235D98"/></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#704DA2"/></marker>
+    <style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} path{stroke-linecap:round;stroke-linejoin:round}</style>
+  </defs>
+  <rect width="100%" height="100%" fill="white"/>
+  <g id="header">
+  <text x="30" y="49" font-size="34" text-anchor="start" fill="#162F44" font-weight="700">SafeStyle 怎样把红车的油画风格迁移到茶壶上？</text>
+  <text x="30" y="87" font-size="18" text-anchor="start" fill="#486476" font-weight="400">据图 2 与式 (1)–(4) 重绘，用图 6 举例</text>
+  <path d="M417 80h32" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <text x="461" y="87" font-size="18" text-anchor="start" fill="#486476" font-weight="400">参考净化</text>
+  <path d="M575 80h32" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <text x="619" y="87" font-size="18" text-anchor="start" fill="#486476" font-weight="400">风格原型</text>
+  <path d="M733 80h32" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)"/>
+  <text x="777" y="87" font-size="18" text-anchor="start" fill="#486476" font-weight="400">残差预算</text>
+  <path d="M891 80h32" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="935" y="87" font-size="18" text-anchor="start" fill="#486476" font-weight="400">生成主干</text>
+  <path d="M30 109H1050" fill="none" stroke="#CAD8E2" stroke-width="1.6"/>
+  </g>
+  <g id="calibrate">
+  <text x="30" y="149" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">01  离线校准  ·  哪些特征值得保留？</text>
+  <text x="770" y="148" font-size="18" text-anchor="start" fill="#486476" font-weight="400">固定模型参数，复用校准结果</text>
+  <rect class="panel" x="30" y="171" width="334" height="94" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="50" y="208" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">风格集  Ds</text>
+  <text x="50" y="241" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">同一画风，不同主体</text>
+  <rect class="panel" x="381" y="171" width="332" height="94" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="401" y="208" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">内容集  Dc</text>
+  <text x="401" y="241" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">同一参考主体，不同外观</text>
+  <rect class="panel" x="730" y="171" width="320" height="94" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="750" y="208" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">基准集  Db</text>
+  <text x="750" y="241" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">提供基准均值 μb</text>
+  <path d="M191 265v17H68V383" fill="none" stroke="#704DA2" stroke-width="2.4"/>
+  <path d="M230 265v29" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <path d="M547 265v29" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <path d="M890 265v17H641v12" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="98" y="297" width="952" height="85" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="119" y="332" font-size="22" text-anchor="start" fill="#086858" font-weight="700">冻结图像编码器  →  中心化  →  截断 SVD</text>
+  <text x="119" y="364" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">风格特征减去基准均值 μb，内容特征减去自身均值 μc，分别估计两组基。</text>
+  <path d="M68 382v16H269v17" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <rect class="panel" x="30" y="418" width="487" height="185" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="50" y="455" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">风格集分支  ·  建立原型记忆</text>
+  <text x="50" y="491" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">从冻结 U-Net 的自注意力中提取键和值。</text>
+  <text x="50" y="523" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">将 K/V 成对聚类，保留各原型的先验权重。</text>
+  <rect x="50" y="548" width="21" height="29" rx="4" fill="#387EB7"/>
+  <rect x="74" y="548" width="21" height="29" rx="4" fill="#8050B2"/>
+  <rect x="111" y="548" width="21" height="29" rx="4" fill="#679CCD"/>
+  <rect x="135" y="548" width="21" height="29" rx="4" fill="#9E77C2"/>
+  <rect x="172" y="548" width="21" height="29" rx="4" fill="#A1BDDB"/>
+  <rect x="196" y="548" width="21" height="29" rx="4" fill="#BEA7D9"/>
+  <text x="247" y="571" font-size="19" text-anchor="start" fill="#704DA2" font-weight="700">键、值和先验权重</text>
+  <path d="M795 382v33" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="536" y="418" width="514" height="185" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="556" y="455" font-size="22" text-anchor="start" fill="#086858" font-weight="700">风格基与内容基  ·  找到重叠</text>
+  <text x="556" y="491" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">先从内容基中减去风格投影，再正交化。</text>
+  <text x="556" y="523" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">用剩下的方向构造投影，供推理时使用。</text>
+  <text x="556" y="571" font-size="19" text-anchor="start" fill="#086858" font-weight="700">两组基重叠越多，衰减系数 α 越小。</text>
+  </g>
+  <g id="reference">
+  <text x="30" y="648" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">02  推理  ·  一张参考图如何影响两路特征？</text>
+  <rect class="panel" x="30" y="671" width="1020" height="80" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="50" y="719" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">参考图  ·  红色汽车油画</text>
+  <path d="M359 711h51" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="437" y="719" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">冻结图像编码器</text>
+  <path d="M650 711h51" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="732" y="719" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">参考图的特征序列</text>
+  <path d="M274 751v29" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M795 751v29" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="30" y="783" width="487" height="173" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="50" y="819" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">重新分配风格原型的权重</text>
+  <text x="50" y="855" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">对先验和参考偏好做加权几何平均。</text>
+  <text x="50" y="887" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">分布预算限制偏向参考图的程度。</text>
+  <text x="50" y="929" font-size="20" text-anchor="start" fill="#704DA2" font-weight="700">得到更新后的原型记忆 M*</text>
+  <rect class="panel" x="536" y="783" width="514" height="173" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="556" y="819" font-size="22" text-anchor="start" fill="#086858" font-weight="700">净化参考特征</text>
+  <text x="556" y="855" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">以风格均值 μs 为中心，按 β 缩放风格分量。</text>
+  <text x="556" y="887" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">其余分量只衰减该投影选中的方向。</text>
+  <text x="556" y="929" font-size="20" text-anchor="start" fill="#086858" font-weight="700">加回 μs，得到净化特征 Eclean</text>
+  <path d="M30 559H15V869H27" fill="none" stroke="#704DA2" stroke-width="2.2" marker-end="url(#arr-purple)" stroke-dasharray="7 7"/>
+  <path d="M1050 559H1065V869H1053" fill="none" stroke="#086858" stroke-width="2.2" marker-end="url(#arr-teal)" stroke-dasharray="7 7"/>
+  </g>
+  <g id="transport">
+  <path d="M275 956v33" fill="none" stroke="#704DA2" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+  <path d="M794 956v33" fill="none" stroke="#086858" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <rect class="panel" x="30" y="992" width="1020" height="69" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="50" y="1036" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">03  空间传递  ·  在多大范围内使用风格信息？</text>
+  <text x="755" y="1035" font-size="18" text-anchor="start" fill="#486476" font-weight="400">三路共享同一生成主干</text>
+  <path d="M194 1061v29" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M540 1061v29" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <path d="M886 1061v29" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="30" y="1093" width="328" height="181" rx="13" fill="#EAF8F3" stroke="#79BFAA" stroke-width="1.6"/>
+  <text x="49" y="1130" font-size="22" text-anchor="start" fill="#086858" font-weight="700">细尺度  ·  局部外观</text>
+  <text x="49" y="1167" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">U-Net 提供查询 Q。</text>
+  <text x="49" y="1198" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">净化特征投影为 K/V。</text>
+  <text x="49" y="1247" font-size="19" text-anchor="start" fill="#086858" font-weight="700">传递局部颜色和笔触</text>
+  <rect class="panel" x="376" y="1093" width="328" height="181" rx="13" fill="#F4EFFC" stroke="#B8A3DF" stroke-width="1.6"/>
+  <text x="395" y="1130" font-size="22" text-anchor="start" fill="#704DA2" font-weight="700">中尺度  ·  区域纹样</text>
+  <text x="395" y="1167" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">按更新后的先验权重</text>
+  <text x="395" y="1198" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">使用风格原型的 K/V。</text>
+  <text x="395" y="1247" font-size="19" text-anchor="start" fill="#704DA2" font-weight="700">传递重复图案与区域特征</text>
+  <rect class="panel" x="722" y="1093" width="328" height="181" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="741" y="1130" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">粗尺度  ·  整体组织</text>
+  <text x="741" y="1167" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">角色注意力与低通门控</text>
+  <text x="741" y="1198" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">调节前景和背景的关系。</text>
+  <text x="741" y="1247" font-size="19" text-anchor="start" fill="#235D98" font-weight="700">传递低频空间结构</text>
+  <path d="M194 1274v22H540M886 1274v22H540" fill="none" stroke="#4A6478" stroke-width="2.4"/>
+  <path d="M540 1274v43" fill="none" stroke="#4A6478" stroke-width="2.4" marker-end="url(#arr-line)"/>
+  <rect class="panel" x="30" y="1320" width="1020" height="103" rx="13" fill="#F7FAFD" stroke="#BBCDDA" stroke-width="1.6"/>
+  <text x="50" y="1358" font-size="22" text-anchor="start" fill="#162F44" font-weight="700">按细、中、粗三路权重加总，得到当前层和去噪步的残差 r</text>
+  <text x="50" y="1398" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">启用粗尺度时，去噪早期先保护前景内的目标低频结构，待主体与数量稳定后逐渐放开。</text>
+  </g>
+  <g id="budget">
+  <text x="30" y="1470" font-size="25" text-anchor="start" fill="#162F44" font-weight="700">04  残差注入  ·  这一次最多能改动多少？</text>
+  <path d="M968 1423v68" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)"/>
+  <rect class="panel" x="30" y="1494" width="404" height="165" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="50" y="1531" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">文本条件下的冻结 SDXL</text>
+  <text x="50" y="1568" font-size="20" text-anchor="start" fill="#162F44" font-weight="400">“圆桌上放着一把茶壶”</text>
+  <text x="50" y="1601" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">沿用 InstantStyle 适配器。</text>
+  <text x="50" y="1634" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">取当前 U-Net 特征 h。</text>
+  <path d="M434 1575h63" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <rect class="panel" x="500" y="1494" width="550" height="165" rx="13" fill="#FFF6EA" stroke="#E6BD8C" stroke-width="1.6"/>
+  <text x="520" y="1531" font-size="22" text-anchor="start" fill="#A25A18" font-weight="700">限制合并后的残差范数</text>
+  <text x="520" y="1568" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">按当前特征范数设上限 η ‖h‖₂。</text>
+  <text x="520" y="1601" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">超出上限就等比例缩小，保留残差方向。</text>
+  <text x="520" y="1634" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">再乘以层权重和时间权重。</text>
+  <path d="M232 1659v33" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <path d="M775 1659v33" fill="none" stroke="#A25A18" stroke-width="2.4" marker-end="url(#arr-gold)"/>
+  <rect class="panel" x="30" y="1695" width="1020" height="119" rx="13" fill="#ECF5FF" stroke="#88B7E1" stroke-width="1.6"/>
+  <text x="50" y="1736" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">加回原特征 h</text>
+  <path d="M228 1728h53" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="310" y="1736" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">继续去噪并解码</text>
+  <path d="M519 1728h53" fill="none" stroke="#235D98" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <text x="602" y="1736" font-size="22" text-anchor="start" fill="#235D98" font-weight="700">目标输出  ·  圆桌上的油画风格茶壶</text>
+  <text x="50" y="1783" font-size="19" text-anchor="start" fill="#162F44" font-weight="400">每次注入都以当前层的特征为参照。原型分布预算控制偏好，残差预算控制加入多少。</text>
+  </g>
+</svg>
