@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PST · 手算一对词和动作的二阶交互</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1d3547;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:750px;padding:15px;border:1px solid #bdd8cf;border-radius:14px;background:#f5f9f7}
+h1{font-size:16px;margin:0;color:#164d41}header,.row,.key{display:flex;justify-content:space-between;align-items:center;gap:7px}
+button,select{font:inherit;color:#18574b;border:1px solid #b4d1c7;border-radius:7px;background:#fff;padding:5px 10px}
+button{cursor:pointer}button:hover{background:#e9f3ef}input,select,button{accent-color:#086e59}select{min-width:0;max-width:100%;flex:1}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #195794;outline-offset:2px}
+p{margin:5px 0 8px;color:#536875;font-size:13px}.row{margin:8px 0}.tag{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 12px}.tag span{white-space:nowrap;font-size:12px;background:#e5f0eb;border-radius:6px;padding:3px 6px;color:#165a4a}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.card{display:flex;justify-content:space-between;align-items:center;gap:4px;border-radius:8px;background:#fff;border:1px solid #d4e4df;padding:10px;color:#425b66}
+.card b{font-size:17px;color:#193d5b}
+.card:last-child{background:#e2f2ec;border-color:#90bfae}.card:last-child b{color:#12614f}input{width:100%;margin:0;height:24px}
+.key{margin:9px 0 0;padding:8px 10px;border-radius:8px;background:#e7edf7;color:#234679}.key b{font-size:16px}
+#expr{font-weight:600;color:#174c41;white-space:nowrap}
+@media(min-width:625px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:10px 6px}}
+@media(max-width:624px){main{padding:10px}.tag{margin:4px 0 6px}.grid{margin:6px 0}.row{margin:5px 0}body{font-size:13px}.card{padding:7px 8px;font-size:12px}.card b{font-size:15px}p{font-size:12px}h1{font-size:15px}button,select{font-size:12px;padding:5px 7px}.key{font-size:12px}.tag{margin-bottom:8px}}
+@media(max-width:350px){.card{padding:7px 5px}.card b{font-size:14px}.grid{gap:5px}.tag span{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>“摆动”和手臂有多相关？</h1><button type="button" id="reset">重置</button></header>
+<p>四个 token 的教学例子。分数为假设值。</p>
+<div class="tag"><span>A · 摆动</span><span>B · 手臂块</span><span>C · 前进</span><span>D · 腿部块</span></div>
+<div class="row"><label for="ctx">先看到的内容</label><select id="ctx"><option value="0">空集</option><option value="1">只有 C</option><option value="2">只有 D</option><option value="3" selected>C 和 D</option></select></div>
+<p id="prob"></p>
+<div class="grid">
+<div class="card">原分数<b id="base"></b></div>
+<div class="card">只加 A<b id="a"></b></div>
+<div class="card">只加 B<b id="b"></b></div>
+<div class="card">同时加 A、B<b id="ab"></b></div>
+</div>
+<label for="joint">改变同时加入后的分数</label>
+<input id="joint" type="range" min="0" max="100" step="1" value="75">
+<div aria-live="polite">
+<div id="expr"></div>
+<p id="interpret"></p>
+<div class="key">全部 24 种排列的平均交互<b id="mean"></b></div>
+</div>
+<p>切换上下文时保留改动。</p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const set=(id,t)=>{el(id).textContent=t};
+const orig=[[0,0,0,60],[0,0,10,55],[0,12,0,52],[65,68,66,75]];
+const count=[12,4,4,4];
+const score=n=>(n/100).toFixed(2);
+const diff=([s,a,b,ab])=>ab-a-b+s;
+let data;
+function paint(){
+ const i=Number(el('ctx').value),r=data[i],delta=diff(r);
+ set('prob','24 种排列中有 '+count[i]+' 种对应此上下文。');
+ ['base','a','b','ab'].forEach((key,j)=>set(key,score(r[j])));
+ el('joint').value=r[3];
+ set('expr',score(r[3])+' − '+score(r[1])+' − '+score(r[2])+' + '+score(r[0])+' = '+score(delta));
+ set('interpret',delta===0?'联合增益等于各自增益之和。':(delta>0?'两项合用，额外增加 ':'两项合用，额外减少 ')+score(Math.abs(delta))+'。');
+ set('mean',(data.reduce((z,a,k)=>z+count[k]*diff(a),0)/2400).toFixed(3));
+}
+function init(){data=orig.map(a=>a.slice());el('ctx').value='3';paint()}
+el('ctx').addEventListener('change',paint);
+el('joint').addEventListener('input',()=>{data[Number(el('ctx').value)][3]=Number(el('joint').value);paint()});
+el('reset').addEventListener('click',init);init();
+</script>
+</body></html>

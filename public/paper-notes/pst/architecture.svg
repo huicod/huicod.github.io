@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1926" viewBox="0 0 1080 1926" role="img" aria-labelledby="title desc">
+<title id="title">PST 如何从关节和词的对应关系学会检索整段动作？</title>
+<desc id="desc">ViT 和 DistilBERT 分别编码骨架、文本。关节级、片段级、整体级都进行对比训练。两个局部层另由 Shapley–Taylor 交互蒸馏监督。标准检索比较两端的整体特征，可选局部检索比较跨模态词元。PST++ 仅额外增强训练描述。</desc>
+<defs>
+<marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#49667D"/></marker>
+<marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#215E9A"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086956"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6846A0"/></marker>
+<marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#995017"/></marker>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g id="legend">
+<text x="30" y="50" fill="#163149" font-size="34" font-weight="700" text-anchor="start">PST 怎样从关节和词的对应关系学会检索整段动作？</text>
+<text x="30" y="88" fill="#466275" font-size="18" font-weight="400" text-anchor="start">ICML 2026  ·  图 1–2、式 (2)–(10) 与附录 A、B、F</text>
+<path d="M579 81H613" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<text x="624" y="88" fill="#215E9A" font-size="18" font-weight="400" text-anchor="start">特征</text>
+<path d="M713 81H761" fill="none" stroke="#49667D" stroke-width="2.35" marker-end="url(#a-line)" marker-start="url(#a-line)"/>
+<text x="771" y="88" fill="#466275" font-size="18" font-weight="400" text-anchor="start">匹配</text>
+<path d="M853 81H907" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<text x="918" y="88" fill="#995017" font-size="18" font-weight="400" text-anchor="start">训练监督</text>
+<path d="M30 111H1050" stroke="#D5E1E9" stroke-width="2"/>
+</g>
+<g id="inputs">
+<text x="30" y="154" fill="#163149" font-size="28" font-weight="700" text-anchor="start">01   动作和文字分开编码，逐层压缩</text>
+<text x="1028" y="154" fill="#466275" font-size="18" font-weight="400" text-anchor="end">示例取自论文引言</text>
+<rect class="panel" x="30" y="180" width="430" height="161" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<text x="50" y="216" fill="#215E9A" font-size="23" font-weight="700" text-anchor="start">三维动作库  ·  L 帧 × J 关节 × 3</text>
+<text x="50" y="250" fill="#163149" font-size="20" font-weight="400" text-anchor="start">MotionPatch 按躯干、左右臂和左右腿</text>
+<text x="50" y="281" fill="#163149" font-size="20" font-weight="400" text-anchor="start">分组，沿各运动链插值并归一化，</text>
+<text x="50" y="312" fill="#163149" font-size="20" font-weight="400" text-anchor="start">用连续多帧组成时空块，送入 ViT。</text>
+<rect class="panel" x="620" y="180" width="430" height="161" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="640" y="216" fill="#086956" font-size="23" font-weight="700" text-anchor="start">文本库  ·  自然语言动作描述</text>
+<text x="640" y="250" fill="#163149" font-size="20" font-weight="400" text-anchor="start">“一个人向前走，然后停下。”</text>
+<text x="640" y="281" fill="#163149" font-size="20" font-weight="400" text-anchor="start">DistilBERT 对句子分词并编码，</text>
+<text x="640" y="312" fill="#163149" font-size="20" font-weight="400" text-anchor="start">保留各词元及其上下文信息。</text>
+<path d="M245 341V378" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<path d="M835 341V378" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+</g>
+<g id="pyramid">
+<rect class="panel" x="30" y="380" width="430" height="133" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="620" y="380" width="430" height="133" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="50" y="417" fill="#215E9A" font-size="22" font-weight="700" text-anchor="start">关节与时间位置的局部特征</text>
+<text x="50" y="450" fill="#163149" font-size="19" font-weight="400" text-anchor="start">沿关节轴与时间轴展开，保留局部变化。</text>
+<rect x="50" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.56"/>
+<rect x="66" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.70"/>
+<rect x="82" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.84"/>
+<rect x="98" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.98"/>
+<rect x="114" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.56"/>
+<rect x="130" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.70"/>
+<rect x="146" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.84"/>
+<rect x="162" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.98"/>
+<rect x="178" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.56"/>
+<rect x="194" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.70"/>
+<rect x="210" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.84"/>
+<rect x="226" y="468" width="12" height="17" rx="3" fill="#215E9A" opacity="0.98"/>
+<text x="257" y="484" fill="#215E9A" font-size="18" font-weight="500" text-anchor="start">动作词元</text>
+<text x="640" y="417" fill="#086956" font-size="22" font-weight="700" text-anchor="start">句中每个词元的特征</text>
+<text x="640" y="450" fill="#163149" font-size="19" font-weight="400" text-anchor="start">在词元层面比较文字和动作线索。</text>
+<rect x="640" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.56"/>
+<rect x="656" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.70"/>
+<rect x="672" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.84"/>
+<rect x="688" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.98"/>
+<rect x="704" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.56"/>
+<rect x="720" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.70"/>
+<rect x="736" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.84"/>
+<rect x="752" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.98"/>
+<rect x="768" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.56"/>
+<rect x="784" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.70"/>
+<rect x="800" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.84"/>
+<rect x="816" y="468" width="12" height="17" rx="3" fill="#086956" opacity="0.98"/>
+<text x="847" y="484" fill="#086956" font-size="18" font-weight="500" text-anchor="start">文本词元</text>
+<text x="540" y="418" fill="#466275" font-size="18" font-weight="500" text-anchor="middle">第一层</text>
+<text x="540" y="451" fill="#163149" font-size="22" font-weight="700" text-anchor="middle">关节级</text>
+<path d="M476 475H604" fill="none" stroke="#49667D" stroke-width="2.35" marker-end="url(#a-line)" marker-start="url(#a-line)"/>
+<path d="M245 513V553" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<path d="M835 513V553" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<rect class="panel" x="30" y="555" width="430" height="152" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="620" y="555" width="430" height="152" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="50" y="588" fill="#215E9A" font-size="22" font-weight="700" text-anchor="start">先合并关节，再聚合时间位置</text>
+<text x="50" y="620" fill="#163149" font-size="19" font-weight="400" text-anchor="start">关节轴压缩后，对时间词元进行聚类。</text>
+<text x="50" y="649" fill="#163149" font-size="19" font-weight="400" text-anchor="start">默认簇数为时间位置数的 1/4。</text>
+<rect x="50" y="667" width="55" height="16" rx="3" fill="#215E9A" opacity="0.56"/>
+<rect x="114" y="667" width="55" height="16" rx="3" fill="#215E9A" opacity="0.70"/>
+<rect x="178" y="667" width="55" height="16" rx="3" fill="#215E9A" opacity="0.84"/>
+<text x="257" y="682" fill="#215E9A" font-size="18" font-weight="500" text-anchor="start">动作片段特征</text>
+<text x="640" y="588" fill="#086956" font-size="22" font-weight="700" text-anchor="start">将词元压缩成更少的语义单元</text>
+<text x="640" y="620" fill="#163149" font-size="19" font-weight="400" text-anchor="start">例如可考察“向前走”和“停下”的关联。</text>
+<text x="640" y="649" fill="#163149" font-size="19" font-weight="400" text-anchor="start">默认压缩比例为 0.25。</text>
+<rect x="640" y="667" width="55" height="16" rx="3" fill="#086956" opacity="0.56"/>
+<rect x="704" y="667" width="55" height="16" rx="3" fill="#086956" opacity="0.70"/>
+<rect x="768" y="667" width="55" height="16" rx="3" fill="#086956" opacity="0.84"/>
+<text x="847" y="682" fill="#086956" font-size="18" font-weight="500" text-anchor="start">压缩文本特征</text>
+<text x="540" y="605" fill="#466275" font-size="18" font-weight="500" text-anchor="middle">第二层</text>
+<text x="540" y="638" fill="#163149" font-size="22" font-weight="700" text-anchor="middle">片段级</text>
+<path d="M476 662H604" fill="none" stroke="#49667D" stroke-width="2.35" marker-end="url(#a-line)" marker-start="url(#a-line)"/>
+<path d="M245 707V747" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<path d="M835 707V747" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<rect class="panel" x="30" y="749" width="430" height="95" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="620" y="749" width="430" height="95" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="50" y="784" fill="#215E9A" font-size="22" font-weight="700" text-anchor="start">把片段汇聚为整段动作向量</text>
+<rect x="50" y="805" width="181" height="16" rx="3" fill="#215E9A" opacity="0.56"/>
+<text x="257" y="820" fill="#215E9A" font-size="18" font-weight="500" text-anchor="start">一个 D 维向量</text>
+<text x="640" y="784" fill="#086956" font-size="22" font-weight="700" text-anchor="start">把压缩后的词元汇聚为整句向量</text>
+<rect x="640" y="805" width="181" height="16" rx="3" fill="#086956" opacity="0.56"/>
+<text x="847" y="820" fill="#086956" font-size="18" font-weight="500" text-anchor="start">一个 D 维向量</text>
+<text x="540" y="770" fill="#466275" font-size="18" font-weight="500" text-anchor="middle">第三层</text>
+<text x="540" y="803" fill="#163149" font-size="22" font-weight="700" text-anchor="middle">整体级</text>
+<path d="M476 827H604" fill="none" stroke="#49667D" stroke-width="2.35" marker-end="url(#a-line)" marker-start="url(#a-line)"/>
+<text x="30" y="882" fill="#466275" font-size="18" font-weight="400" text-anchor="start">压缩器利用卷积、自注意力与 KNN-DPC 密度峰值聚类。图中色块只示意数量减少，簇没有人工指定的起止帧。</text>
+<path d="M30 906H1050" stroke="#D5E1E9" stroke-width="2"/>
+</g>
+<g id="training">
+<text x="30" y="948" fill="#163149" font-size="28" font-weight="700" text-anchor="start">02   两阶段训练，局部交互怎样提供监督？</text>
+<text x="1046" y="948" fill="#466275" font-size="18" font-weight="400" text-anchor="end">每阶段 100 轮，批量 128</text>
+<rect class="panel" x="30" y="974" width="646" height="188" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<text x="50" y="1011" fill="#995017" font-size="22" font-weight="700" text-anchor="start">阶段一  ·  估计文字 x 与动作 y 的额外交互</text>
+<text x="50" y="1045" fill="#163149" font-size="19" font-weight="400" text-anchor="start">每对词元随机排列采样 32 次，取两者中先出现者之前的集合 S。</text>
+<text x="50" y="1079" fill="#163149" font-size="22" font-weight="600" text-anchor="start">Δ = F(S + x + y) − F(S + x) − F(S + y) + F(S)</text>
+<text x="50" y="1112" fill="#163149" font-size="19" font-weight="400" text-anchor="start">F 是检索分数。对 Δ 取平均，得到二阶 Shapley–Taylor 交互。</text>
+<text x="50" y="1142" fill="#163149" font-size="19" font-weight="400" text-anchor="start">分别沿动作轴和文本轴做 softmax，得到两个方向的分布。</text>
+<rect class="panel" x="724" y="974" width="326" height="188" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<text x="744" y="1011" fill="#995017" font-size="22" font-weight="700" text-anchor="start">单独训练教师估计头</text>
+<text x="744" y="1045" fill="#163149" font-size="19" font-weight="400" text-anchor="start">卷积与自注意力预测交互。</text>
+<text x="744" y="1079" fill="#163149" font-size="20" font-weight="400" text-anchor="start">以双向 KL 损失拟合左侧</text>
+<text x="744" y="1111" fill="#163149" font-size="20" font-weight="400" text-anchor="start">蒙特卡洛估计的分布。</text>
+<text x="744" y="1142" fill="#163149" font-size="19" font-weight="400" text-anchor="start">下一阶段由教师提供监督。</text>
+<path d="M676 1067H722" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<path d="M883 1162V1202" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<rect class="panel" x="30" y="1204" width="1020" height="222" rx="13" fill="#F5F0FF" stroke="#BCA9DE" stroke-width="1.65"/>
+<text x="50" y="1242" fill="#6846A0" font-size="23" font-weight="700" text-anchor="start">阶段二  ·  训练检索模型，保留三层匹配信号</text>
+<text x="50" y="1281" fill="#6846A0" font-size="20" font-weight="700" text-anchor="start">三层对比</text>
+<text x="180" y="1281" fill="#163149" font-size="20" font-weight="400" text-anchor="start">关节级、片段级、整体级各做双向 InfoNCE，让配对的文字与动作排名靠前。</text>
+<text x="50" y="1320" fill="#6846A0" font-size="20" font-weight="700" text-anchor="start">两层交互</text>
+<text x="180" y="1320" fill="#163149" font-size="20" font-weight="400" text-anchor="start">关节级和片段级各有一个学生估计头，分别拟合教师给出的词元交互分布。</text>
+<text x="50" y="1359" fill="#6846A0" font-size="20" font-weight="700" text-anchor="start">跨层蒸馏</text>
+<text x="180" y="1359" fill="#163149" font-size="20" font-weight="400" text-anchor="start">以关节级的样本相似度分布为教师，通过双向 KL 约束片段级的分布。</text>
+<text x="50" y="1399" fill="#466275" font-size="19" font-weight="400" text-anchor="start">前两层的词元交互蒸馏和层间的样本相似度蒸馏，分别对应式 (6) 与式 (9)。</text>
+<rect class="panel" x="30" y="1447" width="1020" height="104" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<text x="50" y="1482" fill="#995017" font-size="22" font-weight="700" text-anchor="start">PST++  ·  仅增强 HumanML3D 的训练文本</text>
+<text x="50" y="1520" fill="#163149" font-size="19" font-weight="400" text-anchor="start">用 Qwen2.5-7B-Instruct 根据同一动作的多条描述生成五个部位的描述，再训练 PST。测试仍用原句。</text>
+<path d="M30 1575H1050" stroke="#D5E1E9" stroke-width="2"/>
+</g>
+<g id="inference">
+<text x="30" y="1619" fill="#163149" font-size="28" font-weight="700" text-anchor="start">03   检索时，选择比较哪一层的特征</text>
+<text x="1048" y="1619" fill="#466275" font-size="18" font-weight="400" text-anchor="end">无需采样排列，也无需大语言模型</text>
+<rect class="panel" x="30" y="1645" width="495" height="206" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="555" y="1645" width="495" height="206" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="50" y="1684" fill="#215E9A" font-size="23" font-weight="700" text-anchor="start">标准检索  ·  取整体级特征</text>
+<text x="50" y="1720" fill="#163149" font-size="19" font-weight="400" text-anchor="start">计算整句和每段候选动作之间的余弦相似度。</text>
+<path d="M272 1737V1766" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<text x="278" y="1798" fill="#215E9A" font-size="21" font-weight="700" text-anchor="middle">按分数排序，得到整段动作候选列表</text>
+<text x="278" y="1830" fill="#466275" font-size="19" font-weight="400" text-anchor="middle">也可输入动作反向检索文字。</text>
+<text x="575" y="1684" fill="#086956" font-size="22" font-weight="700" text-anchor="start">可选局部检索  ·  取关节级或片段级特征</text>
+<text x="575" y="1720" fill="#163149" font-size="19" font-weight="400" text-anchor="start">在对应层计算所有动作与文本词元对的余弦。</text>
+<path d="M802 1737V1766" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<text x="802" y="1798" fill="#086956" font-size="21" font-weight="700" text-anchor="middle">得到局部动作与文字的相似度矩阵</text>
+<text x="802" y="1830" fill="#466275" font-size="19" font-weight="400" text-anchor="middle">可观察匹配区域，时间边界仍需另行验证。</text>
+<text x="30" y="1893" fill="#466275" font-size="18" font-weight="400" text-anchor="start">据 ICML 2026 正式版附录 B.2–B.5、F 重绘。两种检索方式共享编码器，图中横向双箭头表示同层比较。</text>
+</g>
+</svg>

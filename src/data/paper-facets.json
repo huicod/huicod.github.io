@@ -3604,6 +3604,18 @@
       "parts"
     ]
   },
+  "pst-paper-notes": {
+    "topics": [
+      "understanding"
+    ],
+    "methods": [
+      "retrieval"
+    ],
+    "controls": [
+      "parts",
+      "time"
+    ]
+  },
   "puppeteer-paper-notes": {
     "topics": [
       "gesture",
