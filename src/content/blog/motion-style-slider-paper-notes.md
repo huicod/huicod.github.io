@@ -14,7 +14,7 @@ tags: ["Motion Style Slider", "Motion Style Transfer", "MDM", "TMR", "PerMo", "�
 
 <details class="paper-meta"><summary>论文信息与阅读范围 · ECCV 2026</summary>
 
-*Motion Style Slider: Endpoint-Supervised Continuous Style Control for Human Motion Diffusion*。**Chen-Chieh Liao、Yichen Peng、Yiyi Cai、Yûi Ono、Hiroki Hanaoka、Erwin Wu、Hideki Koike、Shuichi Kurabayashi**，来自东京科学大学、东京大学和 Cygames。发表于 ECCV 2026 主会，LNCS 17026，Part XXVI，第 115–133 页。方向为人体动作编辑、风格迁移与扩散模型控制。[正式书目][pub] · [Cygames 公告][company]
+*Motion Style Slider: Endpoint-Supervised Continuous Style Control for Human Motion Diffusion*。**Chen-Chieh Liao、Yichen Peng、Yiyi Cai、Yûi Ono、Hiroki Hanaoka、Erwin Wu、Hideki Koike、Shuichi Kurabayashi**，来自东京科学大学、东京大学和 Cygames。发表于 ECCV 2026 主会，LNCS 17026，Part XXVI，第 115–133 页。方向为人体动作编辑、风格迁移与扩散模型控制。[正式书目][pub] · [作者列出的会议信息][proj]
 
 阅读依据为[作者公开的 19 页论文][authorpdf]、[arXiv v1][abs] 和 [Springer 的 5 页补充材料][supp]。补充材料第 1–3 页给出网络维度、风格探针和训练配置，第 4 页给出其他基线与评估器的结果。
 
@@ -147,7 +147,7 @@ tags: ["Motion Style Slider", "Motion Style Transfer", "MDM", "TMR", "PerMo", "�
 | Bandai-Namco | 0.143 / 0.237 | 0.714 / 1.000 | 0.714 / 0.429 | 0.01 / 0.06 | 0.259 / 0.368 |
 | Xia | 0.279 / 0.346 | 0.108 / 0.351 | 0.405 / 0.216 | 0.07 / 0.05 | 0.261 / 0.407 |
 
-**核表说明**　表 2 的图注称跨三个数据集平均，但表 3 中本文的 FMD 等权平均为 (0.531 + 0.143 + 0.279) / 3 ≈ 0.318，表 2 列的是 0.457。作者未给出足以重建汇总值的加权或合并细节。两张表均保留原值，判断跨数据集的一致性时可以直接看表 3 的逐行比较。
+**核表说明**　表 2 的表注称跨三个数据集平均，但表 3 中本文的 FMD 等权平均为 (0.531 + 0.143 + 0.279) / 3 ≈ 0.318，表 2 列的是 0.457。作者未给出足以重建汇总值的加权或合并细节。两张表均保留原值，判断跨数据集的一致性时可以直接看表 3 的逐行比较。
 
 **换评估器再测**　[补充材料第 4 页表 1][supp]，PerMo 的 50 对样本。前三个指标只测 α = 1，后两个测多档变化。不同评估器的特征尺度不同，只在同一评估器内比较。
 
@@ -190,7 +190,7 @@ tags: ["Motion Style Slider", "Motion Style Transfer", "MDM", "TMR", "PerMo", "�
 1. **强度曲线更接近直线，内容识别付出了代价。** 和 MCM-LDM 比，本文在三个数据集上 LinErr 都更低，CRA 也都更低。Xia 尤其明显，CRA 仅 0.108，回退量 0.07 还略高于对照的 0.05。
 2. **换一把尺子，部分结论保留。** 训练和主评估共用 TMR 风格空间，存在指标偏向的疑虑。在 PerMo 子集上改用 MotionCLIP 和 T2M，本文相对 MCM-LDM 的回退量和线性误差仍更低。不过 CRA 排名反转，提示“内容保留多少”受评估器影响。
 3. **看得出差异，未必排得对次序。** 总体平均风格分随强度递增，但逐个案例检查，只有 **3/6** 个案例的参与者平均分严格满足低档 ＜ 中档 ＜ 高档，对照为 **0/6**。这里数的是案例。配对符号检验中，严格递增的 p = 0.2500，可分辨性的 p = 0.0625。两项都未达到常用的 0.05 阈值。[§4.9][sec49]
-4. **外推有独立的实拍参照。** 强度 2 对真实夸张表演的距离由 1.174 降到 1.109，支持“在这个特征空间里更接近真实夸张表演”。人评最高只测到 1.5，尚未直接验证观看者对 2 的感受。[§4.6][sec46] · [§4.9][sec49]
+4. **外推有独立的动捕参照。** 强度 2 对真实夸张表演的距离由 1.174 降到 1.109，支持“在这个特征空间里更接近真实夸张表演”。人评最高只测到 1.5，尚未直接验证观看者对 2 的感受。[§4.6][sec46] · [§4.9][sec49]
 
 **动手验算一下**　假设参考端投影是 0.50。试着选“提前饱和”，再选“全程不变”。两条曲线的回退量都为零，实际用起来却完全不同。下图按[式 17][eq17]和[式 18][eq18]计算，所有输入均为教学数据。
 
@@ -258,9 +258,8 @@ tags: ["Motion Style Slider", "Motion Style Transfer", "MDM", "TMR", "PerMo", "�
 [authorpdf]: https://liaochenchieh.com/assets/pdf/motion-style-slider-eccv-2026.pdf
 [supp]: https://static-content.springer.com/esm/chp%3A10.1007%2F978-3-032-37595-7_7/MediaObjects/700366_1_En_7_MOESM1_ESM.pdf
 [pub]: https://link.springer.com/chapter/10.1007/978-3-032-37595-7_7
-[company]: https://www.cygames.co.jp/en/news/id-25002
 [repro]: https://github.com/zd409704/motion-style-slider-repro
-[mdm]: https://openreview.net/forum?id=SJ1kSyO2jwu
+[mdm]: https://guytevet.github.io/mdm-page/
 [tmr]: https://mathis.petrovich.fr/tmr/
 [most]: https://openaccess.thecvf.com/content/CVPR2024/papers/Kim_MoST_Motion_Style_Transformer_Between_Diverse_Action_Contents_CVPR_2024_paper.pdf
 [smoodi]: https://arxiv.org/abs/2407.12783

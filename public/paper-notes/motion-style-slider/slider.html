@@ -31,6 +31,7 @@ footer div+div{border-left:1px solid var(--grid);padding-left:15px}
 footer b{margin-left:5px;font-size:19px;color:var(--accent)}
 #desc{font-size:13px;margin:6px 0 0;color:var(--muted)}
 @media(max-width:520px){main{padding:10px}h1{font-size:14px}small{font-size:11px}footer b{display:block;margin:1px 0 0}footer div{font-size:12px}header{gap:5px}button,select{padding:3px 5px;font-size:13px}.row{gap:6px}.legend{gap:10px}.row label{font-size:12px}svg{height:165px}}
+@media(max-width:325px){#desc{font-size:12px;letter-spacing:-.15px}}
 </style>
 </head>
 <body>
@@ -66,7 +67,7 @@ function update(){
  byId('lin').textContent=(errors/500).toFixed(3);
  const nums=a.map(v=>(v/100).toFixed(2));
  svg.setAttribute('aria-label','强度从 0 到 2，每次增加 0.5。模拟风格投影依次为 '+nums.join('、'));
- byId('desc').textContent='回退总量 '+(drops/100).toFixed(2)+' ÷ 4，绝对偏差总和 '+(errors/100).toFixed(2)+' ÷ 5。';
+ byId('desc').textContent='回退总量 '+(drops/100).toFixed(2)+' ÷ 4，绝对偏差和 '+(errors/100).toFixed(2)+' ÷ 5。';
  const w=svg.clientWidth,h=svg.clientHeight;
  const x=i=>33+(w-55)*i/4, y=v=>h-27-(h-48)*v/100;
  svg.replaceChildren();
