@@ -2714,6 +2714,18 @@
     ],
     "controls": []
   },
+  "motion-style-slider-paper-notes": {
+    "topics": [
+      "editing",
+      "generation"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "style"
+    ]
+  },
   "motion2motion-paper-notes": {
     "topics": [
       "character",

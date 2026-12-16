@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1890" viewBox="0 0 1080 1890" role="img" aria-labelledby="title desc">
+<title id="title">Motion Style Slider 怎样在两段动作之间调节风格强度？</title>
+<desc id="desc">以普通跳跃和生气地跳为例。冻结的 TMR 编码普通跳跃的内容，也从两段动作估计风格方向。把用户给出的强度乘上该方向，叠加到普通跳跃的风格向量，投影成风格词元。预训练 MDM 在内容和风格两个词元的条件下去噪。训练时用两个真实端点监督去噪，用风格投影的线性与单调约束控制其余强度，推理时用户可选择插值或外推。</desc>
+<defs>
+<marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#49667D"/></marker>
+<marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#215E9A"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086956"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6846A0"/></marker>
+<marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#995017"/></marker>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g id="legend">
+<text x="30" y="51" fill="#163149" font-size="34" font-weight="700" text-anchor="start">Motion Style Slider 怎样让同一次跳跃更显生气？</text>
+<text x="30" y="90" fill="#466275" font-size="18" font-weight="400" text-anchor="start">ECCV 2026  ·  图 2、式 (1)–(15) 与补充材料 §1</text>
+<path d="M528 83H562" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<text x="573" y="90" fill="#215E9A" font-size="18" font-weight="400" text-anchor="start">内容</text>
+<path d="M657 83H691" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<text x="702" y="90" fill="#086956" font-size="18" font-weight="400" text-anchor="start">风格</text>
+<path d="M786 83H820" fill="none" stroke="#6846A0" stroke-width="2.35" marker-end="url(#a-violet)"/>
+<text x="831" y="90" fill="#6846A0" font-size="18" font-weight="400" text-anchor="start">生成</text>
+<path d="M909 83H949" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<text x="960" y="90" fill="#995017" font-size="18" font-weight="400" text-anchor="start">监督</text>
+<path d="M30 114H1050" stroke="#D5E1E9" stroke-width="2"/>
+</g>
+<g id="inputs">
+<text x="30" y="158" fill="#163149" font-size="28" font-weight="700" text-anchor="start">01   用同一种动作的两次表演定义风格方向</text>
+<text x="1048" y="157" fill="#466275" font-size="18" font-weight="400" text-anchor="end">默认采用样本对自身的方向</text>
+<rect class="panel" x="30" y="184" width="442" height="103" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="516" y="184" width="534" height="103" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="51" y="222" fill="#215E9A" font-size="23" font-weight="700" text-anchor="start">内容端点 m<tspan font-size="16.6" dy="4.8">c</tspan><tspan dy="-4.8">&#8203;</tspan>   ·   自然地跳一下</text>
+<text x="51" y="260" fill="#163149" font-size="20" font-weight="400" text-anchor="start">提供动作内容、有效时长和风格起点。</text>
+<text x="537" y="222" fill="#086956" font-size="23" font-weight="700" text-anchor="start">风格端点 m<tspan font-size="16.6" dy="4.8">s</tspan><tspan dy="-4.8">&#8203;</tspan>   ·   生气地跳一下</text>
+<text x="537" y="260" fill="#163149" font-size="20" font-weight="400" text-anchor="start">同一动作内容的风格化表演，定义强度 1。</text>
+<path d="M251 287V340" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<path d="M788 287V340" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<path d="M386 287V313H608V340" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<rect class="panel" x="30" y="342" width="442" height="154" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="516" y="342" width="534" height="154" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="51" y="380" fill="#215E9A" font-size="23" font-weight="700" text-anchor="start">冻结 TMR 动作编码器 E<tspan font-size="16.6" dy="4.8">c</tspan><tspan dy="-4.8">&#8203;</tspan></text>
+<text x="51" y="417" fill="#163149" font-size="20" font-weight="400" text-anchor="start">只编码 m<tspan font-size="14.4" dy="4.2">c</tspan><tspan dy="-4.2">&#8203;</tspan>，去掉 CLS 词元。</text>
+<text x="51" y="451" fill="#163149" font-size="20" font-weight="400" text-anchor="start">对有效动作词元取均值，</text>
+<text x="51" y="480" fill="#163149" font-size="20" font-weight="400" text-anchor="start">得到 512 维内容向量 h<tspan font-size="14.4" dy="4.2">c</tspan><tspan dy="-4.2">&#8203;</tspan>。</text>
+<text x="537" y="380" fill="#086956" font-size="23" font-weight="700" text-anchor="start">风格编码器 E<tspan font-size="16.6" dy="4.8">s</tspan><tspan dy="-4.8">&#8203;</tspan>   ·   冻结 TMR 和预训练探针</text>
+<text x="537" y="417" fill="#163149" font-size="20" font-weight="400" text-anchor="start">分别编码两端，得到 256 维单位向量。</text>
+<text x="537" y="451" fill="#163149" font-size="22" font-weight="400" text-anchor="start">z<tspan font-size="15.8" dy="4.6">c</tspan><tspan dy="-4.6">&#8203;</tspan> = E<tspan font-size="15.8" dy="4.6">s</tspan><tspan dy="-4.6">&#8203;</tspan>(m<tspan font-size="15.8" dy="4.6">c</tspan><tspan dy="-4.6">&#8203;</tspan>)，  z<tspan font-size="15.8" dy="4.6">s</tspan><tspan dy="-4.6">&#8203;</tspan> = E<tspan font-size="15.8" dy="4.6">s</tspan><tspan dy="-4.6">&#8203;</tspan>(m<tspan font-size="15.8" dy="4.6">s</tspan><tspan dy="-4.6">&#8203;</tspan>)</text>
+<text x="537" y="481" fill="#086956" font-size="20" font-weight="700" text-anchor="start">样本风格方向  d<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan> = z<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan> − z<tspan font-size="14.4" dy="4.2">c</tspan><tspan dy="-4.2">&#8203;</tspan></text>
+<path d="M251 496V553" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<path d="M783 496V553" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+<rect class="panel" x="30" y="555" width="442" height="140" rx="13" fill="#EDF5FF" stroke="#84B7EF" stroke-width="1.65"/>
+<rect class="panel" x="516" y="555" width="534" height="140" rx="13" fill="#EAF8F3" stroke="#83CABA" stroke-width="1.65"/>
+<text x="51" y="595" fill="#215E9A" font-size="23" font-weight="700" text-anchor="start">内容投影 P<tspan font-size="16.6" dy="4.8">c</tspan><tspan dy="-4.8">&#8203;</tspan></text>
+<text x="51" y="631" fill="#163149" font-size="20" font-weight="400" text-anchor="start">用多层感知机得到一个 512 维内容词元。</text>
+<text x="51" y="671" fill="#215E9A" font-size="23" font-weight="700" text-anchor="start">c<tspan font-size="16.6" dy="4.8">content</tspan><tspan dy="-4.8">&#8203;</tspan> = P<tspan font-size="16.6" dy="4.8">c</tspan><tspan dy="-4.8">&#8203;</tspan>(h<tspan font-size="16.6" dy="4.8">c</tspan><tspan dy="-4.8">&#8203;</tspan>)</text>
+<text x="537" y="595" fill="#086956" font-size="23" font-weight="700" text-anchor="start">风格滑杆      z<tspan font-size="16.6" dy="4.8">α</tspan><tspan dy="-4.8">&#8203;</tspan> = z<tspan font-size="16.6" dy="4.8">c</tspan><tspan dy="-4.8">&#8203;</tspan> + α d<tspan font-size="16.6" dy="4.8">s</tspan><tspan dy="-4.8">&#8203;</tspan></text>
+<text x="537" y="631" fill="#163149" font-size="20" font-weight="400" text-anchor="start">训练时采样 α，推理时由用户选择 α。</text>
+<text x="537" y="671" fill="#086956" font-size="20" font-weight="700" text-anchor="start">将 z<tspan font-size="14.4" dy="4.2">α</tspan><tspan dy="-4.2">&#8203;</tspan> 投影成一个风格词元 c<tspan font-size="14.4" dy="4.2">style</tspan><tspan dy="-4.2">&#8203;</tspan>。</text>
+<path d="M251 695V750" fill="none" stroke="#215E9A" stroke-width="2.35" marker-end="url(#a-blue)"/>
+<path d="M783 695V750" fill="none" stroke="#086956" stroke-width="2.35" marker-end="url(#a-teal)"/>
+</g>
+<g id="mdm">
+<rect class="panel" x="30" y="752" width="1020" height="162" rx="13" fill="#F5F0FF" stroke="#BCA9DE" stroke-width="1.65"/>
+<text x="51" y="792" fill="#6846A0" font-size="24" font-weight="700" text-anchor="start">预训练 MDM（50 步版）  ·   用两个条件词元引导动作去噪</text>
+<text x="51" y="830" fill="#163149" font-size="20" font-weight="400" text-anchor="start">输入带噪动作 x<tspan font-size="14.4" dy="4.2">t</tspan><tspan dy="-4.2">&#8203;</tspan>、扩散步 t 和两个条件词元，每步预测干净动作。默认关闭文本条件。</text>
+<text x="51" y="869" fill="#163149" font-size="20" font-weight="400" text-anchor="start">训练生成器时固定 MDM 主干，只更新轻量适配器和条件投影。</text>
+<text x="51" y="898" fill="#466275" font-size="19" font-weight="400" text-anchor="start">生成时从噪声开始反复去噪，输出长度由内容动作的有效帧掩码确定。</text>
+<path d="M540 914V959" fill="none" stroke="#6846A0" stroke-width="2.35" marker-end="url(#a-violet)"/>
+<rect class="panel" x="30" y="961" width="1020" height="225" rx="13" fill="#F5F0FF" stroke="#BCA9DE" stroke-width="1.65"/>
+<text x="51" y="1000" fill="#6846A0" font-size="23" font-weight="700" text-anchor="start">推理输出   ·   保持输入动作对不变，逐次调整 α</text>
+<text x="1025" y="1000" fill="#6846A0" font-size="18" font-weight="400" text-anchor="end">示例为论文评测的五个取值</text>
+<path d="M97 1084H999" fill="none" stroke="#6846A0" stroke-width="2.35" marker-end="url(#a-violet)"/>
+<text x="127" y="1057" fill="#215E9A" font-size="21" font-weight="700" text-anchor="middle">α = 0</text>
+<circle cx="127" cy="1084" r="9.5" stroke="#215E9A" stroke-width="3" fill="#215E9A"/>
+<text x="127" y="1127" fill="#215E9A" font-size="20" font-weight="700" text-anchor="middle">普通跳跃</text>
+<text x="331" y="1057" fill="#6846A0" font-size="21" font-weight="700" text-anchor="middle">α = 0.5</text>
+<circle cx="331" cy="1084" r="9.5" stroke="#6846A0" stroke-width="3" fill="#FFFFFF"/>
+<text x="331" y="1127" fill="#6846A0" font-size="20" font-weight="400" text-anchor="middle">插值</text>
+<text x="535" y="1057" fill="#086956" font-size="21" font-weight="700" text-anchor="middle">α = 1</text>
+<circle cx="535" cy="1084" r="9.5" stroke="#086956" stroke-width="3" fill="#086956"/>
+<text x="535" y="1127" fill="#086956" font-size="20" font-weight="700" text-anchor="middle">生气地跳</text>
+<text x="739" y="1057" fill="#6846A0" font-size="21" font-weight="700" text-anchor="middle">α = 1.5</text>
+<circle cx="739" cy="1084" r="9.5" stroke="#6846A0" stroke-width="3" fill="#FFFFFF"/>
+<text x="739" y="1127" fill="#6846A0" font-size="20" font-weight="400" text-anchor="middle">外推</text>
+<text x="943" y="1057" fill="#6846A0" font-size="21" font-weight="700" text-anchor="middle">α = 2</text>
+<circle cx="943" cy="1084" r="9.5" stroke="#6846A0" stroke-width="3" fill="#FFFFFF"/>
+<text x="943" y="1127" fill="#6846A0" font-size="20" font-weight="400" text-anchor="middle">进一步外推</text>
+<text x="540" y="1166" fill="#466275" font-size="19" font-weight="400" text-anchor="middle">实心点标出训练时有真实示范的强度。推理时五档都由模型生成，α 表示相对强度。</text>
+</g>
+<g id="training">
+<path d="M30 1222H1050" stroke="#D5E1E9" stroke-width="2"/>
+<text x="30" y="1270" fill="#163149" font-size="27" font-weight="700" text-anchor="start">02   训练时，只有两个端点有真实动作，其他强度怎么学？</text>
+<rect class="panel" x="30" y="1295" width="1020" height="115" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<text x="51" y="1334" fill="#995017" font-size="23" font-weight="700" text-anchor="start">采样强度 α，选择要加噪的目标动作</text>
+<text x="51" y="1374" fill="#163149" font-size="19" font-weight="400" text-anchor="start">以概率 p<tspan font-size="13.7" dy="4.0">0</tspan><tspan dy="-4.0">&#8203;</tspan>、p<tspan font-size="13.7" dy="4.0">1</tspan><tspan dy="-4.0">&#8203;</tspan> 分别取 0 和 1，其余情况在 (0, α<tspan font-size="13.7" dy="4.0">max</tspan><tspan dy="-4.0">&#8203;</tspan>) 均匀采样。用上方同一套网络预测干净动作。</text>
+<path d="M251 1410V1450" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<path d="M783 1410V1450" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<rect class="panel" x="30" y="1452" width="442" height="242" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<rect class="panel" x="516" y="1452" width="534" height="242" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<text x="51" y="1490" fill="#995017" font-size="23" font-weight="700" text-anchor="start">去噪误差   ·   所有 α</text>
+<text x="51" y="1531" fill="#163149" font-size="20" font-weight="400" text-anchor="start">α = 0    目标为普通跳跃 m<tspan font-size="14.4" dy="4.2">c</tspan><tspan dy="-4.2">&#8203;</tspan>。</text>
+<text x="51" y="1567" fill="#163149" font-size="20" font-weight="400" text-anchor="start">α &gt; 0    目标都用生气地跳 m<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan>。</text>
+<text x="51" y="1613" fill="#163149" font-size="20" font-weight="400" text-anchor="start">端点权重为 1，中间强度降低权重。</text>
+<text x="51" y="1650" fill="#163149" font-size="20" font-weight="400" text-anchor="start">例如 α = 0.5，仍拿 m<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan> 算误差，</text>
+<text x="51" y="1680" fill="#466275" font-size="19" font-weight="400" text-anchor="start">无需把两段动作逐帧平均来构造真值。</text>
+<text x="537" y="1490" fill="#995017" font-size="23" font-weight="700" text-anchor="start">风格约束   ·   非端点，含 α &gt; 1</text>
+<text x="537" y="1531" fill="#163149" font-size="20" font-weight="400" text-anchor="start">用 E<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan> 重编码预测动作。沿 z<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan> − z<tspan font-size="14.4" dy="4.2">c</tspan><tspan dy="-4.2">&#8203;</tspan> 的单位方向</text>
+<text x="537" y="1567" fill="#163149" font-size="20" font-weight="400" text-anchor="start">测量它相对 z<tspan font-size="14.4" dy="4.2">c</tspan><tspan dy="-4.2">&#8203;</tspan> 的投影，记作 g。</text>
+<text x="537" y="1613" fill="#995017" font-size="20" font-weight="700" text-anchor="start">线性项    让 g 接近 α × g(m<tspan font-size="14.4" dy="4.2">s</tspan><tspan dy="-4.2">&#8203;</tspan>)。</text>
+<text x="537" y="1650" fill="#995017" font-size="20" font-weight="700" text-anchor="start">单调项    当 α<tspan font-size="14.4" dy="4.2">2</tspan><tspan dy="-4.2">&#8203;</tspan> &gt; α，鼓励投影至少增加 γ。</text>
+<text x="537" y="1680" fill="#466275" font-size="19" font-weight="400" text-anchor="start">两项都是软约束，不能保证感知强度成比例。</text>
+<path d="M251 1694V1734" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<path d="M783 1694V1734" fill="none" stroke="#995017" stroke-width="2.35" marker-end="url(#a-orange)" stroke-dasharray="7 7"/>
+<rect class="panel" x="30" y="1736" width="1020" height="91" rx="13" fill="#FFF7EB" stroke="#EABB7C" stroke-width="1.65"/>
+<text x="540" y="1772" fill="#995017" font-size="23" font-weight="700" text-anchor="middle">加权去噪误差 + λ<tspan font-size="16.6" dy="4.8">lin</tspan><tspan dy="-4.8">&#8203;</tspan> × 线性损失 + λ<tspan font-size="16.6" dy="4.8">mono</tspan><tspan dy="-4.8">&#8203;</tspan> × 单调损失</text>
+<text x="540" y="1808" fill="#163149" font-size="20" font-weight="400" text-anchor="middle">推理时无需计算损失。真人表演的夸张版动作只用于检验外推效果。</text>
+<text x="30" y="1865" fill="#466275" font-size="18" font-weight="400" text-anchor="start">补充   ·   也可用训练集风格原型之差，或把它与样本方向混合。上图展示论文主实验的样本方向。</text>
+</g>
+</svg>

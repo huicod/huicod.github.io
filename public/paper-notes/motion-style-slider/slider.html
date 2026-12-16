@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风格滑杆的五档测试 · Motion Style Slider</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#122c47;--muted:#496175;--accent:#087667;--grid:#cedce5;--tint:#eff8f6;--guide:#88612c;--line:#647e9b;--strong:#fff}
+@media(prefers-color-scheme:dark){:root{--paper:#111d2d;--ink:#ecf4fc;--muted:#abc2d6;--accent:#62dcc4;--grid:#354c60;--tint:#15302f;--guide:#ffd091;--line:#a1b8d3;--strong:#092023}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.42 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:830px;margin:auto;padding:14px 18px;border:1px solid var(--grid);border-radius:14px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:16px;margin:0}
+small{font-size:12px;color:var(--muted)}
+button,select{min-height:33px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--grid);border-radius:7px;padding:3px 8px;cursor:pointer}
+select{font-weight:600}
+button:hover{background:var(--tint)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;width:100%;height:183px;margin:7px 0 4px;color:var(--muted);font-size:12px;overflow:visible}
+.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend span:before{content:"";width:18px;border-top:2px dashed var(--line)}
+.legend span:last-child:before{border-top:3px solid var(--accent)}
+input{flex:1;min-width:40px;margin:0;accent-color:var(--accent);cursor:pointer}
+output{color:var(--accent);font-weight:700}
+.row label{font-size:13px;white-space:nowrap}
+footer{background:var(--tint);padding:9px 12px;margin:10px 0 5px;border-radius:8px}
+footer div{font-size:13px;flex:1;line-height:1.4}
+footer div+div{border-left:1px solid var(--grid);padding-left:15px}
+footer b{margin-left:5px;font-size:19px;color:var(--accent)}
+#desc{font-size:13px;margin:6px 0 0;color:var(--muted)}
+@media(max-width:520px){main{padding:10px}h1{font-size:14px}small{font-size:11px}footer b{display:block;margin:1px 0 0}footer div{font-size:12px}header{gap:5px}button,select{padding:3px 5px;font-size:13px}.row{gap:6px}.legend{gap:10px}.row label{font-size:12px}svg{height:165px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>五档风格测试</h1><small>教学数据 · 参考投影 0.50</small></div>
+<select id="preset" aria-label="选择一条模拟曲线">
+<option value="dip">中途回退</option><option value="sat">提前饱和</option><option value="flat">全程不变</option><option value="ideal">理想直线</option>
+</select></header>
+<div class="legend"><span>目标 0.50 × α</span><span>模拟输出 g</span></div>
+<svg role="img" aria-label="横轴为五档强度，纵轴为模拟投影" id="plot"></svg>
+<div class="row"><label for="fourth">α = 1.5 时的 g</label><input type="range" id="fourth" min="0" max="100" step="1" value="35"><output for="fourth" id="value"></output><button type="button" id="reset">还原</button></div>
+<footer aria-live="polite"><div>回退量 MonoViol <b id="mono"></b></div><div>线性误差 LinErr <b id="lin"></b></div></footer>
+<p id="desc"></p>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const presets={dip:[0,25,50,35,100],sat:[0,25,50,50,50],flat:[50,50,50,50,50],ideal:[0,25,50,75,100]};
+const preset=byId('preset'),input=byId('fourth'),svg=byId('plot');
+function node(tag,attrs,label){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+ if(label!==undefined)el.textContent=label;
+ svg.append(el);
+}
+function update(){
+ const a=[...presets[preset.value]];
+ a[3]=Number(input.value);
+ const drops=a.slice(1).reduce((s,v,i)=>s+Math.max(0,a[i]-v),0);
+ const errors=a.reduce((s,v,i)=>s+Math.abs(v-25*i),0);
+ byId('value').textContent=(a[3]/100).toFixed(2);
+ input.setAttribute('aria-valuetext',byId('value').textContent);
+ byId('mono').textContent=(drops/400).toFixed(4);
+ byId('lin').textContent=(errors/500).toFixed(3);
+ const nums=a.map(v=>(v/100).toFixed(2));
+ svg.setAttribute('aria-label','强度从 0 到 2，每次增加 0.5。模拟风格投影依次为 '+nums.join('、'));
+ byId('desc').textContent='回退总量 '+(drops/100).toFixed(2)+' ÷ 4，绝对偏差总和 '+(errors/100).toFixed(2)+' ÷ 5。';
+ const w=svg.clientWidth,h=svg.clientHeight;
+ const x=i=>33+(w-55)*i/4, y=v=>h-27-(h-48)*v/100;
+ svg.replaceChildren();
+ const label=(x,y,t,opts={})=>node('text',{x,y,'text-anchor':'middle',fill:'currentColor',...opts},t);
+ function line(x1,y1,x2,y2,stroke,extra={}){node('line',{x1,y1,x2,y2,stroke,...extra})}
+ for(const v of [0,25,50,75,100]){
+   line(x(0)-2,y(v),x(4)+6,y(v),'var(--grid)');
+   label(25,y(v)+4,v/100,{'text-anchor':'end'});
+ }
+ line(x(3),y(100),x(3),y(0),'var(--guide)',{'stroke-dasharray':'2 3'});
+ node('polyline',{points:a.map((v,i)=>x(i)+','+y(v)).join(' '),stroke:'var(--accent)',fill:'none','stroke-width':3,'stroke-linejoin':'round'});
+ line(x(0),y(0),x(4),y(100),'var(--line)',{'stroke-width':2,'stroke-dasharray':'6 5'});
+ label(12,h-5,'α');
+ a.forEach((v,i)=>{
+   const color=i===3?'var(--guide)':'var(--accent)';
+   label(x(i),h-5,i/2,i===3?{fill:color,'font-weight':700}:{});
+   node('circle',{cx:x(i),cy:y(v),r:i===3?5.8:4.4,fill:color,stroke:'var(--paper)','stroke-width':1.5});
+   label(x(i),y(v)-10,nums[i],{'font-weight':700,fill:color,stroke:'var(--paper)','stroke-width':3,'paint-order':'stroke'});
+ });
+}
+function restore(){input.value=presets[preset.value][3];update()}
+preset.addEventListener('change',restore);
+input.addEventListener('input',update);
+byId('reset').addEventListener('click',restore);
+new ResizeObserver(update).observe(svg);
+restore();
+</script>
+</body></html>
