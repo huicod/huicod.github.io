@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1800" width="1080" height="1800" role="img" aria-labelledby="title desc">
+<title id="title">Video Models are Excellent Motion Models 的三组对照</title>
+<desc id="desc">实验 A 分别从同一段文字生成视频再恢复骨架，或直接生成骨架。B 从视频恢复的动作抽出五帧三维姿态，交给动作模型补间。C 从 Kimodo 的动作取五帧，转成二维引导视频生成，再恢复三维动作。每组单独比较原始和生成结果，统一动作渲染与运动学评测。</desc>
+<defs>
+<marker id="arrow-video" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#195a99"/></marker>
+<marker id="arrow-motion" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#985013"/></marker>
+<marker id="arrow-key" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a3764"/></marker>
+<marker id="arrow-judge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#076859"/></marker>
+<marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#456378"/></marker>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g id="legend">
+<text x="32" y="50" font-size="35" text-anchor="start" font-weight="700" fill="#162f47">视频生成器能否当动作生成器用？</text>
+<text x="1048" y="47" font-size="19" text-anchor="end" font-weight="400" fill="#466275">原文图 2、§3–4 与附录 S1</text>
+<circle cx="42" cy="87" r="7" fill="#195a99"/>
+<text x="59" y="94" font-size="19" text-anchor="start" font-weight="700" fill="#195a99">视频模型</text>
+<circle cx="191" cy="87" r="7" fill="#985013"/>
+<text x="208" y="94" font-size="19" text-anchor="start" font-weight="700" fill="#985013">动作模型</text>
+<circle cx="347" cy="87" r="7" fill="#9a3764"/>
+<text x="364" y="94" font-size="19" text-anchor="start" font-weight="700" fill="#9a3764">关键帧</text>
+<circle cx="485" cy="87" r="7" fill="#076859"/>
+<text x="502" y="94" font-size="19" text-anchor="start" font-weight="700" fill="#076859">比较与评测</text>
+<path d="M670 87H707" fill="none" stroke="#456378" stroke-width="2.6" marker-end="url(#arrow-grey)"/>
+<text x="719" y="94" font-size="19" text-anchor="start" font-weight="400" fill="#466275">生成流程</text>
+<path d="M865 87H905" fill="none" stroke="#456378" stroke-width="2.6" marker-end="url(#arrow-grey)" stroke-dasharray="7 8"/>
+<text x="917" y="94" font-size="19" text-anchor="start" font-weight="400" fill="#466275">原动作参照</text>
+<path d="M30 119H1050" fill="none" stroke="#cee0ed" stroke-width="2"/>
+</g>
+<g id="a-independent">
+<text x="30" y="165" font-size="28" text-anchor="start" font-weight="700" fill="#162f47">A   只给文字，哪条路线做得更完整？</text>
+<text x="1048" y="163" font-size="20" text-anchor="end" font-weight="400" fill="#466275">两路独立生成，不提供骨架</text>
+<rect class="panel" x="48" y="192" width="984" height="91" rx="14" fill="#f4f8fb" stroke="#c5d9e5" stroke-width="1.8"/>
+<text x="540" y="230" font-size="24" text-anchor="middle" font-weight="700" fill="#162f47">同一条文字描述</text>
+<text x="540" y="264" font-size="21" text-anchor="middle" font-weight="400" fill="#466275">例如“一边走路，一边打电话，还端着一杯咖啡”。</text>
+<path d="M264 283V324" fill="none" stroke="#195a99" stroke-width="2.6" marker-end="url(#arrow-video)"/>
+<path d="M816 283V324" fill="none" stroke="#985013" stroke-width="2.6" marker-end="url(#arrow-motion)"/>
+<rect class="panel" x="48" y="326" width="432" height="176" rx="14" fill="#eff6ff" stroke="#92bdf2" stroke-width="1.8"/>
+<text x="69" y="365" font-size="24" text-anchor="start" font-weight="700" fill="#195a99">视频路线  ·  V2M</text>
+<text x="69" y="403" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">MiniMax-H3 先生成视频。</text>
+<text x="69" y="437" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">GVHMR 从画面恢复人体姿态和轨迹。</text>
+<text x="69" y="479" font-size="22" text-anchor="start" font-weight="700" fill="#195a99">得到完整的三维动作 V</text>
+<rect class="panel" x="600" y="326" width="432" height="176" rx="14" fill="#fff6e9" stroke="#efb268" stroke-width="1.8"/>
+<text x="621" y="365" font-size="24" text-anchor="start" font-weight="700" fill="#985013">骨架路线  ·  文本生成动作</text>
+<text x="621" y="403" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">Kimodo 或 MotionGPT3</text>
+<text x="621" y="437" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">直接生成三维骨架序列。</text>
+<text x="621" y="479" font-size="22" text-anchor="start" font-weight="700" fill="#985013">分别得到完整的三维动作 M</text>
+<path d="M480 416H504" fill="none" stroke="#076859" stroke-width="2.6" marker-end="url(#arrow-judge)"/>
+<path d="M600 416H576" fill="none" stroke="#076859" stroke-width="2.6" marker-end="url(#arrow-judge)"/>
+<circle cx="540" cy="416" r="32" fill="#076859"/>
+<text x="540" y="425" font-size="26" text-anchor="middle" font-weight="700" fill="#fff">A</text>
+<text x="540" y="475" font-size="19" text-anchor="middle" font-weight="700" fill="#076859">比较</text>
+<text x="46" y="546" font-size="20" text-anchor="start" font-weight="400" fill="#466275">B、C 各自保留一段完整动作作参照，从中抽 5 帧，连同原始提示词一起交给另一类模型。</text>
+<path d="M30 570H1050" fill="none" stroke="#cee0ed" stroke-width="2"/>
+</g>
+<g id="b-c-guidance">
+<text x="47" y="614" font-size="27" text-anchor="start" font-weight="700" fill="#162f47">B   让动作模型补间</text>
+<text x="573" y="614" font-size="27" text-anchor="start" font-weight="700" fill="#162f47">C   让视频模型补充细节</text>
+<rect class="panel" x="48" y="641" width="458" height="71" rx="14" fill="#eff6ff" stroke="#92bdf2" stroke-width="1.8"/>
+<text x="277" y="686" font-size="22" text-anchor="middle" font-weight="700" fill="#195a99">起点 V  ·  从视频恢复的三维动作</text>
+<path d="M277 712V754" fill="none" stroke="#9a3764" stroke-width="2.6" marker-end="url(#arrow-key)"/>
+<rect class="panel" x="48" y="756" width="458" height="152" rx="14" fill="#fff3f8" stroke="#e2a0bd" stroke-width="1.8"/>
+<text x="277" y="793" font-size="21" text-anchor="middle" font-weight="700" fill="#9a3764">含首尾，均匀选取 5 帧全身姿态</text>
+<path d="M102 824h350" fill="none" stroke="#d694b3" stroke-width="3"/>
+<circle cx="102.0" cy="824" r="8" fill="#9a3764"/>
+<circle cx="123.875" cy="824" r="3" fill="#d694b3"/>
+<circle cx="145.75" cy="824" r="3" fill="#d694b3"/>
+<circle cx="167.625" cy="824" r="3" fill="#d694b3"/>
+<circle cx="189.5" cy="824" r="8" fill="#9a3764"/>
+<circle cx="211.375" cy="824" r="3" fill="#d694b3"/>
+<circle cx="233.25" cy="824" r="3" fill="#d694b3"/>
+<circle cx="255.125" cy="824" r="3" fill="#d694b3"/>
+<circle cx="277.0" cy="824" r="8" fill="#9a3764"/>
+<circle cx="298.875" cy="824" r="3" fill="#d694b3"/>
+<circle cx="320.75" cy="824" r="3" fill="#d694b3"/>
+<circle cx="342.625" cy="824" r="3" fill="#d694b3"/>
+<circle cx="364.5" cy="824" r="8" fill="#9a3764"/>
+<circle cx="386.375" cy="824" r="3" fill="#d694b3"/>
+<circle cx="408.25" cy="824" r="3" fill="#d694b3"/>
+<circle cx="430.125" cy="824" r="3" fill="#d694b3"/>
+<circle cx="452.0" cy="824" r="8" fill="#9a3764"/>
+<text x="277" y="873" font-size="22" text-anchor="middle" font-weight="700" fill="#9a3764">保留三维关节姿态  +  原始提示词</text>
+<path d="M277 908V947" fill="none" stroke="#9a3764" stroke-width="2.6" marker-end="url(#arrow-key)"/>
+<rect class="panel" x="574" y="641" width="458" height="71" rx="14" fill="#fff6e9" stroke="#efb268" stroke-width="1.8"/>
+<text x="803" y="686" font-size="22" text-anchor="middle" font-weight="700" fill="#985013">起点 M  ·  Kimodo 的三维动作</text>
+<path d="M803 712V754" fill="none" stroke="#9a3764" stroke-width="2.6" marker-end="url(#arrow-key)"/>
+<rect class="panel" x="574" y="756" width="458" height="152" rx="14" fill="#fff3f8" stroke="#e2a0bd" stroke-width="1.8"/>
+<text x="803" y="793" font-size="21" text-anchor="middle" font-weight="700" fill="#9a3764">含首尾，均匀选取 5 帧全身姿态</text>
+<path d="M628 824h350" fill="none" stroke="#d694b3" stroke-width="3"/>
+<circle cx="628.0" cy="824" r="8" fill="#9a3764"/>
+<circle cx="649.875" cy="824" r="3" fill="#d694b3"/>
+<circle cx="671.75" cy="824" r="3" fill="#d694b3"/>
+<circle cx="693.625" cy="824" r="3" fill="#d694b3"/>
+<circle cx="715.5" cy="824" r="8" fill="#9a3764"/>
+<circle cx="737.375" cy="824" r="3" fill="#d694b3"/>
+<circle cx="759.25" cy="824" r="3" fill="#d694b3"/>
+<circle cx="781.125" cy="824" r="3" fill="#d694b3"/>
+<circle cx="803.0" cy="824" r="8" fill="#9a3764"/>
+<circle cx="824.875" cy="824" r="3" fill="#d694b3"/>
+<circle cx="846.75" cy="824" r="3" fill="#d694b3"/>
+<circle cx="868.625" cy="824" r="3" fill="#d694b3"/>
+<circle cx="890.5" cy="824" r="8" fill="#9a3764"/>
+<circle cx="912.375" cy="824" r="3" fill="#d694b3"/>
+<circle cx="934.25" cy="824" r="3" fill="#d694b3"/>
+<circle cx="956.125" cy="824" r="3" fill="#d694b3"/>
+<circle cx="978.0" cy="824" r="8" fill="#9a3764"/>
+<text x="803" y="873" font-size="22" text-anchor="middle" font-weight="700" fill="#9a3764">投影为二维骨架  +  原始提示词</text>
+<path d="M803 908V947" fill="none" stroke="#9a3764" stroke-width="2.6" marker-end="url(#arrow-key)"/>
+<rect class="panel" x="48" y="949" width="458" height="194" rx="14" fill="#fff6e9" stroke="#efb268" stroke-width="1.8"/>
+<text x="70" y="990" font-size="24" text-anchor="start" font-weight="700" fill="#985013">Kimodo / CondMDI</text>
+<text x="70" y="1028" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">接收三维关键帧约束，</text>
+<text x="70" y="1060" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">补出相邻关键帧之间的动作。</text>
+<text x="70" y="1115" font-size="22" text-anchor="start" font-weight="700" fill="#985013">输出三维补间动作</text>
+<rect class="panel" x="574" y="949" width="458" height="194" rx="14" fill="#eff6ff" stroke="#92bdf2" stroke-width="1.8"/>
+<text x="595" y="990" font-size="21" text-anchor="start" font-weight="700" fill="#195a99">MiniMax-H3  +  ControlNet Union 2.0</text>
+<text x="595" y="1028" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">用二维骨架提供宽松引导，生成视频。</text>
+<text x="595" y="1060" font-size="21" text-anchor="start" font-weight="400" fill="#162f47">再由 GVHMR 恢复三维动作。</text>
+<text x="595" y="1115" font-size="22" text-anchor="start" font-weight="700" fill="#195a99">输出视频生成的三维动作</text>
+<path d="M277 1143V1182" fill="none" stroke="#985013" stroke-width="2.6" marker-end="url(#arrow-motion)"/>
+<path d="M803 1143V1182" fill="none" stroke="#195a99" stroke-width="2.6" marker-end="url(#arrow-video)"/>
+<path d="M48 676H18V1228H46" fill="none" stroke="#195a99" stroke-width="2.6" marker-end="url(#arrow-video)" stroke-dasharray="7 8"/>
+<path d="M1032 676H1062V1228H1034" fill="none" stroke="#985013" stroke-width="2.6" marker-end="url(#arrow-motion)" stroke-dasharray="7 8"/>
+<rect class="panel" x="48" y="1184" width="458" height="88" rx="14" fill="#eaf8f4" stroke="#83c8bb" stroke-width="1.8"/>
+<text x="277" y="1236" font-size="23" text-anchor="middle" font-weight="700" fill="#076859">比较原动作 V 与补间动作</text>
+<rect class="panel" x="574" y="1184" width="458" height="88" rx="14" fill="#eaf8f4" stroke="#83c8bb" stroke-width="1.8"/>
+<text x="803" y="1236" font-size="23" text-anchor="middle" font-weight="700" fill="#076859">比较原动作 M 与视频恢复动作</text>
+<text x="48" y="1313" font-size="19" text-anchor="start" font-weight="400" fill="#466275">B 和 C 的条件不同。二维投影会丢失深度，C 还多了一次视频到三维的恢复，误差不能直接横比。</text>
+<path d="M30 1341H1050" fill="none" stroke="#cee0ed" stroke-width="2"/>
+</g>
+<g id="evaluation">
+<text x="32" y="1389" font-size="27" text-anchor="start" font-weight="700" fill="#162f47">A  /  B  /  C    每组都用同一套三维骨架评测</text>
+<rect class="panel" x="32" y="1416" width="1016" height="95" rx="14" fill="#f4f8fb" stroke="#c5d9e5" stroke-width="1.8"/>
+<text x="540" y="1455" font-size="22" text-anchor="middle" font-weight="700" fill="#162f47">SMPL 22 关节  ·  30 帧/秒  ·  Y 轴向上  ·  统一根节点初始位置与骨架比例</text>
+<text x="540" y="1490" font-size="20" text-anchor="middle" font-weight="400" fill="#466275">每段动作保留原时长。感知比较时统一角色与镜头，自动评审的画面不渲染道具。</text>
+<path d="M194 1511V1548" fill="none" stroke="#076859" stroke-width="2.6" marker-end="url(#arrow-judge)"/>
+<path d="M540 1511V1548" fill="none" stroke="#076859" stroke-width="2.6" marker-end="url(#arrow-judge)"/>
+<path d="M886 1511V1548" fill="none" stroke="#076859" stroke-width="2.6" marker-end="url(#arrow-judge)"/>
+<rect class="panel" x="32" y="1550" width="324" height="167" rx="14" fill="#eaf8f4" stroke="#83c8bb" stroke-width="1.8"/>
+<text x="194" y="1587" font-size="22" text-anchor="middle" font-weight="700" fill="#076859">感知与语义</text>
+<text x="194" y="1624" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">Qwen3-VL 与 43 人盲评</text>
+<text x="194" y="1657" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">分开判断语义和自然度。</text>
+<text x="194" y="1690" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">人评另查动作完成情况。</text>
+<rect class="panel" x="378" y="1550" width="324" height="167" rx="14" fill="#eaf8f4" stroke="#83c8bb" stroke-width="1.8"/>
+<text x="540" y="1587" font-size="22" text-anchor="middle" font-weight="700" fill="#076859">动作质量</text>
+<text x="540" y="1624" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">统计接地、滑步、</text>
+<text x="540" y="1657" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">加加速度和角加速度。</text>
+<text x="540" y="1690" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">动作幅度小也可能更平滑。</text>
+<rect class="panel" x="724" y="1550" width="324" height="167" rx="14" fill="#eaf8f4" stroke="#83c8bb" stroke-width="1.8"/>
+<text x="886" y="1587" font-size="22" text-anchor="middle" font-weight="700" fill="#076859">关键帧保真度  ·  仅 B、C</text>
+<text x="886" y="1624" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">对照原动作的三维姿态，</text>
+<text x="886" y="1657" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">测关节位置及旋转误差。</text>
+<text x="886" y="1690" font-size="20" text-anchor="middle" font-weight="400" fill="#162f47">只在匹配到的关键帧处测。</text>
+<text x="33" y="1764" font-size="20" text-anchor="start" font-weight="400" fill="#466275">读图提示    V2M 包含视频生成与三维恢复。感知得分和运动误差都可能受恢复质量影响。</text>
+</g>
+</svg>

@@ -4829,6 +4829,20 @@
     ],
     "controls": []
   },
+  "video-models-motion-paper-notes": {
+    "topics": [
+      "video",
+      "generation",
+      "editing"
+    ],
+    "methods": [
+      "diffusion"
+    ],
+    "controls": [
+      "time",
+      "space"
+    ]
+  },
   "videomdm-paper-notes": {
     "topics": [
       "generation",

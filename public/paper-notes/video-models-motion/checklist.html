@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动作做了几项？顺序对了吗？ · 盲评计分练习</title>
+<style>
+:root{color-scheme:light dark;--ink:#122d43;--sub:#466072;--bg:#fff;--line:#d5e0e6;--act:#1b609e;--tint:#edf6ff;--rel:#00695f;--green:#e8f7f2}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f7ff;--sub:#c2d2e0;--bg:#111e2b;--line:#3a4c5c;--act:#95cdff;--tint:#193147;--rel:#80e3ca;--green:#163a36}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:816px;margin:auto;border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+header,.line,.summary,footer{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{padding-bottom:10px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}
+small,footer{font-size:12px;color:var(--sub)}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 6px;min-height:33px;cursor:pointer}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+select{min-width:125px}
+.line{min-height:48px}
+label{flex:1;font-weight:550}
+.num{display:inline-block;color:var(--act);font-weight:700;min-width:27px}
+#timing{border-top:1px dashed var(--line);padding:7px 0 5px}
+#timing label{color:var(--rel)}
+.summary{align-items:stretch;margin:7px 0 10px}
+.summary div{color:var(--act);background:var(--tint);padding:8px 13px;flex:1;border-radius:9px;font-size:13px}
+.summary div+div{color:var(--rel);background:var(--green)}
+b{display:block;font-size:23px;line-height:1.25;margin:2px 0}
+.summary small{display:block}
+footer button{flex:none;color:var(--sub);padding:4px 10px;min-height:29px}
+@media(max-width:520px){main{padding:10px}h1{font-size:15px}select{font-size:13px;min-width:98px;max-width:48%}.line{min-height:46px}.line,header,.summary,footer{gap:6px}label{font-size:13px}.num{min-width:20px}.summary div{padding:8px}b{font-size:21px}.summary small{font-size:11px}footer{font-size:11px}header small{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>给一段动作打分</h1><small>公开问卷题目 · 模拟评分</small></div>
+<select id="task" aria-label="选择动作题目"><option value="ladder">爬梯子</option><option value="wave">转身再挥手</option><option value="punch">弓步出拳</option></select></header>
+<div id="rows"></div>
+<div id="timing" class="line"><label id="question" for="relation">顺序符合要求吗？</label>
+<select id="relation"><option value="1">符合</option><option value="0.5">部分符合</option><option value="0">不符合</option><option value="x">无法判断</option></select></div>
+<div class="summary" aria-live="polite">
+<div>动作分项均分<b id="avg"></b><small id="formula"></small></div>
+<div id="timingBox"><span id="kind">顺序得分</span><b id="rel"></b><small>单独评分</small></div>
+</div>
+<footer><span>“无法判断”不参与相应均值计算。</span><button type="button" id="reset">重置本题</button></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const topics={
+ ladder:{items:['走到梯子前','爬上梯子','在顶端坐下'],scores:['1','1','0.5'],rel:'1'},
+ wave:{items:['转身','挥手'],scores:['1','1'],rel:'0'},
+ punch:{items:['向前做弓步','用前腿对侧手出拳'],scores:['1','0.5'],rel:'1',sync:true}
+};
+const pct=n=>Number((n*100).toFixed(1))+'%';
+function score(){
+ const a=[...el('rows').querySelectorAll('select')].map(x=>x.value).filter(v=>v!=='x').map(Number);
+ const sum=a.reduce((a,b)=>a+b,0);
+ el('avg').textContent=a.length?pct(sum/a.length):'未计分';
+ el('formula').textContent=a.length?'合计 '+sum+' ÷ '+a.length+' 项':'没有可判断项';
+ el('rel').textContent=el('relation').value==='x'?'未计分':pct(Number(el('relation').value));
+}
+function draw(){
+ const t=topics[el('task').value];
+ el('rows').replaceChildren();
+ t.items.forEach((label,i)=>{
+  const div=document.createElement('div');
+  div.className='line';
+  const name=document.createElement('label'), n=document.createElement('span'), field=document.createElement('select');
+  name.htmlFor=field.id='item'+i;
+  n.className='num';n.textContent=String(i+1).padStart(2,'0');
+  name.append(n,label);
+  for(const [v,text] of [['1','完成'],['0.5','部分完成'],['0','没完成'],['x','无法判断']])field.add(new Option(text,v));
+  field.value=t.scores[i];
+  field.onchange=score;
+  div.append(name,field);el('rows').append(div);
+ });
+ el('question').textContent=t.sync?'两项同时发生吗？':'按上面顺序完成吗？';
+ el('kind').textContent=t.sync?'同时性得分':'顺序得分';
+ el('relation').value=t.rel;score();
+}
+el('task').onchange=draw;
+el('reset').onclick=draw;
+el('relation').onchange=score;
+draw();
+</script>
+</body></html>
