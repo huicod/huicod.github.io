@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1800" viewBox="0 0 1080 1800">
+<defs>
+ <style>
+ .title{font:700 34px "Microsoft YaHei",sans-serif;fill:#123456}
+ .subtitle{font:18px "Microsoft YaHei",sans-serif;fill:#46627a}
+ .section{font:700 24px "Microsoft YaHei",sans-serif;fill:#123456}
+ .boxTitle{font:700 21px "Microsoft YaHei",sans-serif}
+ .body{font:17px "Microsoft YaHei",sans-serif}
+ .small{font:15px "Microsoft YaHei",sans-serif}
+ .label{font:700 17px "Microsoft YaHei",sans-serif}
+ .blue{fill:#eef6ff;stroke:#4387c4}
+ .orange{fill:#fff4e8;stroke:#d38a37}
+ .green{fill:#eaf8f2;stroke:#2b9b7e}
+ .purple{fill:#f4efff;stroke:#8065ba}
+ .pink{fill:#fff0f6;stroke:#c25b8f}
+ .gray{fill:#f5f7fa;stroke:#9aaabd}
+ .lineBlue{stroke:#286aa6}
+ .lineOrange{stroke:#a76518}
+ .lineGreen{stroke:#177c63}
+ .linePurple{stroke:#694aa4}
+ .dash{stroke-dasharray:8 7}
+ </style>
+ <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#286aa6"/></marker>
+ <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#a76518"/></marker>
+ <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#177c63"/></marker>
+ <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#694aa4"/></marker>
+</defs>
+<rect width="1080" height="1800" fill="#fff"/>
+<text x="40" y="54" class="title">PriorMDM：一个动作扩散先验，三种组合方式</text>
+<text x="40" y="87" class="subtitle">Human Motion Diffusion as a Generative Prior · ICLR 2024 · 论文图 1–4、§3–5</text>
+<line x1="40" y1="112" x2="1040" y2="112" stroke="#cbd8e3"/>
+<circle cx="58" cy="143" r="6" fill="#286aa6"/><text x="74" y="149" class="small">原始动作先验</text>
+<circle cx="224" cy="143" r="6" fill="#a76518"/><text x="240" y="149" class="small">输入或微调</text>
+<circle cx="390" cy="143" r="6" fill="#177c63"/><text x="406" y="149" class="small">组合结果</text>
+<circle cx="558" cy="143" r="6" fill="#c25b8f"/><text x="574" y="149" class="small">关键帧 / 约束</text>
+<line x1="40" y1="170" x2="1040" y2="170" stroke="#cbd8e3"/>
+
+<text x="40" y="210" class="section">0 共同起点：把 MDM 当成可复用的短动作先验</text>
+<rect x="55" y="235" width="970" height="135" rx="16" class="blue"/>
+<text x="82" y="273" class="boxTitle" fill="#286aa6">预训练 MDM · 10 秒左右的动作生成器</text>
+<text x="82" y="307" class="body">文字条件 c、扩散步 t、带噪动作 xₜ  →  Transformer 去噪器 ϵθ / x̂₀</text>
+<text x="82" y="338" class="body">论文把短片段先验复用于长动作、双人交互和局部关节控制；生成模型本身不必为每个任务从头训练。</text>
+<line x1="540" y1="370" x2="540" y2="406" class="lineBlue" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+<text x="40" y="445" class="section">1 顺序组合：DoubleTake 把短动作接成任意长序列</text>
+<rect x="55" y="470" width="292" height="100" rx="14" class="orange"/>
+<text x="78" y="505" class="boxTitle" fill="#a76518">文本区间 1</text><text x="78" y="537" class="body">“向前走” · [p₁]</text>
+<rect x="394" y="470" width="292" height="100" rx="14" class="orange"/>
+<text x="417" y="505" class="boxTitle" fill="#a76518">文本区间 2</text><text x="417" y="537" class="body">“挥手” · [p₂]</text>
+<rect x="733" y="470" width="292" height="100" rx="14" class="orange"/>
+<text x="756" y="505" class="boxTitle" fill="#a76518">文本区间 3</text><text x="756" y="537" class="body">“坐下” · [p₃]</text>
+<line x1="201" y1="570" x2="201" y2="618" class="lineOrange" stroke-width="3" marker-end="url(#arrowOrange)"/>
+<line x1="540" y1="570" x2="540" y2="618" class="lineOrange" stroke-width="3" marker-end="url(#arrowOrange)"/>
+<line x1="879" y1="570" x2="879" y2="618" class="lineOrange" stroke-width="3" marker-end="url(#arrowOrange)"/>
+<rect x="55" y="620" width="970" height="132" rx="16" class="purple"/>
+<text x="80" y="659" class="boxTitle" fill="#694aa4">第一阶段 · 同时生成带邻居上下文的短段</text>
+<text x="80" y="693" class="body">每个区间单独有文字条件，同时把相邻段的前缀 / 后缀作为上下文，得到一批候选短动作。</text>
+<text x="80" y="726" class="body">第二阶段 · 过渡重采样  →  将相邻段的连接窗口送回同一个先验，修正速度、姿态与根轨迹。</text>
+<line x1="540" y1="752" x2="540" y2="788" class="linePurple" stroke-width="3" marker-end="url(#arrowPurple)"/>
+<rect x="55" y="802" width="970" height="95" rx="14" class="green"/>
+<text x="80" y="839" class="boxTitle" fill="#177c63">输出 · 长动作</text>
+<text x="80" y="874" class="body">[向前走] ── 平滑过渡 ── [挥手] ── 平滑过渡 ── [坐下]，可把短先验扩展到分钟级。</text>
+
+<line x1="40" y1="932" x2="1040" y2="932" stroke="#cbd8e3"/>
+<text x="40" y="975" class="section">2 并行组合：ComMDM 让两个固定先验交换信息</text>
+<rect x="55" y="1002" width="300" height="104" rx="14" class="orange"/>
+<text x="78" y="1040" class="boxTitle" fill="#a76518">人物 A 的 MDM</text><text x="78" y="1071" class="body">文字 → 动作 A</text>
+<rect x="725" y="1002" width="300" height="104" rx="14" class="orange"/>
+<text x="748" y="1040" class="boxTitle" fill="#a76518">人物 B 的 MDM</text><text x="748" y="1071" class="body">文字 → 动作 B</text>
+<line x1="355" y1="1053" x2="470" y2="1053" class="lineOrange" stroke-width="3" marker-end="url(#arrowOrange)"/>
+<line x1="725" y1="1053" x2="610" y2="1053" class="lineOrange" stroke-width="3" marker-end="url(#arrowOrange)"/>
+<rect x="470" y="997" width="140" height="114" rx="14" class="pink"/>
+<text x="490" y="1035" class="boxTitle" fill="#c25b8f">通信块</text><text x="485" y="1068" class="small">少量双人数据</text><text x="489" y="1092" class="small">交换交互信息</text>
+<line x1="540" y1="1111" x2="540" y2="1150" class="lineGreen" stroke-width="3" marker-end="url(#arrowGreen)"/>
+<rect x="55" y="1164" width="970" height="98" rx="14" class="green"/>
+<text x="80" y="1203" class="boxTitle" fill="#177c63">输出 · 协调的双人动作</text>
+<text x="80" y="1235" class="body">两个人保留各自的文字与动作先验，通过通信信息实现靠近、迎接、交互等协调变化。</text>
+
+<line x1="40" y1="1296" x2="1040" y2="1296" stroke="#cbd8e3"/>
+<text x="40" y="1338" class="section">3 模型组合：DiffusionBlending 做局部关节和轨迹控制</text>
+<rect x="55" y="1365" width="280" height="110" rx="14" class="orange"/>
+<text x="78" y="1403" class="boxTitle" fill="#a76518">先训练局部先验</text><text x="78" y="1435" class="small">手 / 脚 / 根部等</text><text x="78" y="1460" class="small">各自学习指定运动</text>
+<rect x="400" y="1365" width="280" height="110" rx="14" class="pink"/>
+<text x="423" y="1403" class="boxTitle" fill="#c25b8f">目标约束</text><text x="423" y="1435" class="small">任意关节 + 轨迹</text><text x="423" y="1460" class="small">关键帧或终点</text>
+<rect x="745" y="1365" width="280" height="110" rx="14" class="purple"/>
+<text x="768" y="1403" class="boxTitle" fill="#694aa4">扩散混合</text><text x="768" y="1435" class="small">在去噪过程中</text><text x="768" y="1460" class="small">插值多个模型预测</text>
+<line x1="335" y1="1420" x2="400" y2="1420" class="lineOrange" stroke-width="3" marker-end="url(#arrowOrange)"/>
+<line x1="680" y1="1420" x2="745" y2="1420" class="linePurple" stroke-width="3" marker-end="url(#arrowPurple)"/>
+<line x1="885" y1="1475" x2="885" y2="1512" class="linePurple" stroke-width="3" marker-end="url(#arrowPurple)"/>
+<rect x="55" y="1525" width="970" height="112" rx="14" class="green"/>
+<text x="80" y="1565" class="boxTitle" fill="#177c63">输出 · 细粒度可编辑动作</text>
+<text x="80" y="1599" class="body">例如让右手沿轨迹移动，同时保持左腿的运动先验；控制可以覆盖不同关节的组合。</text>
+<line x1="40" y1="1672" x2="1040" y2="1672" stroke="#cbd8e3"/>
+<text x="55" y="1712" class="small" fill="#46627a">实线是生成流程。模型组合与通信块需要额外微调，DoubleTake主要在推理时复用预训练先验。三条路线共享 MDM 的动作生成能力，但控制目标和额外训练方式不同。</text>
+<text x="55" y="1743" class="small" fill="#46627a">注：流程按论文概念重绘，示例文字与动作是教学示意，不是论文定量实验中的固定提示。</text>
+</svg>
