@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1130" viewBox="0 0 1200 1130" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">PRIMAL · 物理反应式与交互式动作模型</title>
+  <desc id="desc">PRIMAL 从 AMASS 无标注短片段学习单帧条件的自回归 DDPM 动作先验。主干以初始状态和带噪动作段为条件，加入前向运动学位置与速度损失，生成半秒动作并递归续写。推理时可扰动关节速度或用解析梯度控制速度与朝向。第二阶段冻结主干，在每个 Transformer block 加 ControlNet-like 适配器，用动作标签或空间目标做少样本适配。全流程不使用物理仿真和显式接触标签。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#203942}
+      .title{font-size:31px;font-weight:700}.lead{font-size:18px;fill:#4b636b}.section{font-size:22px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:16px}.fine{font-size:14px}
+      .blue{fill:#2e5f78}.green{fill:#246a59}.brown{fill:#825a36}.purple{fill:#6f4b85}.red{fill:#9b4e43}
+      .node{fill:#fff;stroke:#bfcaca;stroke-width:1.4}.arrow{fill:none;stroke:#537681;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}
+      .dashed{fill:none;stroke:#8d6a58;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#arrowBrown)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#537681"/></marker>
+    <marker id="arrowBrown" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10z" fill="#8d6a58"/></marker>
+  </defs>
+  <rect width="1200" height="1130" rx="18" fill="#fbfaf7"/>
+  <text x="36" y="51" class="title">PRIMAL · 让动作先验负责“下一小段怎么动”</text>
+  <text x="37" y="83" class="lead">单帧状态 → 0.5 秒 DDPM motor primitive → 递归续写；控制和少样本任务从冻结主干旁路注入。</text>
+  <g aria-label="无监督预训练主链">
+    <rect x="24" y="108" width="1152" height="520" rx="16" fill="#eef5f9" stroke="#bfd2dd"/>
+    <text x="47" y="144" class="section blue">阶段一 · AMASS 无标注短片段预训练</text>
+    <g><rect x="47" y="169" width="313" height="142" rx="10" class="node"/>
+      <text x="65" y="199" class="head">AMASS · 30 fps</text><text x="65" y="229" class="body">随机抽取 15 帧 ≈ 0.5 秒</text><text x="65" y="257" class="body">SMPL-X，22 个身体关节</text><text x="65" y="285" class="fine">无动作标签、无接触标签、无物理模拟</text></g>
+    <path d="M360 239 H390" class="arrow"/>
+    <g><rect x="397" y="169" width="318" height="142" rx="10" class="node"/>
+      <text x="415" y="199" class="head">单帧初始状态 x₀ · 267 维</text><text x="415" y="229" class="body">r(3) + φ(6D) + θ(126D)</text><text x="415" y="257" class="body">J(66) + J̇(66)，β 固定</text><text x="415" y="285" class="fine">身体中心坐标归一化，直接在动作空间建模</text></g>
+    <path d="M715 239 H745" class="arrow"/>
+    <g><rect x="752" y="169" width="398" height="142" rx="10" class="node"/>
+      <text x="770" y="199" class="head">扩散输入</text><text x="770" y="229" class="body">未来动作段 Xᵗ 加噪 + 时间步 t</text><text x="770" y="257" class="body">时间嵌入与 x₀ 嵌入先相加</text><text x="770" y="285" class="body">再与 noisy segment token 拼接</text></g>
+    <path d="M951 312 V335" class="arrow"/>
+    <g><rect x="177" y="344" width="846" height="151" rx="11" fill="#fff" stroke="#8fb2c0" stroke-width="1.6"/>
+      <text x="200" y="376" class="head blue">10 层 Transformer 去噪器 G(t, Xᵗ, x₀)</text><text x="200" y="408" class="body">latent 256 · 8 heads · FFN 2048 · SiLU · DDPM 50 steps</text><text x="200" y="441" class="body">输出干净的 X⁰：未来 15 帧的 SMPL-X 状态、关节位置与速度</text><text x="200" y="471" class="fine">主干负责短时运动分布，不把动作语义硬编码进 motor prior</text></g>
+    <path d="M600 496 V520" class="arrow"/>
+    <g><rect x="48" y="529" width="506" height="72" rx="9" class="node"/><text x="68" y="559" class="head brown">训练目标</text><text x="68" y="584" class="body">L = L_simple + γ₁ L_FK + γ₂ L_FKV</text></g>
+    <g><rect x="574" y="529" width="576" height="72" rx="9" class="node"/><text x="594" y="559" class="head green">FK / FKV</text><text x="594" y="584" class="body">前向运动学关节位置与速度分别匹配 J、J̇；接触由数据间接学到</text></g>
+  </g>
+  <g aria-label="递归推理">
+    <rect x="24" y="654" width="1152" height="184" rx="16" fill="#edf6f1" stroke="#bdd2c8"/>
+    <text x="47" y="690" class="section green">推理 · 重叠窗口递归续写</text>
+    <g><rect x="47" y="713" width="264" height="78" rx="9" class="node"/><text x="65" y="744" class="head">当前初始帧 x₀</text><text x="65" y="770" class="body">来自上一段最后一帧</text></g>
+    <path d="M311 752 H345" class="arrow"/>
+    <g><rect x="352" y="713" width="267" height="78" rx="9" class="node"/><text x="370" y="744" class="head">反向 DDPM</text><text x="370" y="770" class="body">生成下一段 15 帧</text></g>
+    <path d="M619 752 H653" class="arrow"/>
+    <g><rect x="660" y="713" width="245" height="78" rx="9" class="node"/><text x="678" y="744" class="head">后处理</text><text x="678" y="770" class="body">重投影 · 落地 · 惯性融合</text></g>
+    <path d="M905 752 H940" class="arrow"/>
+    <g><rect x="947" y="713" width="203" height="78" rx="9" class="node"/><text x="965" y="744" class="head green">Unreal avatar</text><text x="965" y="770" class="body">流式播放与续写</text></g>
+    <path d="M1050 798 V819 H180 V798" class="dashed"/>
+    <text x="600" y="833" text-anchor="middle" class="fine brown">循环使用上一段末帧，可生成任意长度；没有额外的长程记忆</text>
+  </g>
+  <g aria-label="推理时控制与第二阶段适配">
+    <rect x="24" y="864" width="1152" height="238" rx="16" fill="#f8f2e9" stroke="#d9c7ae"/>
+    <text x="47" y="900" class="section brown">控制与适配 · 不改动冻结的动作主干</text>
+    <g><rect x="47" y="925" width="255" height="136" rx="10" class="node"/><text x="65" y="955" class="head red">速度扰动</text><text x="65" y="984" class="body">修改首帧 J / J̇</text><text x="65" y="1012" class="body">kick · run · backflip · roll</text><text x="65" y="1040" class="fine">像外力反应，但不是力学模拟</text></g>
+    <g><rect x="324" y="925" width="274" height="136" rx="10" class="node"/><text x="342" y="955" class="head purple">CBG 方向/速度</text><text x="342" y="984" class="body">平均 22 关节速度 → v_goal</text><text x="342" y="1012" class="body">末帧 facing → r_goal</text><text x="342" y="1040" class="fine">解析梯度，控制 J/J̇，不直接改 SMPL-X 参数</text></g>
+    <path d="M598 993 H625" class="arrow"/>
+    <g><rect x="632" y="925" width="518" height="136" rx="10" class="node"/><text x="650" y="955" class="head blue">阶段二 · ControlNet-like adaptor</text><text x="650" y="984" class="body">每个 Transformer block 都有可训练副本，base 全部冻结</text><text x="650" y="1012" class="body">动作标签 embedding → few-shot 个性化动作</text><text x="650" y="1040" class="body">2D pelvis target → spatial target reaching，可用 CFG 调强度</text></g>
+  </g>
+  <text x="600" y="1120" text-anchor="middle" class="fine red">边界：无物理仿真、无显式 contact label、无 face/hands、无场景避障；“physically plausible”是数据驱动的视觉效果</text>
+</svg>

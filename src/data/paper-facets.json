@@ -5025,5 +5025,10 @@
     "topics": ["representation", "understanding", "other"],
     "methods": [],
     "controls": []
+  },
+  "iccv2025-primal-paper-notes": {
+    "topics": ["generation", "interaction", "representation"],
+    "methods": ["diffusion"],
+    "controls": ["space", "interaction", "streaming"]
   }
 }
