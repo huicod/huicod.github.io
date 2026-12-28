@@ -5015,5 +5015,15 @@
     "topics": ["generation", "editing", "interaction"],
     "methods": ["diffusion"],
     "controls": ["time", "space", "parts", "interaction"]
+  },
+  "arxiv2026-structuring-sparsity-paper-notes": {
+    "topics": ["representation", "understanding", "other"],
+    "methods": [],
+    "controls": []
+  },
+  "arxiv2026-sasa-paper-notes": {
+    "topics": ["representation", "understanding", "other"],
+    "methods": [],
+    "controls": []
   }
 }
